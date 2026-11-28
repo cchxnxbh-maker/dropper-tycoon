@@ -16,8 +16,9 @@ EconomyService.getBoost(player)            -- multiplier and server time it ends
 
 ## Cash drops
 
-One drop at a time per plot, at a random spot at least `drops.inset` from the edges, 20 to 40 seconds after the last
-was taken or vanished. It pays `drops.worthSeconds` (20) of income, at least `drops.minCash`, and vanishes after
+One drop at a time per plot, at a random spot at least `drops.inset` from the edges, 15 to 30 seconds after the last
+was taken or vanished. The owner's client makes it glow through the machines (a Highlight) and takes it when the
+character walks within `drops.reach`, since a drop can land inside a machine where a touch cannot reach it. It pays `drops.worthSeconds` (20) of income, at least `drops.minCash`, and vanishes after
 `lifeSeconds` (30). Other players' drops are hidden on each client. Randomness: `Rng.stream("CashDrops")`.
 
 ## Boost
@@ -27,9 +28,9 @@ Only cash added as "factory" is multiplied. The HUD button shows the meter, then
 
 ## Parkour
 
-Twenty platforms spiral around the map's centre, 30 degrees and 2.5 studs up per step, radius 24, to a 12-stud
-finish platform about 50 studs up. The reward is 15 minutes of income (`parkour.worthSeconds`), at least $100, once
-per `cooldownSeconds` (15 minutes), saved as `bonus.parkourClaimedAt`. The HUD line says when it is ready. Everyone
+Thirty 4-stud platforms spiral around the map's centre, 36 degrees and 3.5 studs up per step, radius 21 (about nine
+studs edge to edge, near a default character's limit), to a 12-stud finish platform about 100 studs up. The reward is
+5 minutes of income (`parkour.worthSeconds`), at least $50, once per `cooldownSeconds` (5 minutes), saved as `bonus.parkourClaimedAt`. The HUD line says when it is ready. Everyone
 else on the server sees a message when someone finishes. `validate-config` checks each step is at most 6 studs up,
 each gap at most 10 studs across, each turn of the spiral leaves 8 studs of headroom, and the course stays inside the
 ring of plots.

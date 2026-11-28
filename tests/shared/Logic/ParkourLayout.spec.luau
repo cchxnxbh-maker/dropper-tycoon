@@ -50,9 +50,12 @@ describe("ParkourLayout", function()
 		expect(ParkourLayout.problems(course({ rise = 8 }), Config.Plots)).toEqual({
 			"Bonus.parkour.rise: at most 6 studs, or the next platform cannot be reached",
 		})
-		expect(ParkourLayout.problems(course({ angleStep = 90 }), Config.Plots)[1]).toBe(
-			"Bonus.parkour: platforms are 24 studs apart, more than a jump (10)"
-		)
+		expect(
+			ParkourLayout.problems(
+				course({ angleStep = 90, radius = 24, platformSize = 7, finishSize = 12 }),
+				Config.Plots
+			)[1]
+		).toBe("Bonus.parkour: platforms are 24 studs apart, more than a jump (10)")
 		expect(ParkourLayout.problems(course({ rise = 0.5 }), Config.Plots)).toEqual({
 			"Bonus.parkour: each turn of the spiral must climb at least 8 studs",
 		})

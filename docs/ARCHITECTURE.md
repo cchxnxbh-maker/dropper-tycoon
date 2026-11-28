@@ -160,7 +160,7 @@ the pad sells, requirements, distance, cash), spends, saves, places the machine 
 
 Three ways to be active between purchases. BonusService puts one cash drop at a time on each plot and pays seconds of
 income when the owner touches it. The HUD's Boost button sends clicks; a full meter makes EconomyService double factory
-income for a while. ParkourService builds a spiral course in the middle of the map and pays 15 minutes of income at the
+income for a while. ParkourService builds a spiral course in the middle of the map and pays 5 minutes of income at the
 top, once per cooldown, saved in the `bonus` section. Rules live in `Logic/Bonus` and `Logic/ParkourLayout`, numbers in
 `Config/Bonus.luau`. Details: `docs/modules/Bonus.md`.
 
