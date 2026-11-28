@@ -123,6 +123,8 @@ export type Factory = {
 		padLocked: string,
 		-- The arrow over the cheapest pad the player can pay for now, drawn by their client.
 		arrow: string,
+		-- A golden item on the belt, worth many plain ones (ADR 0025).
+		golden: string,
 	},
 }
 
@@ -138,6 +140,8 @@ export type Economy = {
 		-- Each level costs this many times the one before.
 		priceGrowth: number,
 	},
+	-- Golden items (ADR 0025): one drop in every `every` from each dropper is worth `multiplier` times as much.
+	golden: { every: number, multiplier: number },
 	-- What `lune run balance` holds a fresh factory to. Buying is simulated with no walking time.
 	pacing: {
 		-- Longest wait allowed between two purchases, machines and levels alike.
@@ -147,6 +151,97 @@ export type Economy = {
 		maxTotalMinutes: number,
 	},
 }
+
+-- Active bonuses (ADR 0024): cash drops on the plot, the clicker boost and the parkour course. Every number is a
+-- starting value for the balance pass.
+export type Bonus = {
+	drops: {
+		-- A new drop appears this many seconds after the last one was taken or vanished, picked between the two.
+		minSeconds: number,
+		maxSeconds: number,
+		-- A drop pays this many seconds of the factory's income, and never less than `minCash`.
+		worthSeconds: number,
+		minCash: number,
+		-- An untouched drop vanishes after this long.
+		lifeSeconds: number,
+		-- Side length of the drop and its height above the plot.
+		size: number,
+		height: number,
+		-- A character may be this far from the drop's centre and still take it, to allow for lag.
+		reach: number,
+		-- Drops keep at least this far from the plot's edges.
+		inset: number,
+		color: string,
+	},
+	boost: {
+		-- Clicks that fill the meter. A full meter starts the boost and empties.
+		clicks: number,
+		-- The factory pays this many times as much while the boost lasts.
+		multiplier: number,
+		seconds: number,
+	},
+	parkour: {
+		-- Where the course stands, in world studs from the origin: the middle of the ring of plots.
+		centre: PlotPoint,
+		-- Platforms spiral up around the centre: how many, how far out, how far apart in degrees, and how high.
+		count: number,
+		radius: number,
+		angleStep: number,
+		firstHeight: number,
+		rise: number,
+		platformSize: number,
+		platformThickness: number,
+		-- The last platform is bigger and holds the finish.
+		finishSize: number,
+		-- A character may be this far from the finish platform's top centre and still claim the reward.
+		reach: number,
+		-- The reward pays this many seconds of the factory's income, never less than `minCash`, and can be claimed
+		-- again after `cooldownSeconds`.
+		worthSeconds: number,
+		minCash: number,
+		cooldownSeconds: number,
+		-- The climb timer: a faster climb is not believed, and an older timer is dropped.
+		minSeconds: number,
+		timerMaxSeconds: number,
+		colors: { platform: string, finish: string },
+	},
+}
+
+-- A reward of some seconds of the factory's income, never less than `minCash`.
+export type Reward = { worthSeconds: number, minCash: number }
+
+export type GoalKind = "machines" | "levels" | "income" | "cash" | "parkour"
+
+-- One goal on the HUD's list (ADR 0025). The ID is saved once the goal is done.
+export type Goal = { id: string, kind: GoalKind, target: number, reward: Reward }
+
+-- Goals, the daily streak, the leaderboard and purchase effects (ADR 0025).
+export type Engagement = {
+	shownGoals: number,
+	goals: { Goal },
+	goalChecksPerSecond: number,
+	daily: { rewards: { Reward }, delaySeconds: number },
+	leaderboard: {
+		centre: PlotPoint,
+		width: number,
+		height: number,
+		lift: number,
+		rows: number,
+		updateSeconds: number,
+		color: string,
+	},
+	effects: {
+		particles: number,
+		particleColor: string,
+		shakeStuds: number,
+		shakeSeconds: number,
+		popSeconds: number,
+		popRise: number,
+	},
+}
+
+-- Sound, image and model IDs (plan section 4.6).
+export type Assets = { Sounds: { purchase: string, reward: string } }
 
 -- Player-facing text: system name, then key, then the text.
 export type Strings = { [string]: { [string]: string } }
@@ -159,6 +254,9 @@ export type Config = {
 	Plots: Plots,
 	Factory: Factory,
 	Economy: Economy,
+	Bonus: Bonus,
+	Engagement: Engagement,
+	Assets: Assets,
 	Strings: Strings,
 	Buildables: { [string]: BuildableDef },
 }

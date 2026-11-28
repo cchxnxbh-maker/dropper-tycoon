@@ -141,6 +141,16 @@ local function collectorCentre(factory: Types.Factory): (number, number)
 end
 
 --[[
+	Where the collector stands, for effects drawn over it.
+	@param factory the factory config
+	@return x and z of its centre in plot studs, and the height of its top
+]]
+function FactoryLayout.collectorPoint(factory: Types.Factory): (number, number, number)
+	local x, z = collectorCentre(factory)
+	return x, z, factory.line.height + factory.collectorSize
+end
+
+--[[
 	The grey-box parts that show one machine.
 	@param def the machine's definition; its kind decides the shape
 	@param factory the factory config

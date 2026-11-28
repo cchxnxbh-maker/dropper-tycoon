@@ -3,7 +3,10 @@
 -- here and run `lune run gen-index` (the check does it too).
 
 local index: { [string]: any } = {
+	RequestBoostClick = require("@self/RequestBoostClick"),
+	RequestCollectDrop = require("@self/RequestCollectDrop"),
 	RequestDevCommand = require("@self/RequestDevCommand"),
+	RequestParkourReward = require("@self/RequestParkourReward"),
 	RequestPurchase = require("@self/RequestPurchase"),
 	RequestTestPing = require("@self/RequestTestPing"),
 }

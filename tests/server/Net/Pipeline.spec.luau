@@ -105,14 +105,27 @@ describe("Pipeline", function()
 			strikeWindowSeconds = WINDOW,
 			kickAfterStrikes = KICK_AFTER,
 		})
-		expect(pipeline.unhandled()).toEqual({ "RequestDevCommand", "RequestPurchase", "RequestTestPing" })
+		expect(pipeline.unhandled()).toEqual({
+			"RequestBoostClick",
+			"RequestCollectDrop",
+			"RequestDevCommand",
+			"RequestParkourReward",
+			"RequestPurchase",
+			"RequestTestPing",
+		})
 		pipeline.handle("RequestTestPing", function()
 			error("boom")
 		end)
 		local result = pipeline.receive(PLAYER, "p", "RequestTestPing", good, 0)
 		expect(result.outcome).toBe("error")
 		expect(result.strikes).toBe(0)
-		expect(pipeline.unhandled()).toEqual({ "RequestDevCommand", "RequestPurchase" })
+		expect(pipeline.unhandled()).toEqual({
+			"RequestBoostClick",
+			"RequestCollectDrop",
+			"RequestDevCommand",
+			"RequestParkourReward",
+			"RequestPurchase",
+		})
 	end)
 
 	it("refuses a handler for a server-to-client remote or a second handler", function()
@@ -201,13 +214,26 @@ describe("Abuse suite (generated from Remotes.luau)", function()
 		for _, case in cases do
 			table.insert(outcomes, if case.expect == "rejected" then "payload" else "accepted")
 		end
-		outcomes[1] = "accepted"
+		-- The first hostile case of RequestDevCommand gets through, and spam is never limited.
+		local first = 0
+		for index, case in cases do
+			if case.remote == "RequestDevCommand" and case.expect == "rejected" then
+				first = index
+				break
+			end
+		end
+		outcomes[first] = "accepted"
 		local failures = AbuseCases.evaluate(cases, outcomes, Remotes, 0)
-		expect(cases[1].remote).toBe("RequestDevCommand")
 		expect(failures).toEqual({
-			`RequestDevCommand: {cases[1].name}: expected a payload rejection, got accepted`,
+			`RequestDevCommand: {cases[first].name}: expected a payload rejection, got accepted`,
+			"RequestBoostClick: spam let 100 through, the limit allows 11",
+			"RequestBoostClick: spam was never rate limited",
+			"RequestCollectDrop: spam let 100 through, the limit allows 3",
+			"RequestCollectDrop: spam was never rate limited",
 			"RequestDevCommand: spam let 100 through, the limit allows 4",
 			"RequestDevCommand: spam was never rate limited",
+			"RequestParkourReward: spam let 100 through, the limit allows 2",
+			"RequestParkourReward: spam was never rate limited",
 			"RequestPurchase: spam let 100 through, the limit allows 5",
 			"RequestPurchase: spam was never rate limited",
 			"RequestTestPing: spam let 100 through, the limit allows 4",

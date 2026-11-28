@@ -78,6 +78,65 @@ local Strings: Types.Strings = {
 		-- The head of the arrow over the cheapest pad the player can pay for now.
 		arrow = "▼",
 	},
+	-- The active bonuses (ADR 0024). Amounts are formatted cash.
+	Bonus = {
+		-- The Boost button while the meter fills. {clicks} so far of {needed}.
+		boostButton = "Boost {clicks}/{needed}",
+		-- The Boost button while the boost runs. {seconds} left.
+		boostActive = "x{multiplier} for {seconds}s",
+		boostStarted = "Boost! Income x{multiplier}",
+		dropPaid = "Cash drop! +${amount}",
+		parkourPaid = "Parkour reward! +${amount}",
+		parkourReady = "Parkour reward ready: climb the tower in the middle!",
+		-- {time} like 12:34.
+		parkourWait = "Next parkour reward in {time}",
+		parkourFinished = "{name} reached the top of the parkour!",
+		-- The running parkour timer on the HUD (ADR 0025). {time} like 41.2.
+		parkourTimer = "Climb: {time}s",
+		-- Shown to the climber at the top. {time} like 41.2.
+		parkourTime = "You climbed it in {time}s",
+		parkourBest = "New best: {time}s!",
+		-- Shown to everyone. {name} is the climber's display name.
+		parkourRecord = "{name} set a server record: {time}s!",
+	},
+	Goals = {
+		-- Heading of the goals list on the HUD (ADR 0025).
+		title = "Goals",
+		-- One goal, by kind. {target} is the formatted number to reach.
+		machines = "Own {target} machines",
+		levels = "Buy {target} machine levels",
+		income = "Reach ${target}/s",
+		cash = "Save up ${target}",
+		parkour = "Climb the parkour tower",
+		-- Under a goal. {value} and {target} are formatted numbers.
+		progress = "{value} / {target}",
+		-- Shown when a goal is done. {amount} is the formatted reward.
+		done = "Goal done! +${amount}",
+		allDone = "Every goal done!",
+	},
+	Effects = {
+		-- Floating up from the collector each second (ADR 0025). {amount} is the formatted cash.
+		pop = "+${amount}",
+	},
+	Daily = {
+		-- Shown when the daily reward is paid. {day} is the streak length, {amount} the formatted reward.
+		paid = "Day {day} login streak! +${amount}",
+	},
+	Leaderboard = {
+		title = "Top factories",
+		-- Column headings.
+		name = "Player",
+		income = "Income",
+		best = "Parkour",
+		-- A cell. {rate} is formatted cash per second, {time} seconds like 41.2.
+		rate = "${rate}/s",
+		time = "{time}s",
+		-- A player who has not climbed yet.
+		none = "-",
+		-- Under the table. {name} and {time} as above.
+		record = "Server record: {name}, {time}s",
+		noRecord = "No server record yet",
+	},
 	Hud = {
 		-- The cash counter. {cash} is the formatted amount.
 		cash = "${cash}",

@@ -125,6 +125,7 @@ function FactoryService.rebuild(player: Player, ownedIds: { string }, levels: { 
 		rate = Config.Tuning.Timing.simRate,
 		tick = if previous then previous.sim.tick else 0,
 		starts = if previous then FactorySim.starts(previous.sim) else nil,
+		golden = Config.Economy.golden,
 	}
 	local sim = FactorySim.new(defs, options)
 	local entry: Running

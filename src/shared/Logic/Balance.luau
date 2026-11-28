@@ -123,6 +123,7 @@ function Balance.run(config: Inputs): Report
 				rate = rate,
 				tick = sim.tick,
 				starts = FactorySim.starts(sim),
+				golden = config.Economy.golden,
 			})
 			local now = sim.tick / rate
 			table.insert(buys, {

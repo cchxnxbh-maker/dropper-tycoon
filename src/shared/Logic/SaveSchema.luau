@@ -47,18 +47,41 @@ export type Factory = {
 	levels: { [string]: number },
 }
 
+-- Active bonuses (ADR 0024), owned by `ParkourService`. Version 5 adds it: when the parkour reward was last claimed,
+-- in server Unix seconds, so a rejoin does not skip the wait. 0 means never. Version 6 adds `parkourBest`: the player's
+-- fastest climb in seconds, timed by the server (ADR 0025). 0 means never finished.
+export type Bonus = {
+	parkourClaimedAt: number,
+	parkourBest: number,
+}
+
+-- Goals the player has finished, by goal ID, owned by `GoalService` (ADR 0025). Version 6 adds it.
+export type Goals = {
+	done: { [string]: boolean },
+}
+
+-- The daily login streak, owned by `DailyService` (ADR 0025). Version 6 adds it. `lastDay` is the UTC day number
+-- (Unix seconds divided by a day) the last daily reward was paid; 0 means never. `streak` counts days in a row.
+export type Daily = {
+	lastDay: number,
+	streak: number,
+}
+
 export type SaveData = {
 	schemaVersion: number,
 	meta: Meta,
 	dev: Dev,
 	economy: Economy,
 	factory: Factory,
+	bonus: Bonus,
+	goals: Goals,
+	daily: Daily,
 }
 
 local SaveSchema = {}
 
 -- The version this build writes. A save with a higher number was written by a newer build and is refused.
-SaveSchema.CURRENT_VERSION = 4 -- const: the schema version, raised by hand with each migration
+SaveSchema.CURRENT_VERSION = 6 -- const: the schema version, raised by hand with each migration
 
 local count = Validate.number({ integer = true, min = 0 })
 local machineId = Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID", maxLength = 40 }) -- const: same limit as buildable IDs in config
@@ -85,6 +108,20 @@ SaveSchema.rule = Validate.record({
 		owned = Validate.map(machineId, Validate.boolean()),
 		-- The top level is a tuning value and may change, so the save only refuses what can never be right.
 		levels = Validate.map(machineId, Validate.number({ integer = true, min = 2 })),
+	}),
+	bonus = Validate.record({
+		parkourClaimedAt = count,
+		parkourBest = Validate.number({ min = 0 }),
+	}),
+	goals = Validate.record({
+		done = Validate.map(
+			Validate.string({ pattern = "^%u%w*$", hint = "a goal ID", maxLength = 40 }), -- const: same limit as goal IDs in config
+			Validate.boolean()
+		),
+	}),
+	daily = Validate.record({
+		lastDay = count,
+		streak = count,
 	}),
 })
 

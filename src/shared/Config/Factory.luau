@@ -67,6 +67,8 @@ local Factory: Types.Factory = {
 		padLocked = "#6B6F73",
 		-- The arrow over the cheapest pad the player can pay for now.
 		arrow = "#39E75F",
+		-- A golden item on the belt (ADR 0025).
+		golden = "#FFC83D",
 	},
 }
 

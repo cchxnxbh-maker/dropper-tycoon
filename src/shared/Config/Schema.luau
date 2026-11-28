@@ -17,6 +17,7 @@ local FactoryLayout = require("../Logic/FactoryLayout")
 local KindTypes = require("../Logic/KindTypes")
 local Kinds = require("../Logic/Kinds")
 local Log = require("../Util/Log")
+local ParkourLayout = require("../Logic/ParkourLayout")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
 local Validate = require("../Logic/Validate")
@@ -30,6 +31,11 @@ end
 local level = Validate.string({ oneOf = LEVELS })
 local color = Validate.string({ pattern = "^#%x%x%x%x%x%x$", hint = "like #6E9A5A (a # and six hex digits)" })
 local studs = Validate.number({ min = 1, max = 1000 })
+local reward = Validate.record({
+	worthSeconds = Validate.number({ min = 0, max = 86400 }),
+	minCash = Validate.number({ min = 0, max = 1e15 }),
+})
+local sound = Validate.string({ pattern = "^rbxasset", hint = "like rbxassetid://123 or rbxasset://sounds/x.wav" })
 local point = Validate.record({
 	x = Validate.number({ min = -1000, max = 1000 }),
 	z = Validate.number({ min = -1000, max = 1000 }),
@@ -119,6 +125,7 @@ local rules = Validate.record({
 			pad = color,
 			padLocked = color,
 			arrow = color,
+			golden = color,
 		}),
 	}),
 	-- ADR 0009: cash stays under 1e15 per rebirth cycle.
@@ -129,10 +136,88 @@ local rules = Validate.record({
 			maxLevel = Validate.number({ integer = true, min = 1, max = 100 }),
 			priceGrowth = Validate.number({ min = 1, max = 10 }),
 		}),
+		golden = Validate.record({
+			every = Validate.number({ integer = true, min = 2, max = 10000 }),
+			multiplier = Validate.number({ min = 1, max = 1000 }),
+		}),
 		pacing = Validate.record({
 			maxWaitSeconds = Validate.number({ min = 1, max = 86400 }),
 			minTotalMinutes = Validate.number({ min = 0, max = 10000 }),
 			maxTotalMinutes = Validate.number({ min = 1, max = 10000 }),
+		}),
+	}),
+	Bonus = Validate.record({
+		drops = Validate.record({
+			minSeconds = Validate.number({ min = 1, max = 3600 }),
+			maxSeconds = Validate.number({ min = 1, max = 3600 }),
+			worthSeconds = Validate.number({ min = 0, max = 3600 }),
+			minCash = Validate.number({ min = 0, max = 1e15 }),
+			lifeSeconds = Validate.number({ min = 1, max = 3600 }),
+			size = Validate.number({ min = 0.5, max = 20 }),
+			height = Validate.number({ min = 0, max = 50 }),
+			reach = Validate.number({ min = 1, max = 50 }),
+			inset = Validate.number({ min = 0, max = 100 }),
+			color = color,
+		}),
+		boost = Validate.record({
+			clicks = Validate.number({ integer = true, min = 1, max = 1000 }),
+			multiplier = Validate.number({ min = 1, max = 100 }),
+			seconds = Validate.number({ min = 1, max = 3600 }),
+		}),
+		parkour = Validate.record({
+			centre = point,
+			count = Validate.number({ integer = true, min = 2, max = 200 }),
+			radius = Validate.number({ min = 0, max = 200 }),
+			angleStep = Validate.number({ min = 1, max = 180 }),
+			firstHeight = Validate.number({ min = 0, max = 100 }),
+			rise = Validate.number({ min = 0, max = 20 }),
+			platformSize = Validate.number({ min = 1, max = 50 }),
+			platformThickness = Validate.number({ min = 0.2, max = 10 }),
+			finishSize = Validate.number({ min = 1, max = 50 }),
+			reach = Validate.number({ min = 1, max = 50 }),
+			worthSeconds = Validate.number({ min = 0, max = 86400 }),
+			minCash = Validate.number({ min = 0, max = 1e15 }),
+			cooldownSeconds = Validate.number({ min = 1, max = 86400 }),
+			minSeconds = Validate.number({ min = 0, max = 3600 }),
+			timerMaxSeconds = Validate.number({ min = 10, max = 86400 }),
+			colors = Validate.record({ platform = color, finish = color }),
+		}),
+	}),
+	Engagement = Validate.record({
+		shownGoals = Validate.number({ integer = true, min = 1, max = 10 }),
+		goals = Validate.list(Validate.record({
+			id = Validate.string({ pattern = "^%u%w*$", hint = "like FirstLevel (PascalCase)", maxLength = 40 }),
+			kind = Validate.string({ oneOf = { "machines", "levels", "income", "cash", "parkour" } }),
+			target = Validate.number({ min = 1, max = 1e15 }),
+			reward = reward,
+		})),
+		goalChecksPerSecond = Validate.number({ min = 0.1, max = 10 }),
+		daily = Validate.record({
+			rewards = Validate.list(reward),
+			delaySeconds = Validate.number({ min = 0, max = 600 }),
+		}),
+		leaderboard = Validate.record({
+			centre = point,
+			width = studs,
+			height = studs,
+			lift = Validate.number({ min = 0, max = 100 }),
+			rows = Validate.number({ integer = true, min = 1, max = 50 }),
+			updateSeconds = Validate.number({ min = 0.5, max = 60 }),
+			color = color,
+		}),
+		effects = Validate.record({
+			particles = Validate.number({ integer = true, min = 0, max = 500 }),
+			particleColor = color,
+			shakeStuds = Validate.number({ min = 0, max = 5 }),
+			shakeSeconds = Validate.number({ min = 0, max = 5 }),
+			popSeconds = Validate.number({ min = 0.2, max = 60 }),
+			popRise = Validate.number({ min = 0, max = 50 }),
+		}),
+	}),
+	Assets = Validate.record({
+		Sounds = Validate.record({
+			purchase = sound,
+			reward = sound,
 		}),
 	}),
 	Strings = Validate.map(
@@ -175,6 +260,9 @@ function Schema.validate(sources: any): { string }
 			table.insert(problems, problem)
 		end
 		for _, problem in FactoryLayout.problems(sources.Factory, sources.Plots, sources.Buildables, ids) do
+			table.insert(problems, problem)
+		end
+		for _, problem in ParkourLayout.problems(sources.Bonus, sources.Plots) do
 			table.insert(problems, problem)
 		end
 	end

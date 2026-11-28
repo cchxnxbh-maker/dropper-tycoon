@@ -22,6 +22,12 @@ local Economy: Types.Economy = {
 		maxLevel = 10,
 		priceGrowth = 1.6,
 	},
+	-- Golden items (ADR 0025): in every run of `every` items from one dropper, one is golden and worth `multiplier`
+	-- times as much. A free surprise on the belt; on average it adds (multiplier - 1) / every to income, here 36%.
+	golden = {
+		every = 25,
+		multiplier = 10,
+	},
 	-- Pacing targets the balance tool checks on every run of the check (plan section 5.2, ADR 0022). Starting values.
 	pacing = {
 		-- No purchase, machine or level, should take longer than this to save up for. The first fun gate found waits of

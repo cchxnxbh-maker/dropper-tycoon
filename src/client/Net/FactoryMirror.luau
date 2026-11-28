@@ -40,6 +40,7 @@ local function onFactory(state: ClientStore.Factory)
 		rate = Config.Tuning.Timing.simRate,
 		tick = state.tick,
 		starts = state.starts,
+		golden = Config.Economy.golden,
 	})
 	syncTick = state.tick
 	syncTime = state.serverTime

@@ -18,6 +18,12 @@ local WorldKeys = table.freeze({
 		Buildable = "Buildable",
 		-- Every purchase pad. Attribute: BuildableId. A pad exists only while its machine can be bought.
 		PurchasePad = "PurchasePad",
+		-- Every cash drop (ADR 0024). Attributes: DropId, OwnerUserId. Only its owner can take it.
+		CashDrop = "CashDrop",
+		-- The finish platform at the top of the parkour course.
+		ParkourFinish = "ParkourFinish",
+		-- The leaderboard in the middle of the map (ADR 0025). Each client draws the board on it.
+		Leaderboard = "Leaderboard",
 	}),
 	Attributes = table.freeze({
 		-- The plot's number, 1 to `Config.Plots.count`.
@@ -27,6 +33,8 @@ local WorldKeys = table.freeze({
 		-- The owner's display name, or "" while the plot is free.
 		OwnerName = "OwnerName",
 		BuildableId = "BuildableId",
+		-- A cash drop's number, unique on this server.
+		DropId = "DropId",
 	}),
 	-- Names of the parts inside a plot model that code looks for.
 	PlotParts = table.freeze({
