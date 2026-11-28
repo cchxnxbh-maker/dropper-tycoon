@@ -1,9 +1,9 @@
 # 0024. Active bonuses: cash drops, a clicker boost and a parkour course
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-28
 - **Decided by:** Daniel asked for all three after the first fun gate; the details are Claude's recommendation,
-  waiting for Daniel
+  accepted by Daniel (2026-11-28)
 
 ## Context
 

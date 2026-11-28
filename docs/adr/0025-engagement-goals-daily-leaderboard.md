@@ -1,9 +1,9 @@
 # 0025. Engagement: golden items, purchase effects, goals, a daily streak, parkour times and a leaderboard
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-28
 - **Decided by:** Daniel picked these six of Claude's suggestions to build now; the details are Claude's
-  recommendation, waiting for Daniel
+  recommendation, accepted by Daniel (2026-11-28)
 
 ## Context
 
