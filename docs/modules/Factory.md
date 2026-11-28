@@ -43,6 +43,13 @@ arrive.
 FactoryService steps every sim through the Scheduler (`FactorySim`, 10 a second) and adds what arrives to cash with
 `EconomyService.add(player, amount, "factory")`. Time the Scheduler skipped is paid by the rate.
 
+## Golden items (ADR 0025)
+
+`Economy.golden`: in every run of `every` (25) drops from one dropper, exactly one is golden and worth `multiplier`
+(10) times as much. Which one is picked by a hash of the dropper's ID and the run's number (MINSTD, exact in doubles),
+so it looks random while `step`, `earnedBetween` and `incomeRate` stay exact and agree on server, client and in the
+balance tool. `itemsAt` can also report which items are golden; the client draws them gold, glowing and sparkling.
+
 ## Drawing items
 
 After each rebuild the client gets `FactoryState`: owned IDs, levels, `starts`, the step at a server time, and the income

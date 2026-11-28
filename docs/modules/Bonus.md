@@ -35,6 +35,13 @@ else on the server sees a message when someone finishes. `validate-config` check
 each gap at most 10 studs across, each turn of the spiral leaves 8 studs of headroom, and the course stays inside the
 ring of plots.
 
+**Climb timer (ADR 0025).** Ten times a second the server finds each character on the course
+(`ParkourLayout.where`). Standing on the first platform holds the timer at zero, leaving it starts it, and dropping
+to the ground stops it. The client tells the server on every finish, reward ready or not, and the server counts the
+time to a tenth of a second. A faster best is saved in `bonus.parkourBest`, and the server's fastest climb since it
+started is announced to everyone and shown on the leaderboard. A climb under `minSeconds` (15) is not believed, and a
+timer older than `timerMaxSeconds` is dropped. The HUD's parkour line shows the running time mid-climb.
+
 ## Known traps
 
 - The balance tool ignores bonuses, so real play runs faster than its report.

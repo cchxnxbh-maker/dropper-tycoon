@@ -24,9 +24,10 @@ Between client and server there is exactly one door: the remotes listed in `src/
   ┌──────────────────────────────────────┐      ┌───────────────────────────────────────────┐
   │ Main.client.luau                     │      │ Main.server.luau                          │
   │   Controllers: Ping, PlotSign, Hud,  │      │   Services, in start order:               │
-  │   Pad, FactoryView, Bonus, DevPanel  │      │   Data → Economy → Plot → Factory →       │
-  │   UI: Kit, Screens (Hud, DevPanel)   │      │   Purchase → Bonus → Parkour → Dev        │
-  │   Views: PlotSign, PurchasePad       │      │   Net: ServerNet → Pipeline → Handlers    │
+  │   Pad, FactoryView, Bonus, Effects,  │      │   Data → Economy → Plot → Factory →       │
+  │   Goals, Leaderboard, DevPanel       │      │   Purchase → Bonus → Parkour → Goals →    │
+  │   UI: Kit, Screens (Hud, Goals, Dev) │      │   Daily → Leaderboard → Dev               │
+  │   Views: PlotSign, PurchasePad, ...  │      │   Net: ServerNet → Pipeline → Handlers    │
   │   Net: ClientStore ◀ StateSync       │      │                                           │
   │   Net: ClientNet ────────────────────┼──────┼─▶ (every request checked before a handler)│
   │         ◀────────────────────────────┼──────┼── ServerNet.send (state, answers)         │
@@ -58,8 +59,9 @@ empty: UI is built by code (ADR 0007).
 Both entry points stay thin: they apply log settings from config, init every module, then start every module, in
 order, then drive the Scheduler from `RunService`.
 
-**Server order (ADR 0020, ADR 0024):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Offline,
-Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy, Plot, Factory, Purchase, Bonus, Parkour, Dev. A service may call only services earlier in the order, and there
+**Server order (ADR 0020, ADR 0024, ADR 0025):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour,
+Goals, Daily, Offline, Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy, Plot, Factory, Purchase,
+Bonus, Parkour, Goals, Daily, Leaderboard, Dev. A service may call only services earlier in the order, and there
 are no circular requires. Dev is last because dev commands may call anything.
 
 After the services, `ServerNet` starts with the handler table and a session gate (`DataService.isPlaying`), and in
@@ -83,11 +85,14 @@ signals. Nobody reads another module's tables.
 | Remote instances, rate buckets, strikes | `ServerNet` | none | none | Built (ADR 0018) |
 | Cash, income boost | `EconomyService` | `getCash`, `cashChanged`, `getBoost` | `add`, `trySpend`, `setBoost` | Built (ADR 0021, ADR 0024) |
 | Cash drops, boost meter | `BonusService` | none | `collectDrop`, `click` | Built (ADR 0024) |
-| Parkour course, `bonus` save section | `ParkourService` | none | `claim` | Built (ADR 0024) |
+| Parkour course, `bonus` save section, climb timers, server record | `ParkourService` | `getBest`, `getRecord` | `claim` | Built (ADR 0024, ADR 0025) |
+| `goals` save section | `GoalService` | none | `reset` (dev) | Built (ADR 0025) |
+| `daily` save section | `DailyService` | none | `reset` (dev) | Built (ADR 0025) |
+| The leaderboard board | `LeaderboardService` | none | none | Built (ADR 0025) |
 | Running factory simulation | `FactoryService` | `getIncomeRate` | `rebuild` | Built (ADR 0021) |
 | Owned buildables and their levels | `PurchaseService` | `owns` | `tryPurchase` | Built (ADR 0021, ADR 0023) |
 | Multipliers, prestige points, perks, tiers | `PrestigeService` | `getPoints`, `hasPerk` | `rebirth`, `tryBuyPerk` | Phase 2 |
-| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, four entries (ADR 0021, ADR 0024) |
+| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, seven entries (ADR 0021, ADR 0024, ADR 0025) |
 | Client copy of the factory sim | `Net/FactoryMirror` | `sim()`, `tickAt(serverTime)` | Rebuilt from each `FactoryState` | Built (ADR 0022) |
 
 Only `DataService` requires ProfileStore (ADR 0003). Saves store IDs, never prices or rates, so rebalancing never
@@ -163,6 +168,15 @@ income when the owner touches it. The HUD's Boost button sends clicks; a full me
 income for a while. ParkourService builds a spiral course in the middle of the map and pays 5 minutes of income at the
 top, once per cooldown, saved in the `bonus` section. Rules live in `Logic/Bonus` and `Logic/ParkourLayout`, numbers in
 `Config/Bonus.luau`. Details: `docs/modules/Bonus.md`.
+
+## Engagement (ADR 0025)
+
+One item in every 25 from each dropper is golden and worth 10 times as much, picked by a hash so `FactorySim` stays
+exact. The client plays effects on each purchase and floats the arriving cash over the collector. GoalService pays
+goals from an ordered list, and DailyService pays a growing login streak. ParkourService times climbs on the server and
+keeps best times and the server record. LeaderboardService ranks the players on a board beside the tower. Rules live in
+`Logic/Goals`, `Logic/Daily` and `Logic/Leaderboard`, numbers in `Config/Engagement.luau` and `Config/Assets.luau`.
+Details: `docs/modules/Engagement.md`.
 
 ## Timing (plan section 4.1)
 

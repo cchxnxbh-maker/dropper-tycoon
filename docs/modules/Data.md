@@ -60,6 +60,7 @@ Saves hold IDs and counts, never prices or rates, so a rebalance never needs a m
 | 3 | `v003_cash_and_factory` | `economy.cash` (0) and `factory.owned` (machine ID to true, empty) | EconomyService, PurchaseService (ADR 0021) |
 | 4 | `v004_machine_levels` | `factory.levels` (machine ID to level, only above 1; empty) | PurchaseService (ADR 0023) |
 | 5 | `v005_bonuses` | `bonus.parkourClaimedAt` (Unix seconds of the last parkour reward, 0) | ParkourService (ADR 0024) |
+| 6 | `v006_engagement` | `bonus.parkourBest` (fastest climb in seconds, 0), `goals.done` (goal ID to true, empty), `daily` (`lastDay` UTC day number and `streak`, both 0) | ParkourService, GoalService, DailyService (ADR 0025) |
 
 ## Which store
 

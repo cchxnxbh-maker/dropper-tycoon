@@ -68,7 +68,10 @@ functions or listen to its signals.
 | Saved player data | `DataService` (the only module that requires ProfileStore, ADR 0003) |
 | Cash and multipliers (including the clicker boost) | `EconomyService` |
 | Cash drops and the boost meter | `BonusService` |
-| The parkour course and its reward cooldown | `ParkourService` |
+| The parkour course, its reward cooldown, climb timers and best times | `ParkourService` |
+| Goals done | `GoalService` |
+| The daily login streak | `DailyService` |
+| The leaderboard board | `LeaderboardService` |
 | Prestige points, perks, unlocked tiers | `PrestigeService` |
 | Owned buildables | `PurchaseService` |
 | Plots and plot models | `PlotService` |
@@ -78,9 +81,9 @@ functions or listen to its signals.
 
 **Dependencies and communication.**
 
-- Server services start in this order: Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Offline,
-  Leaderboard, Analytics, Monetization, Dev (ADR 0020, ADR 0024). A service may call only services earlier in the order. No circular
-  requires.
+- Server services start in this order: Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Goals, Daily,
+  Offline, Leaderboard, Analytics, Monetization, Dev (ADR 0020, ADR 0024, ADR 0025). A service may call only services
+  earlier in the order. No circular requires.
 - Need a result: call a public function. Something happened: fire a signal on the owner. Signals carry facts, never
   requests.
 - No module reads another module's tables. Public functions only.
