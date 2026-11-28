@@ -36,6 +36,10 @@ local JUMP_UP = 6 -- const: a default character's jump height, less a margin
 local JUMP_ACROSS = 10 -- const: a default character's running jump across a gap, less a margin
 -- Room above a platform for a character to stand, when a later turn of the spiral passes over it.
 local HEADROOM = 8 -- const: a default character's height plus a margin
+-- A character standing on a platform is about this far out past its edge at most, and its root part stands about 3
+-- studs above the ground, so below the first platform's top plus this it is on the ground.
+local START_MARGIN = 1 -- const: how far past the first platform's edge still counts as on it
+local GROUND_MARGIN = 2 -- const: a standing character's root height, less a margin
 
 local ParkourLayout = {}
 
@@ -81,6 +85,26 @@ end
 function ParkourLayout.finish(parkour: Parkour): (number, number, number)
 	local x, z, top = spot(parkour, parkour.count)
 	return x, top, z
+end
+
+--[[
+	Where a character is on the course, for the climb timer (ADR 0025). Standing on the first platform starts the timer
+	again; dropping to the ground stops it.
+	@param parkour `Bonus.parkour` from config
+	@param x the character's root part, in world studs
+	@param y its height
+	@param z
+	@return "start" on the first platform, "ground" when near the ground, otherwise "course"
+]]
+function ParkourLayout.where(parkour: Parkour, x: number, y: number, z: number): "start" | "ground" | "course"
+	local startX, startZ, top = spot(parkour, 1)
+	local half = parkour.platformSize / 2 + START_MARGIN
+	if math.abs(x - startX) <= half and math.abs(z - startZ) <= half and y >= top and y <= top + HEADROOM then
+		return "start"
+	elseif y < parkour.firstHeight + GROUND_MARGIN then
+		return "ground"
+	end
+	return "course"
 end
 
 --[[

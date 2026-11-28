@@ -74,7 +74,9 @@ describe("Save fixtures", function()
 				dev = { testCounter = 0 },
 				economy = { cash = 0 },
 				factory = { owned = {}, levels = {} },
-				bonus = { parkourClaimedAt = 0 },
+				bonus = { parkourClaimedAt = 0, parkourBest = 0 },
+				goals = { done = {} },
+				daily = { lastDay = 0, streak = 0 },
 			})
 		end
 	end)
@@ -91,7 +93,7 @@ describe("Save fixtures", function()
 	end)
 
 	it("refuses negative cash, owned entries that are not true or false, and levels below 2", function()
-		local data = table.clone(Fixtures.v005) :: any
+		local data = table.clone(Fixtures.v006) :: any
 		data.economy = { cash = -1 }
 		data.factory = { owned = { CoalDropper = 1 }, levels = { CoalDropper = 1, CopperDropper = 2.5 } }
 		expect(#SaveSchema.validate(data)).toBe(4)
@@ -110,9 +112,31 @@ describe("Save fixtures", function()
 		local result = SaveLoad.prepare(Fixtures.v004, Migrations, SaveSchema)
 		expect(result.kind).toBe("ready")
 		if result.kind == "ready" then
-			expect(result.data.bonus).toEqual({ parkourClaimedAt = 0 })
+			expect(result.data.bonus).toEqual({ parkourClaimedAt = 0, parkourBest = 0 })
 			expect(result.data.factory).toEqual(Fixtures.v004.factory)
 		end
+	end)
+
+	it("starts a version 5 save with no goals done, no streak and no parkour time, keeping its claim", function()
+		local result = SaveLoad.prepare(Fixtures.v005, Migrations, SaveSchema)
+		expect(result.kind).toBe("ready")
+		if result.kind == "ready" then
+			expect(result.data.bonus).toEqual({
+				parkourClaimedAt = Fixtures.v005.bonus.parkourClaimedAt,
+				parkourBest = 0,
+			})
+			expect(result.data.goals).toEqual({ done = {} })
+			expect(result.data.daily).toEqual({ lastDay = 0, streak = 0 })
+			expect(result.data.economy).toEqual(Fixtures.v005.economy)
+		end
+	end)
+
+	it("refuses a negative parkour time, a goal marked with a number and a part-day streak", function()
+		local data = table.clone(Fixtures.v006) :: any
+		data.bonus = { parkourClaimedAt = 0, parkourBest = -1 }
+		data.goals = { done = { FirstLevel = 1 } }
+		data.daily = { lastDay = 1, streak = 1.5 }
+		expect(#SaveSchema.validate(data)).toBe(3)
 	end)
 
 	it("keeps a version 1 save's values and starts its test counter at 0", function()

@@ -50,6 +50,10 @@ local Bonus: Types.Bonus = {
 		worthSeconds = 300,
 		minCash = 50,
 		cooldownSeconds = 300,
+		-- The climb timer (ADR 0025) starts when a character leaves the first platform and stops at the finish. A
+		-- climb faster than this is not believed, and a timer older than `timerMaxSeconds` is dropped.
+		minSeconds = 15,
+		timerMaxSeconds = 900,
 		colors = {
 			platform = "#7A8CA0",
 			finish = "#E3C35A",

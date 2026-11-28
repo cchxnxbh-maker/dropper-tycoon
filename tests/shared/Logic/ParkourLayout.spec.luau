@@ -42,6 +42,16 @@ describe("ParkourLayout", function()
 		expect(y).toBeCloseTo(last.y + last.sy / 2, 1e-9)
 	end)
 
+	it("tells the start platform from the ground and the rest of the course", function()
+		local parkour = Config.Bonus.parkour
+		local first = ParkourLayout.platforms(parkour)[1]
+		local top = first.y + first.sy / 2
+		expect(ParkourLayout.where(parkour, first.x, top + 3, first.z)).toBe("start")
+		expect(ParkourLayout.where(parkour, first.x + 50, parkour.firstHeight + 0.5, first.z)).toBe("ground")
+		local x, y, z = ParkourLayout.finish(parkour)
+		expect(ParkourLayout.where(parkour, x, y + 3, z)).toBe("course")
+	end)
+
 	it("finds no problem with the real config", function()
 		expect(ParkourLayout.problems(Config.Bonus, Config.Plots)).toEqual({})
 	end)

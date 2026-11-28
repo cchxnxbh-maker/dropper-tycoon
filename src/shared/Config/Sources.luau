@@ -17,6 +17,8 @@ local Sources: Types.Config = {
 	Factory = require("./Factory"),
 	Economy = require("./Economy"),
 	Bonus = require("./Bonus"),
+	Engagement = require("./Engagement"),
+	Assets = require("./Assets"),
 	Strings = require("./Strings"),
 	Buildables = require("./Buildables"),
 }

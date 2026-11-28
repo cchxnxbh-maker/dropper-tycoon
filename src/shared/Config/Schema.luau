@@ -31,6 +31,11 @@ end
 local level = Validate.string({ oneOf = LEVELS })
 local color = Validate.string({ pattern = "^#%x%x%x%x%x%x$", hint = "like #6E9A5A (a # and six hex digits)" })
 local studs = Validate.number({ min = 1, max = 1000 })
+local reward = Validate.record({
+	worthSeconds = Validate.number({ min = 0, max = 86400 }),
+	minCash = Validate.number({ min = 0, max = 1e15 }),
+})
+local sound = Validate.string({ pattern = "^rbxasset", hint = "like rbxassetid://123 or rbxasset://sounds/x.wav" })
 local point = Validate.record({
 	x = Validate.number({ min = -1000, max = 1000 }),
 	z = Validate.number({ min = -1000, max = 1000 }),
@@ -173,7 +178,46 @@ local rules = Validate.record({
 			worthSeconds = Validate.number({ min = 0, max = 86400 }),
 			minCash = Validate.number({ min = 0, max = 1e15 }),
 			cooldownSeconds = Validate.number({ min = 1, max = 86400 }),
+			minSeconds = Validate.number({ min = 0, max = 3600 }),
+			timerMaxSeconds = Validate.number({ min = 10, max = 86400 }),
 			colors = Validate.record({ platform = color, finish = color }),
+		}),
+	}),
+	Engagement = Validate.record({
+		shownGoals = Validate.number({ integer = true, min = 1, max = 10 }),
+		goals = Validate.list(Validate.record({
+			id = Validate.string({ pattern = "^%u%w*$", hint = "like FirstLevel (PascalCase)", maxLength = 40 }),
+			kind = Validate.string({ oneOf = { "machines", "levels", "income", "cash", "parkour" } }),
+			target = Validate.number({ min = 1, max = 1e15 }),
+			reward = reward,
+		})),
+		goalChecksPerSecond = Validate.number({ min = 0.1, max = 10 }),
+		daily = Validate.record({
+			rewards = Validate.list(reward),
+			delaySeconds = Validate.number({ min = 0, max = 600 }),
+		}),
+		leaderboard = Validate.record({
+			centre = point,
+			width = studs,
+			height = studs,
+			lift = Validate.number({ min = 0, max = 100 }),
+			rows = Validate.number({ integer = true, min = 1, max = 50 }),
+			updateSeconds = Validate.number({ min = 0.5, max = 60 }),
+			color = color,
+		}),
+		effects = Validate.record({
+			particles = Validate.number({ integer = true, min = 0, max = 500 }),
+			particleColor = color,
+			shakeStuds = Validate.number({ min = 0, max = 5 }),
+			shakeSeconds = Validate.number({ min = 0, max = 5 }),
+			popSeconds = Validate.number({ min = 0.2, max = 60 }),
+			popRise = Validate.number({ min = 0, max = 50 }),
+		}),
+	}),
+	Assets = Validate.record({
+		Sounds = Validate.record({
+			purchase = sound,
+			reward = sound,
 		}),
 	}),
 	Strings = Validate.map(

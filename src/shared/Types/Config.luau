@@ -200,9 +200,48 @@ export type Bonus = {
 		worthSeconds: number,
 		minCash: number,
 		cooldownSeconds: number,
+		-- The climb timer: a faster climb is not believed, and an older timer is dropped.
+		minSeconds: number,
+		timerMaxSeconds: number,
 		colors: { platform: string, finish: string },
 	},
 }
+
+-- A reward of some seconds of the factory's income, never less than `minCash`.
+export type Reward = { worthSeconds: number, minCash: number }
+
+export type GoalKind = "machines" | "levels" | "income" | "cash" | "parkour"
+
+-- One goal on the HUD's list (ADR 0025). The ID is saved once the goal is done.
+export type Goal = { id: string, kind: GoalKind, target: number, reward: Reward }
+
+-- Goals, the daily streak, the leaderboard and purchase effects (ADR 0025).
+export type Engagement = {
+	shownGoals: number,
+	goals: { Goal },
+	goalChecksPerSecond: number,
+	daily: { rewards: { Reward }, delaySeconds: number },
+	leaderboard: {
+		centre: PlotPoint,
+		width: number,
+		height: number,
+		lift: number,
+		rows: number,
+		updateSeconds: number,
+		color: string,
+	},
+	effects: {
+		particles: number,
+		particleColor: string,
+		shakeStuds: number,
+		shakeSeconds: number,
+		popSeconds: number,
+		popRise: number,
+	},
+}
+
+-- Sound, image and model IDs (plan section 4.6).
+export type Assets = { Sounds: { purchase: string, reward: string } }
 
 -- Player-facing text: system name, then key, then the text.
 export type Strings = { [string]: { [string]: string } }
@@ -216,6 +255,8 @@ export type Config = {
 	Factory: Factory,
 	Economy: Economy,
 	Bonus: Bonus,
+	Engagement: Engagement,
+	Assets: Assets,
 	Strings: Strings,
 	Buildables: { [string]: BuildableDef },
 }

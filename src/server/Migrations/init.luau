@@ -8,6 +8,7 @@ local index: { [string]: any } = {
 	v003_cash_and_factory = require("@self/v003_cash_and_factory"),
 	v004_machine_levels = require("@self/v004_machine_levels"),
 	v005_bonuses = require("@self/v005_bonuses"),
+	v006_engagement = require("@self/v006_engagement"),
 }
 
 return index
