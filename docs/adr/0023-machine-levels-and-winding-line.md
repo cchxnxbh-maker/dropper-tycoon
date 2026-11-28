@@ -1,9 +1,9 @@
 # 0023. Machine levels, a winding line and faster pacing
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-28
 - **Decided by:** Daniel asked for levels, a longer track and more machines after the first fun gate; the details are
-  Claude's recommendation, waiting for Daniel
+  Claude's recommendation, accepted by Daniel (2026-11-28)
 
 ## Context
 
