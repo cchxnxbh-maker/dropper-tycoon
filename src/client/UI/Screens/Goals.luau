@@ -1,5 +1,5 @@
 --!strict
--- Goals: the goals list on the left of the screen (ADR 0025): a heading, then one row per goal with its text, its
+-- Goals: the goals list on the right of the screen (ADR 0025): a heading, then one row per goal with its text, its
 -- progress and a bar that fills as it gets closer. It only draws; `GoalsController` says what to show.
 --
 -- State owned: the instances it builds, in its Trove.
@@ -33,7 +33,9 @@ function Goals.mount(parent: Instance, count: number): View
 	local trove = Trove.new()
 	local panel = trove:Add(Widgets.panel({
 		size = UDim2.fromScale(0.2, 0.06 + 0.07 * count),
-		position = UDim2.fromScale(0.01, 0.3),
+		-- On the right, clear of the dev panel on the left.
+		position = UDim2.fromScale(0.99, 0.3),
+		anchor = Vector2.new(1, 0),
 	}))
 	local heading = Widgets.label({ text = "", heading = true, box = { size = UDim2.fromScale(1, 0.16), order = 0 } })
 	heading.Parent = panel

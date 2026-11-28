@@ -124,10 +124,15 @@ end
 local function pop()
 	local sim = FactoryMirror.sim()
 	local pivot = OwnPlot.pivot()
+	if sim == nil or pivot == nil then
+		-- Start counting again once there is a factory, or the first pop would hold everything since step 0.
+		lastPopTick = nil
+		return
+	end
 	local now = FactoryMirror.tickAt(Workspace:GetServerTimeNow())
 	local from = lastPopTick
 	lastPopTick = now
-	if sim == nil or pivot == nil or from == nil then
+	if from == nil then
 		return
 	end
 	local earned = FactorySim.earnedBetween(sim, from, now)
