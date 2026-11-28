@@ -15,7 +15,6 @@
 --     FactoryViewController.init()
 --     FactoryViewController.start()
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -25,10 +24,9 @@ local Config = require(Shared:WaitForChild("Config"))
 local FactoryLayout = require(Shared:WaitForChild("Logic"):WaitForChild("FactoryLayout"))
 local FactoryMirror = require(script.Parent.Parent.Net.FactoryMirror)
 local FactorySim = require(Shared:WaitForChild("Logic"):WaitForChild("FactorySim"))
-local PlotLayout = require(Shared:WaitForChild("Logic"):WaitForChild("PlotLayout"))
+local OwnPlot = require(script.Parent.Parent.Net.OwnPlot)
 local Scheduler = require(Shared:WaitForChild("Util"):WaitForChild("Scheduler"))
 local Trove = require(ReplicatedStorage:WaitForChild("Packages"):WaitForChild("Trove"))
-local WorldKeys = require(Shared:WaitForChild("Util"):WaitForChild("WorldKeys"))
 
 local FactoryViewController = {}
 
@@ -82,27 +80,6 @@ local function setGolden(index: number, golden: boolean)
 	sparkles[index].Enabled = golden
 end
 
--- The pivot of the player's plot, worked out from config exactly as the server places it.
-local function findPlotPivot(): CFrame?
-	local plots = Workspace:FindFirstChild("Plots")
-	if plots == nil then
-		return nil
-	end
-	for _, model in plots:GetChildren() do
-		local index = model:GetAttribute(WorldKeys.Attributes.PlotIndex)
-		if
-			model:GetAttribute(WorldKeys.Attributes.OwnerUserId) == Players.LocalPlayer.UserId
-			and type(index) == "number"
-		then
-			local slot = PlotLayout.ring(Config.Plots.count, Config.Plots.ringRadius)[index]
-			if slot then
-				return CFrame.new(slot.x, Config.Plots.baseThickness, slot.z) * CFrame.Angles(0, slot.yaw, 0)
-			end
-		end
-	end
-	return nil
-end
-
 -- Enough parts for every dropper's fullest belt.
 local function grow(sim: FactorySim.Sim)
 	local needed = #sim.droppers * Config.Factory.maxItemsPerDropper
@@ -118,7 +95,7 @@ local function render()
 	end
 	grow(current)
 	if plotPivot == nil then
-		plotPivot = findPlotPivot()
+		plotPivot = OwnPlot.pivot()
 		if plotPivot == nil then
 			return
 		end
@@ -163,7 +140,7 @@ end
 function FactoryViewController.start()
 	trove:Add(ClientStore.changed("factory", function()
 		-- A purchase may have moved the plot's machines; find the plot again in case it changed.
-		plotPivot = findPlotPivot()
+		plotPivot = OwnPlot.pivot()
 	end))
 	Scheduler.onRender("ItemVisuals", render)
 end

@@ -1,7 +1,7 @@
 --!strict
 -- BonusController: the things in the world the player can touch for a bonus (ADR 0024). Touching one of their own cash
--- drops asks the server to take it, and reaching the finish platform at the top of the parkour course asks for the
--- reward when it is ready. Other players' drops are hidden for this player. The player's own drop glows through the
+-- drops asks the server to take it, and reaching the finish platform at the top of the parkour course tells the
+-- server, which stops the climb timer and pays the reward when it is ready. Other players' drops are hidden for this player. The player's own drop glows through the
 -- machines so it can be found from anywhere on the plot, and walking within `Bonus.drops.reach` of it takes it too, so
 -- a drop that lands inside a machine can still be picked up. The server decides; this only asks.
 --
@@ -17,12 +17,10 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AbuseCases = require(Shared:WaitForChild("Network"):WaitForChild("AbuseCases"))
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
-local ClientStore = require(script.Parent.Parent.Net.ClientStore)
 local Config = require(Shared:WaitForChild("Config"))
 local Remotes = require(Shared:WaitForChild("Network"):WaitForChild("Remotes"))
 local Scheduler = require(Shared:WaitForChild("Util"):WaitForChild("Scheduler"))
@@ -117,10 +115,9 @@ local function bindFinish(part: Instance)
 	local own = Trove.new()
 	bound[part] = own
 	own:Connect(part.Touched, function(hit: BasePart)
-		local parkour: ClientStore.Parkour? = ClientStore.get("parkour")
-		local ready = parkour == nil or parkour.readyAt <= Workspace:GetServerTimeNow()
+		-- Asked on every finish, reward ready or not, so the server can stop the climb timer (ADR 0025).
 		local now = os.clock()
-		if ready and now - lastFinishAsk >= ASK_GAP_SECONDS and touchedByMe(hit) then
+		if now - lastFinishAsk >= ASK_GAP_SECONDS and touchedByMe(hit) then
 			lastFinishAsk = now
 			ClientNet.send(Remotes.RequestParkourReward, {})
 		end

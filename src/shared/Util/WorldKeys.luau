@@ -22,6 +22,8 @@ local WorldKeys = table.freeze({
 		CashDrop = "CashDrop",
 		-- The finish platform at the top of the parkour course.
 		ParkourFinish = "ParkourFinish",
+		-- The leaderboard in the middle of the map (ADR 0025). Each client draws the board on it.
+		Leaderboard = "Leaderboard",
 	}),
 	Attributes = table.freeze({
 		-- The plot's number, 1 to `Config.Plots.count`.

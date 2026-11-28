@@ -6,7 +6,8 @@
 -- prediction is multiplied by it, as the server pays.
 --
 -- It also runs the HUD's bonus parts (ADR 0024): the Boost button sends each click to the server and shows the meter
--- or the time the boost has left, a line says when the parkour reward is ready, and a message shows each bonus paid.
+-- or the time the boost has left, a line says when the parkour reward is ready (or, mid-climb, the running timer), and
+-- a message shows each bonus paid, goal done, daily reward and climb time (ADR 0025).
 --
 -- State owned: the HUD's ScreenGui and view.
 --
@@ -89,6 +90,11 @@ function HudController.start()
 	HudController.startBonuses(view)
 end
 
+-- Seconds to a tenth, like 41.2.
+local function tenths(seconds: number): string
+	return string.format("%.1f", math.max(0, seconds))
+end
+
 -- Minutes and seconds, like 12:34.
 local function clock(seconds: number): string
 	local whole = math.max(0, math.ceil(seconds))
@@ -125,7 +131,10 @@ function HudController.startBonuses(view: Hud.View)
 			)
 		end
 		local parkour: ClientStore.Parkour? = ClientStore.get("parkour")
-		if parkour and parkour.readyAt > now then
+		local timer: ClientStore.ParkourTimer? = ClientStore.get("parkourTimer")
+		if timer and timer.startedAt > 0 then
+			view.setParkour(Text.format(strings.parkourTimer, { time = tenths(now - timer.startedAt) }))
+		elseif parkour and parkour.readyAt > now then
 			view.setParkour(Text.format(strings.parkourWait, { time = clock(parkour.readyAt - now) }))
 		else
 			view.setParkour(strings.parkourReady)
@@ -142,8 +151,21 @@ function HudController.startBonuses(view: Hud.View)
 			view.toast(Text.format(template, { amount = NumberFormat.cash(payload.amount) }))
 		end
 	end))
-	trove:Add(ClientNet.on(Remotes.ParkourFinished, function(payload: { name: string })
-		view.toast(Text.format(strings.parkourFinished, { name = payload.name }))
+	trove:Add(ClientNet.on(Remotes.ParkourFinished, function(payload: { name: string, time: number, record: boolean })
+		local template = if payload.record then strings.parkourRecord else strings.parkourFinished
+		view.toast(Text.format(template, { name = payload.name, time = tenths(payload.time) }))
+	end))
+	trove:Add(ClientNet.on(Remotes.ParkourClimbed, function(payload: { time: number, best: boolean })
+		local template = if payload.best then strings.parkourBest else strings.parkourTime
+		view.toast(Text.format(template, { time = tenths(payload.time) }))
+	end))
+	trove:Add(ClientNet.on(Remotes.GoalDone, function(payload: { id: string, amount: number })
+		view.toast(Text.format(Config.Strings.Goals.done, { amount = NumberFormat.cash(payload.amount) }))
+	end))
+	trove:Add(ClientNet.on(Remotes.DailyPaid, function(payload: { day: number, amount: number })
+		view.toast(
+			Text.format(Config.Strings.Daily.paid, { day = payload.day, amount = NumberFormat.cash(payload.amount) })
+		)
 	end))
 end
 

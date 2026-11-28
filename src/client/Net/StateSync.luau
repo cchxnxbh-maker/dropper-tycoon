@@ -32,6 +32,15 @@ function StateSync.init()
 	ClientNet.on(Remotes.ParkourState, function(payload: ClientStore.Parkour)
 		ClientStore.write("parkour", payload)
 	end)
+	ClientNet.on(Remotes.ParkourTimer, function(payload: ClientStore.ParkourTimer)
+		ClientStore.write("parkourTimer", payload)
+	end)
+	ClientNet.on(Remotes.GoalState, function(payload: ClientStore.Goals)
+		ClientStore.write("goals", payload)
+	end)
+	ClientNet.on(Remotes.LeaderboardState, function(payload: ClientStore.Leaderboard)
+		ClientStore.write("leaderboard", payload)
+	end)
 end
 
 return StateSync

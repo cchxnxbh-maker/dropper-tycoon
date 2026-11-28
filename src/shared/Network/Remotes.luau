@@ -19,6 +19,7 @@ local Purchase = require("../Logic/Purchase")
 local Validate = require("../Logic/Validate")
 
 local buildableId = Validate.string({ pattern = "^%u%w*$", hint = "like CoalDropper (PascalCase)", maxLength = 40 })
+local goalId = Validate.string({ pattern = "^%u%w*$", hint = "like FirstLevel (PascalCase)", maxLength = 40 })
 local idMap = function(valueRule: Validate.Rule): Validate.Rule
 	return Validate.map(buildableId, valueRule)
 end
@@ -88,7 +89,8 @@ local Remotes = Net.define({
 		example = { dropId = 1 },
 	}),
 	-- The player's character reached the top of the parkour course. The server checks the character stands at the
-	-- finish and the wait since the last claim is over, and pays.
+	-- finish, stops their climb timer (ADR 0025), and pays the reward if the wait since the last claim is over. Sent on
+	-- every finish, so a climb during the wait still counts its time.
 	RequestParkourReward = Net.toServer({
 		payload = Validate.record({}),
 		rate = { burst = 3, perSecond = 1 },
@@ -105,15 +107,67 @@ local Remotes = Net.define({
 	}),
 	-- When the parkour reward can next be claimed, as a server time; 0 when it is ready. Sent on join and after a
 	-- claim.
+	-- `best` is the player's fastest climb in seconds, 0 when none (ADR 0025).
 	ParkourState = Net.toClient({
 		payload = Validate.record({
 			readyAt = Validate.number({ min = 0 }),
+			best = Validate.number({ min = 0 }),
 		}),
 	}),
-	-- Someone else on the server reached the top of the parkour course, for the HUD's message.
+	-- The player's climb timer started (their character left the first platform) or stopped, as the server time it
+	-- started; 0 when stopped (ADR 0025).
+	ParkourTimer = Net.toClient({
+		payload = Validate.record({
+			startedAt = Validate.number({ min = 0 }),
+		}),
+	}),
+	-- The player finished a climb in `time` seconds; `best` when it is their new best.
+	ParkourClimbed = Net.toClient({
+		payload = Validate.record({
+			time = Validate.number({ min = 0 }),
+			best = Validate.boolean(),
+		}),
+	}),
+	-- Someone reached the top of the parkour course, for the HUD's message: in `time` seconds, 0 when untimed;
+	-- `record` when it is the server's fastest climb. Sent to everyone else, and to the climber too for a record.
 	ParkourFinished = Net.toClient({
 		payload = Validate.record({
 			name = Validate.string({ maxLength = 40 }),
+			time = Validate.number({ min = 0 }),
+			record = Validate.boolean(),
+		}),
+	}),
+	-- The goals the player has done, by goal ID (ADR 0025). Sent on join and whenever one is done.
+	GoalState = Net.toClient({
+		payload = Validate.record({
+			done = Validate.map(goalId, Validate.boolean()),
+		}),
+	}),
+	-- A goal was just done and paid.
+	GoalDone = Net.toClient({
+		payload = Validate.record({
+			id = goalId,
+			amount = Validate.number({ min = 0 }),
+		}),
+	}),
+	-- Today's login reward was paid: day `day` of the streak (ADR 0025).
+	DailyPaid = Net.toClient({
+		payload = Validate.record({
+			day = Validate.number({ integer = true, min = 1 }),
+			amount = Validate.number({ min = 0 }),
+		}),
+	}),
+	-- The board in the middle of the map (ADR 0025), sent to everyone every `Engagement.leaderboard.updateSeconds`:
+	-- rows best first, and the server's fastest climb (an empty name and 0 when none yet).
+	LeaderboardState = Net.toClient({
+		payload = Validate.record({
+			rows = Validate.list(Validate.record({
+				name = Validate.string({ maxLength = 40 }),
+				income = Validate.number({ min = 0 }),
+				best = Validate.number({ min = 0 }),
+			})),
+			recordName = Validate.string({ maxLength = 40 }),
+			recordTime = Validate.number({ min = 0 }),
 		}),
 	}),
 	-- A bonus paid out, for the HUD's message.

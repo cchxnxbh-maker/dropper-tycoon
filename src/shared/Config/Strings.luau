@@ -114,6 +114,10 @@ local Strings: Types.Strings = {
 		done = "Goal done! +${amount}",
 		allDone = "Every goal done!",
 	},
+	Effects = {
+		-- Floating up from the collector each second (ADR 0025). {amount} is the formatted cash.
+		pop = "+${amount}",
+	},
 	Daily = {
 		-- Shown when the daily reward is paid. {day} is the streak length, {amount} the formatted reward.
 		paid = "Day {day} login streak! +${amount}",
