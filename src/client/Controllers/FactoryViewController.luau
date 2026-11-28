@@ -7,7 +7,7 @@
 -- from the shared server clock, and asks the sim where every item is. So the boxes reach the collector on the very
 -- step the server pays for them. The boxes are anchored and never collide, touch or block anything; they are only a
 -- picture (ADR 0002). Only the player's own plot is drawn for now; other plots join with the level of detail rules
--- (plan section 4.12).
+-- (plan section 4.12). A golden item (ADR 0025) is drawn gold, glowing and sparkling.
 --
 -- State owned: a pool of box parts in `Workspace.Items`.
 --
@@ -38,7 +38,13 @@ local plotPivot: CFrame? = nil
 
 -- Reused every frame, so drawing allocates nothing.
 local positions: { number } = {}
+local goldenFlags: { boolean } = {}
 local parts: { BasePart } = {}
+-- Whether each pooled part is drawn golden now, and its sparkles.
+local partGolden: { boolean } = {}
+local sparkles: { Sparkles } = {}
+local plainColor = Color3.fromHex(Config.Factory.colors.item)
+local goldenColor = Color3.fromHex(Config.Factory.colors.golden)
 local cframes: { CFrame } = {}
 local moving: { BasePart } = {}
 local shownCount = 0
@@ -55,8 +61,25 @@ local function newPart(): BasePart
 	part.Color = Color3.fromHex(Config.Factory.colors.item)
 	part.Material = Enum.Material.SmoothPlastic
 	part.Transparency = 1
+	local sparkle = Instance.new("Sparkles")
+	sparkle.SparkleColor = goldenColor
+	sparkle.Enabled = false
+	sparkle.Parent = part
+	table.insert(sparkles, sparkle)
+	table.insert(partGolden, false)
 	part.Parent = folder
 	return part
+end
+
+local function setGolden(index: number, golden: boolean)
+	if partGolden[index] == golden then
+		return
+	end
+	partGolden[index] = golden
+	local part = parts[index]
+	part.Color = if golden then goldenColor else plainColor
+	part.Material = if golden then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	sparkles[index].Enabled = golden
 end
 
 -- The pivot of the player's plot, worked out from config exactly as the server places it.
@@ -102,7 +125,8 @@ local function render()
 	end
 	local pivot = plotPivot :: CFrame
 	local tick = FactoryMirror.tickAt(Workspace:GetServerTimeNow())
-	local count = math.min(#parts, FactorySim.itemsAt(current, tick, positions, Config.Factory.maxItemsPerDropper))
+	local count =
+		math.min(#parts, FactorySim.itemsAt(current, tick, positions, Config.Factory.maxItemsPerDropper, goldenFlags))
 	local lift = Config.Factory.itemSize / 2
 	table.clear(moving)
 	table.clear(cframes)
@@ -112,12 +136,14 @@ local function render()
 		if part.Transparency ~= 0 then
 			part.Transparency = 0
 		end
+		setGolden(index, goldenFlags[index] == true)
 		moving[index] = part
 		cframes[index] = pivot * CFrame.new(x, y + lift, z)
 	end
 	Workspace:BulkMoveTo(moving, cframes, Enum.BulkMoveMode.FireCFrameChanged)
 	for index = count + 1, shownCount do
 		parts[index].Transparency = 1
+		setGolden(index, false)
 	end
 	shownCount = count
 end

@@ -8,6 +8,10 @@
 -- of steps later. So the step at which cash arrives is a formula, a step costs no tables, and the client can draw the
 -- same items from the same numbers without the server sending any.
 --
+-- Golden items (ADR 0025): in every run of `golden.every` drops from one dropper, exactly one is golden and worth
+-- `golden.multiplier` times as much. Which one is picked by a hash of the dropper's ID and the run's number, so it looks
+-- random but the server, the client and the balance tool all agree, and the income rate stays an exact average.
+--
 -- The line runs only with a conveyor and a collector. A dropper that joins a running line starts dropping from the
 -- step it joined, recorded in `starts`; rebuilding after a purchase keeps the earlier machines' starts, so items
 -- already on the belt still arrive.
@@ -34,6 +38,8 @@ export type Dropper = {
 	travelTicks: number,
 	-- Step from which it drops. It drops on steps at or after this that are multiples of `intervalTicks`.
 	startTick: number,
+	-- Picks which drops are golden; from the ID.
+	seed: number,
 }
 
 export type Sim = {
@@ -47,7 +53,13 @@ export type Sim = {
 	incomeRate: number,
 	-- Fraction of a step left over by `skip`, carried to the next call.
 	skipCarry: number,
+	-- One drop in this many is golden; 0 when there are no golden items.
+	goldenEvery: number,
+	-- What a golden item adds, as a multiple of a plain one: the golden multiplier less 1.
+	goldenBonus: number,
 }
+
+export type Golden = { every: number, multiplier: number }
 
 export type Options = {
 	-- Conveyor length in studs. Items arrive at its end.
@@ -58,9 +70,63 @@ export type Options = {
 	tick: number,
 	-- Start steps of droppers that were already running, by ID, from `FactorySim.starts` of the previous sim.
 	starts: { [string]: number }?,
+	-- Golden items, from `Config.Economy.golden`; nil for none.
+	golden: Golden?,
 }
 
 local FactorySim = {}
+
+-- A prime just under 2^31 and the MINSTD multiplier: their product stays below 2^53, so the hash is exact in doubles
+-- and gives the same answer on every machine.
+local MODULUS = 2147483647 -- const: hash modulus, not a tuning value
+local MULTIPLIER = 48271 -- const: hash multiplier, not a tuning value
+local BLOCK_SPREAD = 7919 -- const: a prime that spreads run numbers apart before hashing, not a tuning value
+local BYTE_SPREAD = 31 -- const: string hash base, not a tuning value
+
+local function seedOf(id: string): number
+	local seed = 1
+	for index = 1, #id do
+		seed = (seed * BYTE_SPREAD + string.byte(id, index)) % MODULUS
+	end
+	return seed
+end
+
+-- Which drop in run `block` of the dropper is golden: 0 to every - 1.
+local function goldenSlot(seed: number, block: number, every: number): number
+	local h = (seed + block * BLOCK_SPREAD) % (MODULUS - 1) + 1
+	h = (h * MULTIPLIER) % MODULUS
+	h = (h * MULTIPLIER) % MODULUS
+	return h % every
+end
+
+local function isGolden(sim: Sim, dropper: Dropper, drop: number): boolean
+	local every = sim.goldenEvery
+	if every <= 0 then
+		return false
+	end
+	return drop % every == goldenSlot(dropper.seed, drop // every, every)
+end
+
+-- How many of drops first..last (drop numbers, counted from step 0) are golden.
+local function goldenCount(sim: Sim, dropper: Dropper, first: number, last: number): number
+	local every = sim.goldenEvery
+	if every <= 0 or last < first then
+		return 0
+	end
+	local firstBlock, lastBlock = first // every, last // every
+	if firstBlock == lastBlock then
+		local slot = goldenSlot(dropper.seed, firstBlock, every)
+		return if slot >= first % every and slot <= last % every then 1 else 0
+	end
+	local count = lastBlock - firstBlock - 1
+	if goldenSlot(dropper.seed, firstBlock, every) >= first % every then
+		count += 1
+	end
+	if goldenSlot(dropper.seed, lastBlock, every) <= last % every then
+		count += 1
+	end
+	return count
+end
 
 local function byId(a: KindTypes.Def, b: KindTypes.Def): boolean
 	return a.id < b.id
@@ -91,6 +157,9 @@ function FactorySim.new(defs: { KindTypes.Def }, options: Options): Sim
 
 	local running = build.speed > 0 and build.hasCollector
 	local starts = options.starts or {}
+	local golden = options.golden
+	local goldenEvery = if golden and golden.every >= 1 then math.floor(golden.every) else 0
+	local goldenBonus = if golden and goldenEvery > 0 then golden.multiplier - 1 else 0
 	local droppers: { Dropper } = {}
 	local incomeRate = 0
 	for _, spec in build.droppers do
@@ -112,9 +181,11 @@ function FactorySim.new(defs: { KindTypes.Def }, options: Options): Sim
 			intervalTicks = intervalTicks,
 			travelTicks = travelTicks,
 			startTick = startTick,
+			seed = seedOf(spec.id),
 		})
 		if running then
-			incomeRate += value * options.rate / intervalTicks
+			local average = if goldenEvery > 0 then value * (1 + goldenBonus / goldenEvery) else value
+			incomeRate += average * options.rate / intervalTicks
 		end
 	end
 
@@ -127,6 +198,8 @@ function FactorySim.new(defs: { KindTypes.Def }, options: Options): Sim
 		droppers = droppers,
 		incomeRate = incomeRate,
 		skipCarry = 0,
+		goldenEvery = goldenEvery,
+		goldenBonus = goldenBonus,
 	}
 end
 
@@ -144,7 +217,8 @@ function FactorySim.step(sim: Sim): number
 	for _, dropper in sim.droppers do
 		local dropped = sim.tick - dropper.travelTicks
 		if dropped >= dropper.startTick and dropped % dropper.intervalTicks == 0 then
-			earned += dropper.value
+			local golden = isGolden(sim, dropper, dropped // dropper.intervalTicks)
+			earned += if golden then dropper.value * (1 + sim.goldenBonus) else dropper.value
 		end
 	end
 	return earned
@@ -210,8 +284,11 @@ function FactorySim.earnedBetween(sim: Sim, fromTick: number, toTick: number): n
 		local first = math.max(from - dropper.travelTicks + 1, dropper.startTick)
 		local last = to - dropper.travelTicks
 		if last >= first then
-			local count = math.floor(last / interval) - math.floor((first - 1) / interval)
-			earned += math.max(0, count) * dropper.value
+			local firstDrop = math.floor((first - 1) / interval) + 1
+			local lastDrop = math.floor(last / interval)
+			local count = math.max(0, lastDrop - firstDrop + 1)
+			local golden = goldenCount(sim, dropper, firstDrop, lastDrop)
+			earned += count * dropper.value + golden * dropper.value * sim.goldenBonus
 		end
 	end
 	return earned
@@ -224,9 +301,16 @@ end
 	@param out filled from index 1 with each item's distance along the conveyor, in studs; entries past the count are
 	left as they were, so one table can be reused every frame
 	@param maxPerDropper most items to report for one dropper, newest first
+	@param golden when given, filled the same way with whether each item is golden
 	@return how many entries of `out` are filled
 ]]
-function FactorySim.itemsAt(sim: Sim, tick: number, out: { number }, maxPerDropper: number): number
+function FactorySim.itemsAt(
+	sim: Sim,
+	tick: number,
+	out: { number },
+	maxPerDropper: number,
+	golden: { boolean }?
+): number
 	if not sim.running then
 		return 0
 	end
@@ -244,6 +328,9 @@ function FactorySim.itemsAt(sim: Sim, tick: number, out: { number }, maxPerDropp
 			count += 1
 			shown += 1
 			out[count] = math.min(sim.length, dropper.at + age * secondsPerTick * sim.speed)
+			if golden then
+				golden[count] = isGolden(sim, dropper, dropped // interval)
+			end
 			dropped -= interval
 		end
 	end

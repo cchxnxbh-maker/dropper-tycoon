@@ -123,6 +123,8 @@ export type Factory = {
 		padLocked: string,
 		-- The arrow over the cheapest pad the player can pay for now, drawn by their client.
 		arrow: string,
+		-- A golden item on the belt, worth many plain ones (ADR 0025).
+		golden: string,
 	},
 }
 
@@ -138,6 +140,8 @@ export type Economy = {
 		-- Each level costs this many times the one before.
 		priceGrowth: number,
 	},
+	-- Golden items (ADR 0025): one drop in every `every` from each dropper is worth `multiplier` times as much.
+	golden: { every: number, multiplier: number },
 	-- What `lune run balance` holds a fresh factory to. Buying is simulated with no walking time.
 	pacing: {
 		-- Longest wait allowed between two purchases, machines and levels alike.

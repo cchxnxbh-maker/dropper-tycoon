@@ -120,6 +120,7 @@ local rules = Validate.record({
 			pad = color,
 			padLocked = color,
 			arrow = color,
+			golden = color,
 		}),
 	}),
 	-- ADR 0009: cash stays under 1e15 per rebirth cycle.
@@ -129,6 +130,10 @@ local rules = Validate.record({
 		levels = Validate.record({
 			maxLevel = Validate.number({ integer = true, min = 1, max = 100 }),
 			priceGrowth = Validate.number({ min = 1, max = 10 }),
+		}),
+		golden = Validate.record({
+			every = Validate.number({ integer = true, min = 2, max = 10000 }),
+			multiplier = Validate.number({ min = 1, max = 1000 }),
 		}),
 		pacing = Validate.record({
 			maxWaitSeconds = Validate.number({ min = 1, max = 86400 }),

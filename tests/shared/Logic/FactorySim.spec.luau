@@ -165,6 +165,58 @@ describe("FactorySim", function()
 		expect(FactorySim.earnedBetween(FactorySim.new({ coal }, options()), 0, 1000)).toBe(0)
 	end)
 
+	it("makes exactly one golden item in each run, worth the multiplier, and keeps every count exact", function()
+		local golden = { every = 5, multiplier = 10 }
+		local function goldenOptions(tick: number?): FactorySim.Options
+			return { length = LENGTH, rate = RATE, tick = tick or 0, starts = nil, golden = golden }
+		end
+		local copper = { id = "Copper", kind = "Dropper", params = { itemValue = 5, interval = 2.5, at = 30 } }
+		local sim = FactorySim.new({ conveyor, collector, coal, copper }, goldenOptions())
+		local stepped = FactorySim.new({ conveyor, collector, coal, copper }, goldenOptions())
+		-- Coal drops every 20 steps and Copper every 25. Each run of 5 pays 4 plain items and 1 worth 10 of them.
+		local coalItems, coalGolden, total = 0, 0, 0
+		for _ = 1, 1000 do
+			local earned = FactorySim.step(stepped)
+			total += earned
+			expect(FactorySim.earnedBetween(sim, 0, stepped.tick)).toBeCloseTo(total, 1e-9)
+		end
+		-- Over a long stretch the pay matches the income rate, give or take a golden item at each end per dropper.
+		local before = total
+		for _ = 1, 10000 do
+			total += FactorySim.step(stepped)
+		end
+		expect(total - before).toBeCloseTo(FactorySim.incomeRate(sim) * 1000, 2 * (2 * 9 + 5 * 9))
+		expect(FactorySim.incomeRate(sim)).toBeCloseTo((2 / 2 + 5 / 2.5) * (1 + 9 / 5), 1e-9)
+		-- Coal alone: drops 0 to 24 arrive by step 580, 5 whole runs, so 5 of them are golden.
+		local alone = FactorySim.new({ conveyor, collector, coal }, goldenOptions())
+		for _ = 1, 580 do
+			local earned = FactorySim.step(alone)
+			if earned > 0 then
+				coalItems += 1
+				if earned == 20 then
+					coalGolden += 1
+				else
+					expect(earned).toBe(2)
+				end
+			end
+		end
+		expect(coalItems).toBe(25)
+		expect(coalGolden).toBe(5)
+		-- The drawn items say which are golden, and agree with what arrives.
+		local out, flags = {}, {}
+		local count = FactorySim.itemsAt(alone, 580, out, 40, flags)
+		expect(count).toBe(5)
+		local shown = 0
+		for index = 1, count do
+			if flags[index] then
+				shown += 1
+			end
+		end
+		expect(shown <= 2).toBe(true)
+		-- Without golden items nothing changes.
+		expect(FactorySim.incomeRate(FactorySim.new({ conveyor, collector, coal }, options()))).toBe(1)
+	end)
+
 	it("rejects a machine whose kind has no file", function()
 		expect(function()
 			FactorySim.new({ { id = "Odd", kind = "Furnace", params = {} } }, options())
