@@ -107,6 +107,24 @@ function Purchase.offers(
 end
 
 --[[
+	The cheapest thing the player can pay for now, for the arrow that points at its pad.
+	@param offers what the pads sell, from `Purchase.offers`
+	@param cash the player's cash
+	@return the offer with the lowest price at or under `cash`, the lowest ID winning a tie; nil when none
+]]
+function Purchase.cheapest(offers: { Offer }, cash: number): Offer?
+	local best: Offer? = nil
+	for _, offer in offers do
+		if offer.price <= cash then
+			if best == nil or offer.price < best.price or (offer.price == best.price and offer.id < best.id) then
+				best = offer
+			end
+		end
+	end
+	return best
+end
+
+--[[
 	Checks one purchase request.
 	@param request what is asked, what the player owns and has, and how far they stand from the pad
 	@return nil when the purchase may go ahead; otherwise the first reason it may not

@@ -118,6 +118,7 @@ local rules = Validate.record({
 			item = color,
 			pad = color,
 			padLocked = color,
+			arrow = color,
 		}),
 	}),
 	-- ADR 0009: cash stays under 1e15 per rebirth cycle.

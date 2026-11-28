@@ -75,6 +75,8 @@ local Strings: Types.Strings = {
 		upgrade = "{name} Lv {level}",
 		-- Shown briefly when the player steps on a pad they cannot afford yet.
 		notEnoughCash = "Not enough cash yet",
+		-- The head of the arrow over the cheapest pad the player can pay for now.
+		arrow = "▼",
 	},
 	Hud = {
 		-- The cash counter. {cash} is the formatted amount.

@@ -121,6 +121,8 @@ export type Factory = {
 		pad: string,
 		-- A pad whose price the player cannot pay yet, drawn by their client.
 		padLocked: string,
+		-- The arrow over the cheapest pad the player can pay for now, drawn by their client.
+		arrow: string,
 	},
 }
 

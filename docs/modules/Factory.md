@@ -94,7 +94,9 @@ has its pad beside it, on the belt's left (`FactoryLayout.padPoint`): the back t
 between them, and the front row's pads face the spawn. Droppers hang their post on the belt's right, away from the
 pad. Conveyors and collectors are not on one spot of the belt, so their pads keep a `pad` position in config, in two
 short rows near the spawn. A pad the player cannot afford yet is drawn grey (`Factory.colors.padLocked`), on that
-player's screen only. `Logic/FactoryLayout` turns a machine into
+player's screen only, and a green arrow bobs over the cheapest pad they can pay for now
+(`Purchase.cheapest`, lowest ID on a tie; `Views/CheapestArrow`, `Factory.colors.arrow`). With nothing affordable,
+there is no arrow. `Logic/FactoryLayout` turns a machine into
 boxes (one belt box per run, machines turned with the belt) and a pad into a box, and `problems` checks the factory
 fits: the path runs straight and stays on the plot with its collector, every `at` is on the belt, off the bends and at
 least a dropper's width from the next machine, and every pad is on the plot and clear of the spawn, the line and other

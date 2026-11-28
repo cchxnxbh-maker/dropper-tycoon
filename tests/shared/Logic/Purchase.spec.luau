@@ -94,4 +94,17 @@ describe("Purchase", function()
 		expect(Purchase.check(request("Coal", { Belt = true, Bin = true }, 0, 11))).toBe("tooFar")
 		expect(Purchase.check(request("Coal", { Belt = true, Bin = true }, 29.9))).toBe("notEnoughCash")
 	end)
+	it("points at the cheapest offer the cash covers, the lowest ID winning a tie", function()
+		local offers = {
+			{ id = "Gold", price = 50, upgrade = false, level = 1 },
+			{ id = "Coal", price = 20, upgrade = true, level = 3 },
+			{ id = "Bin", price = 20, upgrade = true, level = 2 },
+			{ id = "Iron", price = 5, upgrade = false, level = 1 },
+		}
+		expect(Purchase.cheapest(offers, 100)).toEqual(offers[4])
+		expect(Purchase.cheapest({ offers[1], offers[2], offers[3] }, 100)).toEqual(offers[3])
+		expect(Purchase.cheapest({ offers[1], offers[2] }, 20)).toEqual(offers[2])
+		expect(Purchase.cheapest({ offers[1] }, 49)).toBeNil()
+		expect(Purchase.cheapest({}, 1e9)).toBeNil()
+	end)
 end)

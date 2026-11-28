@@ -65,6 +65,8 @@ local Factory: Types.Factory = {
 		item = "#E8D9A8",
 		pad = "#4CAF50",
 		padLocked = "#6B6F73",
+		-- The arrow over the cheapest pad the player can pay for now.
+		arrow = "#39E75F",
 	},
 }
 

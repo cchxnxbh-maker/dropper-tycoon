@@ -31,7 +31,8 @@ rethink; this is the first.
 5. **24 machines** in tier 1 (it was 12): 10 droppers, 8 upgraders, 3 conveyors, 3 collectors. Early droppers sit
    near the collector so their cash comes at once; later droppers sit further back so their items pass more arches.
    Each dropper's and upgrader's pad sits beside it on the belt; the bends are 30 studs so the pads fit between the
-   rows. A pad the player cannot afford is drawn grey on their screen.
+   rows. A pad the player cannot afford is drawn grey on their screen, and a green arrow points at the
+   cheapest pad they can afford.
 6. **Faster pacing targets.** `Economy.pacing.maxWaitSeconds` drops from 150 to 40, counting levels as purchases. The
    balance tool buys the cheapest thing any pad sells, machine or level, and stops once every machine is owned. The
    config gives a longest wait of 22 seconds, about 190 purchases, and every machine in about 18 minutes. Every number
