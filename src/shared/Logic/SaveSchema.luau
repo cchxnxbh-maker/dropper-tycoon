@@ -47,18 +47,25 @@ export type Factory = {
 	levels: { [string]: number },
 }
 
+-- Active bonuses (ADR 0024), owned by `ParkourService`. Version 5 adds it: when the parkour reward was last claimed,
+-- in server Unix seconds, so a rejoin does not skip the wait. 0 means never.
+export type Bonus = {
+	parkourClaimedAt: number,
+}
+
 export type SaveData = {
 	schemaVersion: number,
 	meta: Meta,
 	dev: Dev,
 	economy: Economy,
 	factory: Factory,
+	bonus: Bonus,
 }
 
 local SaveSchema = {}
 
 -- The version this build writes. A save with a higher number was written by a newer build and is refused.
-SaveSchema.CURRENT_VERSION = 4 -- const: the schema version, raised by hand with each migration
+SaveSchema.CURRENT_VERSION = 5 -- const: the schema version, raised by hand with each migration
 
 local count = Validate.number({ integer = true, min = 0 })
 local machineId = Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID", maxLength = 40 }) -- const: same limit as buildable IDs in config
@@ -85,6 +92,9 @@ SaveSchema.rule = Validate.record({
 		owned = Validate.map(machineId, Validate.boolean()),
 		-- The top level is a tuning value and may change, so the save only refuses what can never be right.
 		levels = Validate.map(machineId, Validate.number({ integer = true, min = 2 })),
+	}),
+	bonus = Validate.record({
+		parkourClaimedAt = count,
 	}),
 })
 

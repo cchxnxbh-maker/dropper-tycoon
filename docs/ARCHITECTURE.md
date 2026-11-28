@@ -24,8 +24,8 @@ Between client and server there is exactly one door: the remotes listed in `src/
   ┌──────────────────────────────────────┐      ┌───────────────────────────────────────────┐
   │ Main.client.luau                     │      │ Main.server.luau                          │
   │   Controllers: Ping, PlotSign, Hud,  │      │   Services, in start order:               │
-  │   Pad, FactoryView, DevPanel         │      │   Data → Economy → Plot → Factory →       │
-  │   UI: Kit, Screens (Hud, DevPanel)   │      │   Purchase → Dev                          │
+  │   Pad, FactoryView, Bonus, DevPanel  │      │   Data → Economy → Plot → Factory →       │
+  │   UI: Kit, Screens (Hud, DevPanel)   │      │   Purchase → Bonus → Parkour → Dev        │
   │   Views: PlotSign, PurchasePad       │      │   Net: ServerNet → Pipeline → Handlers    │
   │   Net: ClientStore ◀ StateSync       │      │                                           │
   │   Net: ClientNet ────────────────────┼──────┼─▶ (every request checked before a handler)│
@@ -58,8 +58,8 @@ empty: UI is built by code (ADR 0007).
 Both entry points stay thin: they apply log settings from config, init every module, then start every module, in
 order, then drive the Scheduler from `RunService`.
 
-**Server order (ADR 0020):** Data, Economy, Prestige, Plot, Factory, Purchase, Offline, Leaderboard, Analytics,
-Monetization, Dev. Built so far: Data, Economy, Plot, Factory, Purchase, Dev. A service may call only services earlier in the order, and there
+**Server order (ADR 0020, ADR 0024):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Offline,
+Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy, Plot, Factory, Purchase, Bonus, Parkour, Dev. A service may call only services earlier in the order, and there
 are no circular requires. Dev is last because dev commands may call anything.
 
 After the services, `ServerNet` starts with the handler table and a session gate (`DataService.isPlaying`), and in
@@ -81,11 +81,13 @@ signals. Nobody reads another module's tables.
 | Plots and plot models | `PlotService` | `getPlot(player)`, `getPlotIndex(player)` | Assigned on load, freed on leave | Built (ADR 0020) |
 | Dev panel access, `dev` save section | `DevService` | `isAllowed(player)` | `run(player, command)` | Built (ADR 0020) |
 | Remote instances, rate buckets, strikes | `ServerNet` | none | none | Built (ADR 0018) |
-| Cash | `EconomyService` | `getCash`, `cashChanged` | `add`, `trySpend` | Built (ADR 0021) |
+| Cash, income boost | `EconomyService` | `getCash`, `cashChanged`, `getBoost` | `add`, `trySpend`, `setBoost` | Built (ADR 0021, ADR 0024) |
+| Cash drops, boost meter | `BonusService` | none | `collectDrop`, `click` | Built (ADR 0024) |
+| Parkour course, `bonus` save section | `ParkourService` | none | `claim` | Built (ADR 0024) |
 | Running factory simulation | `FactoryService` | `getIncomeRate` | `rebuild` | Built (ADR 0021) |
 | Owned buildables and their levels | `PurchaseService` | `owns` | `tryPurchase` | Built (ADR 0021, ADR 0023) |
 | Multipliers, prestige points, perks, tiers | `PrestigeService` | `getPoints`, `hasPerk` | `rebirth`, `tryBuyPerk` | Phase 2 |
-| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, two entries (ADR 0021) |
+| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, four entries (ADR 0021, ADR 0024) |
 | Client copy of the factory sim | `Net/FactoryMirror` | `sim()`, `tickAt(serverTime)` | Rebuilt from each `FactoryState` | Built (ADR 0022) |
 
 Only `DataService` requires ProfileStore (ADR 0003). Saves store IDs, never prices or rates, so rebalancing never
@@ -154,6 +156,14 @@ built by PlotService from `Logic/FactoryLayout` and `Config/Factory.luau`. Buyin
 is on a pad; a pad sells its machine, then the machine's next level. PurchaseService checks `Logic/Purchase` (what
 the pad sells, requirements, distance, cash), spends, saves, places the machine and rebuilds. Details: `docs/modules/Factory.md`, `docs/modules/Economy.md`.
 
+## Bonuses (ADR 0024)
+
+Three ways to be active between purchases. BonusService puts one cash drop at a time on each plot and pays seconds of
+income when the owner touches it. The HUD's Boost button sends clicks; a full meter makes EconomyService double factory
+income for a while. ParkourService builds a spiral course in the middle of the map and pays 15 minutes of income at the
+top, once per cooldown, saved in the `bonus` section. Rules live in `Logic/Bonus` and `Logic/ParkourLayout`, numbers in
+`Config/Bonus.luau`. Details: `docs/modules/Bonus.md`.
+
 ## Timing (plan section 4.1)
 
 There is no global update loop. Each system registers with `Util/Scheduler.luau`: fixed steps at their own rate
@@ -196,5 +206,5 @@ run the same command. Details: `docs/modules/check.md`.
 | Start order without Dev | Dev added last | Dev commands may call any service (ADR 0020) |
 | Buildables name a model in ServerStorage | Buildables give a pad position; grey boxes built by code | No art until Phase 2 (ADR 0021) |
 | Items move along conveyor paths | Item positions come from a formula, no item list | No allocation per step, exact income rate (ADR 0021) |
-| ClientStore with path patches | Two entries, cash and factory | Enough for Phase 1 (backlog B-3) |
+| ClientStore with path patches | Four entries: cash, factory, bonus, parkour | Enough for Phase 1 (backlog B-3) |
 | Twelve tier 1 machines, a straight belt | 24 machines with levels on a 420-stud winding belt | The first fun gate found the waits too long (ADR 0023) |

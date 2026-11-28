@@ -17,6 +17,7 @@ local FactoryLayout = require("../Logic/FactoryLayout")
 local KindTypes = require("../Logic/KindTypes")
 local Kinds = require("../Logic/Kinds")
 local Log = require("../Util/Log")
+local ParkourLayout = require("../Logic/ParkourLayout")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
 local Validate = require("../Logic/Validate")
@@ -135,6 +136,41 @@ local rules = Validate.record({
 			maxTotalMinutes = Validate.number({ min = 1, max = 10000 }),
 		}),
 	}),
+	Bonus = Validate.record({
+		drops = Validate.record({
+			minSeconds = Validate.number({ min = 1, max = 3600 }),
+			maxSeconds = Validate.number({ min = 1, max = 3600 }),
+			worthSeconds = Validate.number({ min = 0, max = 3600 }),
+			minCash = Validate.number({ min = 0, max = 1e15 }),
+			lifeSeconds = Validate.number({ min = 1, max = 3600 }),
+			size = Validate.number({ min = 0.5, max = 20 }),
+			height = Validate.number({ min = 0, max = 50 }),
+			reach = Validate.number({ min = 1, max = 50 }),
+			inset = Validate.number({ min = 0, max = 100 }),
+			color = color,
+		}),
+		boost = Validate.record({
+			clicks = Validate.number({ integer = true, min = 1, max = 1000 }),
+			multiplier = Validate.number({ min = 1, max = 100 }),
+			seconds = Validate.number({ min = 1, max = 3600 }),
+		}),
+		parkour = Validate.record({
+			centre = point,
+			count = Validate.number({ integer = true, min = 2, max = 200 }),
+			radius = Validate.number({ min = 0, max = 200 }),
+			angleStep = Validate.number({ min = 1, max = 180 }),
+			firstHeight = Validate.number({ min = 0, max = 100 }),
+			rise = Validate.number({ min = 0, max = 20 }),
+			platformSize = Validate.number({ min = 1, max = 50 }),
+			platformThickness = Validate.number({ min = 0.2, max = 10 }),
+			finishSize = Validate.number({ min = 1, max = 50 }),
+			reach = Validate.number({ min = 1, max = 50 }),
+			worthSeconds = Validate.number({ min = 0, max = 86400 }),
+			minCash = Validate.number({ min = 0, max = 1e15 }),
+			cooldownSeconds = Validate.number({ min = 1, max = 86400 }),
+			colors = Validate.record({ platform = color, finish = color }),
+		}),
+	}),
 	Strings = Validate.map(
 		Validate.string({ pattern = "^%u%w*$", hint = "like Net (PascalCase)" }),
 		Validate.map(
@@ -175,6 +211,9 @@ function Schema.validate(sources: any): { string }
 			table.insert(problems, problem)
 		end
 		for _, problem in FactoryLayout.problems(sources.Factory, sources.Plots, sources.Buildables, ids) do
+			table.insert(problems, problem)
+		end
+		for _, problem in ParkourLayout.problems(sources.Bonus, sources.Plots) do
 			table.insert(problems, problem)
 		end
 	end

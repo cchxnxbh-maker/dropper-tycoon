@@ -66,7 +66,9 @@ functions or listen to its signals.
 | State | Owner |
 | --- | --- |
 | Saved player data | `DataService` (the only module that requires ProfileStore, ADR 0003) |
-| Cash and multipliers | `EconomyService` |
+| Cash and multipliers (including the clicker boost) | `EconomyService` |
+| Cash drops and the boost meter | `BonusService` |
+| The parkour course and its reward cooldown | `ParkourService` |
 | Prestige points, perks, unlocked tiers | `PrestigeService` |
 | Owned buildables | `PurchaseService` |
 | Plots and plot models | `PlotService` |
@@ -76,8 +78,8 @@ functions or listen to its signals.
 
 **Dependencies and communication.**
 
-- Server services start in this order: Data, Economy, Prestige, Plot, Factory, Purchase, Offline, Leaderboard,
-  Analytics, Monetization, Dev (ADR 0020). A service may call only services earlier in the order. No circular
+- Server services start in this order: Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Offline,
+  Leaderboard, Analytics, Monetization, Dev (ADR 0020, ADR 0024). A service may call only services earlier in the order. No circular
   requires.
 - Need a result: call a public function. Something happened: fire a signal on the owner. Signals carry facts, never
   requests.

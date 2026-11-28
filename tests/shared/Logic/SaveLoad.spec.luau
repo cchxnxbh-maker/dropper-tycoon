@@ -74,6 +74,7 @@ describe("Save fixtures", function()
 				dev = { testCounter = 0 },
 				economy = { cash = 0 },
 				factory = { owned = {}, levels = {} },
+				bonus = { parkourClaimedAt = 0 },
 			})
 		end
 	end)
@@ -90,7 +91,7 @@ describe("Save fixtures", function()
 	end)
 
 	it("refuses negative cash, owned entries that are not true or false, and levels below 2", function()
-		local data = table.clone(Fixtures.v004) :: any
+		local data = table.clone(Fixtures.v005) :: any
 		data.economy = { cash = -1 }
 		data.factory = { owned = { CoalDropper = 1 }, levels = { CoalDropper = 1, CopperDropper = 2.5 } }
 		expect(#SaveSchema.validate(data)).toBe(4)
@@ -102,6 +103,15 @@ describe("Save fixtures", function()
 		if result.kind == "ready" then
 			expect(result.data.factory).toEqual({ owned = Fixtures.v003.factory.owned, levels = {} })
 			expect(result.data.economy).toEqual(Fixtures.v003.economy)
+		end
+	end)
+
+	it("starts a version 4 save with the parkour reward never claimed", function()
+		local result = SaveLoad.prepare(Fixtures.v004, Migrations, SaveSchema)
+		expect(result.kind).toBe("ready")
+		if result.kind == "ready" then
+			expect(result.data.bonus).toEqual({ parkourClaimedAt = 0 })
+			expect(result.data.factory).toEqual(Fixtures.v004.factory)
 		end
 	end)
 

@@ -16,6 +16,7 @@ local Sources: Types.Config = {
 	Plots = require("./Plots"),
 	Factory = require("./Factory"),
 	Economy = require("./Economy"),
+	Bonus = require("./Bonus"),
 	Strings = require("./Strings"),
 	Buildables = require("./Buildables"),
 }

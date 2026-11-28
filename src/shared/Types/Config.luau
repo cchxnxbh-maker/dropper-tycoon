@@ -148,6 +148,58 @@ export type Economy = {
 	},
 }
 
+-- Active bonuses (ADR 0024): cash drops on the plot, the clicker boost and the parkour course. Every number is a
+-- starting value for the balance pass.
+export type Bonus = {
+	drops: {
+		-- A new drop appears this many seconds after the last one was taken or vanished, picked between the two.
+		minSeconds: number,
+		maxSeconds: number,
+		-- A drop pays this many seconds of the factory's income, and never less than `minCash`.
+		worthSeconds: number,
+		minCash: number,
+		-- An untouched drop vanishes after this long.
+		lifeSeconds: number,
+		-- Side length of the drop and its height above the plot.
+		size: number,
+		height: number,
+		-- A character may be this far from the drop's centre and still take it, to allow for lag.
+		reach: number,
+		-- Drops keep at least this far from the plot's edges.
+		inset: number,
+		color: string,
+	},
+	boost: {
+		-- Clicks that fill the meter. A full meter starts the boost and empties.
+		clicks: number,
+		-- The factory pays this many times as much while the boost lasts.
+		multiplier: number,
+		seconds: number,
+	},
+	parkour: {
+		-- Where the course stands, in world studs from the origin: the middle of the ring of plots.
+		centre: PlotPoint,
+		-- Platforms spiral up around the centre: how many, how far out, how far apart in degrees, and how high.
+		count: number,
+		radius: number,
+		angleStep: number,
+		firstHeight: number,
+		rise: number,
+		platformSize: number,
+		platformThickness: number,
+		-- The last platform is bigger and holds the finish.
+		finishSize: number,
+		-- A character may be this far from the finish platform's top centre and still claim the reward.
+		reach: number,
+		-- The reward pays this many seconds of the factory's income, never less than `minCash`, and can be claimed
+		-- again after `cooldownSeconds`.
+		worthSeconds: number,
+		minCash: number,
+		cooldownSeconds: number,
+		colors: { platform: string, finish: string },
+	},
+}
+
 -- Player-facing text: system name, then key, then the text.
 export type Strings = { [string]: { [string]: string } }
 
@@ -159,6 +211,7 @@ export type Config = {
 	Plots: Plots,
 	Factory: Factory,
 	Economy: Economy,
+	Bonus: Bonus,
 	Strings: Strings,
 	Buildables: { [string]: BuildableDef },
 }

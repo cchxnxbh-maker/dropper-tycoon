@@ -78,6 +78,20 @@ local Strings: Types.Strings = {
 		-- The head of the arrow over the cheapest pad the player can pay for now.
 		arrow = "▼",
 	},
+	-- The active bonuses (ADR 0024). Amounts are formatted cash.
+	Bonus = {
+		-- The Boost button while the meter fills. {clicks} so far of {needed}.
+		boostButton = "Boost {clicks}/{needed}",
+		-- The Boost button while the boost runs. {seconds} left.
+		boostActive = "x{multiplier} for {seconds}s",
+		boostStarted = "Boost! Income x{multiplier}",
+		dropPaid = "Cash drop! +${amount}",
+		parkourPaid = "Parkour reward! +${amount}",
+		parkourReady = "Parkour reward ready: climb the tower in the middle!",
+		-- {time} like 12:34.
+		parkourWait = "Next parkour reward in {time}",
+		parkourFinished = "{name} reached the top of the parkour!",
+	},
 	Hud = {
 		-- The cash counter. {cash} is the formatted amount.
 		cash = "${cash}",

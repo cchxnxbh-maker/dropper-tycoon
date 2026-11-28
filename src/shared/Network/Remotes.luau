@@ -73,6 +73,56 @@ local Remotes = Net.define({
 			reason = Validate.string({ oneOf = Purchase.REASONS :: { string } }),
 		}),
 	}),
+	-- The player clicked the Boost button (ADR 0024). Each click fills the meter by one; a full meter starts the boost.
+	-- A fast clicker hits the rate limit, and the client drops clicks over it.
+	RequestBoostClick = Net.toServer({
+		payload = Validate.record({}),
+		rate = { burst = 12, perSecond = 8 },
+		example = {},
+	}),
+	-- The player's character touched a cash drop on their plot. The server checks the drop is theirs, still there and
+	-- within reach, and pays it.
+	RequestCollectDrop = Net.toServer({
+		payload = Validate.record({ dropId = Validate.number({ integer = true, min = 1, max = 1e9 }) }),
+		rate = { burst = 4, perSecond = 2 },
+		example = { dropId = 1 },
+	}),
+	-- The player's character reached the top of the parkour course. The server checks the character stands at the
+	-- finish and the wait since the last claim is over, and pays.
+	RequestParkourReward = Net.toServer({
+		payload = Validate.record({}),
+		rate = { burst = 3, perSecond = 1 },
+		example = {},
+	}),
+	-- The boost for the HUD: clicks on the meter, the multiplier and when it ends, as a server time
+	-- (`workspace:GetServerTimeNow()`). Sent on join and whenever it changes.
+	BonusState = Net.toClient({
+		payload = Validate.record({
+			clicks = Validate.number({ integer = true, min = 0 }),
+			boost = Validate.number({ min = 1 }),
+			boostUntil = Validate.number({ min = 0 }),
+		}),
+	}),
+	-- When the parkour reward can next be claimed, as a server time; 0 when it is ready. Sent on join and after a
+	-- claim.
+	ParkourState = Net.toClient({
+		payload = Validate.record({
+			readyAt = Validate.number({ min = 0 }),
+		}),
+	}),
+	-- Someone else on the server reached the top of the parkour course, for the HUD's message.
+	ParkourFinished = Net.toClient({
+		payload = Validate.record({
+			name = Validate.string({ maxLength = 40 }),
+		}),
+	}),
+	-- A bonus paid out, for the HUD's message.
+	BonusPaid = Net.toClient({
+		payload = Validate.record({
+			kind = Validate.string({ oneOf = { "drop", "parkour", "boost" } }),
+			amount = Validate.number({ min = 0 }),
+		}),
+	}),
 	-- The player's cash, at most `Tuning.Sync.cashPerSecond` times a second and only when it changed.
 	CashSync = Net.toClient({
 		payload = Validate.record({

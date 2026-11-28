@@ -3,7 +3,8 @@
 -- for changes; only the network layer (`Net/StateSync.luau`) writes it, from what the server sends. Nothing here is
 -- trusted by the server.
 --
--- Phase 1 holds two entries: `cash` (from CashSync) and `factory` (from FactoryState). Path-based patches for the
+-- Phase 1 holds four entries: `cash` (from CashSync), `factory` (from FactoryState), `bonus` (from BonusState) and
+-- `parkour` (from ParkourState). Path-based patches for the
 -- whole save arrive when more state needs mirroring (ADR 0021).
 --
 -- State owned: the latest copy of each entry.
@@ -25,7 +26,13 @@ export type Factory = {
 -- The last cash the server sent, and the server time it was sent at.
 export type Cash = { cash: number, serverTime: number }
 
-export type Key = "cash" | "factory"
+-- The boost meter and boost, from BonusState (ADR 0024). `boostUntil` is a server time.
+export type Bonus = { clicks: number, boost: number, boostUntil: number }
+
+-- When the parkour reward is ready, from ParkourState: a server time, 0 when ready now.
+export type Parkour = { readyAt: number }
+
+export type Key = "cash" | "factory" | "bonus" | "parkour"
 
 local ClientStore = {}
 
@@ -34,7 +41,7 @@ local listeners: { [string]: { (value: any) -> () } } = {}
 
 --[[
 	The latest value of an entry.
-	@param key "cash" (a `Cash`) or "factory" (a `Factory`)
+	@param key "cash" (a `Cash`), "factory" (a `Factory`), "bonus" (a `Bonus`) or "parkour" (a `Parkour`)
 	@return the value; nil until the server has sent it
 ]]
 function ClientStore.get(key: Key): any

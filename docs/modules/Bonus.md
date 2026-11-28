@@ -1,0 +1,41 @@
+# Bonuses
+
+Files: `src/shared/Logic/Bonus.luau`, `src/shared/Logic/ParkourLayout.luau`, `src/shared/Config/Bonus.luau`,
+`src/server/Services/BonusService.luau`, `src/server/Services/ParkourService.luau`, the handlers
+`RequestBoostClick`, `RequestCollectDrop` and `RequestParkourReward`, `src/client/Controllers/BonusController.luau`, and
+the Boost button in `src/client/UI/Screens/Hud.luau`. Specs: `tests/shared/Logic/Bonus.spec.luau`,
+`tests/shared/Logic/ParkourLayout.spec.luau`. Decision: ADR 0024.
+
+```luau
+BonusService.collectDrop(player, dropId)   -- pays a touched drop if it is theirs, there and in reach
+BonusService.click(player)                 -- one click on the boost meter
+ParkourService.claim(player)               -- pays the parkour reward if at the finish and off cooldown
+EconomyService.setBoost(player, 2, 30)     -- factory income x2 for 30 s
+EconomyService.getBoost(player)            -- multiplier and server time it ends
+```
+
+## Cash drops
+
+One drop at a time per plot, at a random spot at least `drops.inset` from the edges, 20 to 40 seconds after the last
+was taken or vanished. It pays `drops.worthSeconds` (20) of income, at least `drops.minCash`, and vanishes after
+`lifeSeconds` (30). Other players' drops are hidden on each client. Randomness: `Rng.stream("CashDrops")`.
+
+## Boost
+
+20 clicks fill the meter (`boost.clicks`), which starts a x2 boost for 30 seconds. Clicks during a boost are ignored.
+Only cash added as "factory" is multiplied. The HUD button shows the meter, then the seconds left.
+
+## Parkour
+
+Twenty platforms spiral around the map's centre, 30 degrees and 2.5 studs up per step, radius 24, to a 12-stud
+finish platform about 50 studs up. The reward is 15 minutes of income (`parkour.worthSeconds`), at least $100, once
+per `cooldownSeconds` (15 minutes), saved as `bonus.parkourClaimedAt`. The HUD line says when it is ready. Everyone
+else on the server sees a message when someone finishes. `validate-config` checks each step is at most 6 studs up,
+each gap at most 10 studs across, each turn of the spiral leaves 8 studs of headroom, and the course stays inside the
+ring of plots.
+
+## Known traps
+
+- The balance tool ignores bonuses, so real play runs faster than its report.
+- The server trusts where the character is, as every Roblox server must; teleporting to the finish is limited only by
+  the cooldown (backlog B-5).

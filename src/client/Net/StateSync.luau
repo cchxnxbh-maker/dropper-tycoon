@@ -26,6 +26,12 @@ function StateSync.init()
 	ClientNet.on(Remotes.FactoryState, function(payload: ClientStore.Factory)
 		ClientStore.write("factory", payload)
 	end)
+	ClientNet.on(Remotes.BonusState, function(payload: ClientStore.Bonus)
+		ClientStore.write("bonus", payload)
+	end)
+	ClientNet.on(Remotes.ParkourState, function(payload: ClientStore.Parkour)
+		ClientStore.write("parkour", payload)
+	end)
 end
 
 return StateSync

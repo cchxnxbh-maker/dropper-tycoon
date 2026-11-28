@@ -8,7 +8,10 @@
 --
 -- Cash never goes above `Config.Economy.maxCash` (ADR 0009). Amounts are never negative.
 --
--- State owned: cash per player.
+-- It also holds each player's income multiplier: the clicker boost (ADR 0024) doubles what the factory pays for a
+-- while. Only cash added with the reason "factory" is multiplied. The boost is not saved; it ends with the session.
+--
+-- State owned: cash and the income boost per player.
 --
 -- Usage, in Main:
 --     EconomyService.init()
@@ -36,7 +39,14 @@ export type CashSignal = {
 	Fire: (self: any, player: Player, cash: number) -> (),
 }
 
-type Wallet = { cash: number, unsent: boolean, unsaved: boolean }
+type Wallet = {
+	cash: number,
+	unsent: boolean,
+	unsaved: boolean,
+	-- Factory income is multiplied by `boost` until the server time `boostUntil`.
+	boost: number,
+	boostUntil: number,
+}
 
 local TAG = "Economy"
 
@@ -57,7 +67,7 @@ local function walletOf(player: Player): Wallet?
 	if wallet == nil and DataService.isPlaying(player) then
 		local data = DataService.get(player)
 		if data then
-			wallet = { cash = data.economy.cash, unsent = true, unsaved = false }
+			wallet = { cash = data.economy.cash, unsent = true, unsaved = false, boost = 1, boostUntil = 0 }
 			wallets[player] = wallet
 		end
 	end
@@ -141,13 +151,16 @@ end
 	Adds cash, up to the cap.
 	@param player who gets it
 	@param amount how much, more than 0
-	@param reason a short word for the log, such as "factory"
+	@param reason a short word for the log, such as "factory"; only "factory" cash is multiplied by a boost
 	@return true when added; false when the amount is not a positive number or the save is not loaded
 ]]
 function EconomyService.add(player: Player, amount: number, reason: string): boolean
 	local wallet = walletOf(player)
 	if wallet == nil or not (amount > 0) or amount == math.huge then
 		return false
+	end
+	if reason == "factory" and Workspace:GetServerTimeNow() < wallet.boostUntil then
+		amount *= wallet.boost
 	end
 	local before = wallet.cash
 	wallet.cash = math.min(Config.Economy.maxCash, before + amount)
@@ -183,6 +196,36 @@ function EconomyService.trySpend(player: Player, cost: number, reason: string): 
 	changed(player, wallet)
 	wallet.unsaved = false
 	return true
+end
+
+--[[
+	Multiplies the player's factory income for a while, replacing any boost they had.
+	@param player who
+	@param multiplier 1 or more
+	@param seconds how long, from now
+	@return true when set; false when the save is not loaded or the numbers are out of range
+]]
+function EconomyService.setBoost(player: Player, multiplier: number, seconds: number): boolean
+	local wallet = walletOf(player)
+	if wallet == nil or not (multiplier >= 1) or not (seconds > 0) or seconds == math.huge then
+		return false
+	end
+	wallet.boost = multiplier
+	wallet.boostUntil = Workspace:GetServerTimeNow() + seconds
+	return true
+end
+
+--[[
+	The player's income boost.
+	@param player who
+	@return the multiplier and the server time it ends; 1 and 0 when no boost is running
+]]
+function EconomyService.getBoost(player: Player): (number, number)
+	local wallet = walletOf(player)
+	if wallet == nil or Workspace:GetServerTimeNow() >= wallet.boostUntil then
+		return 1, 0
+	end
+	return wallet.boost, wallet.boostUntil
 end
 
 --[[
