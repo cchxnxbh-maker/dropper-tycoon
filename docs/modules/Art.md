@@ -51,6 +51,14 @@ plot's front edge with lamps alternating sides, trees (a trunk and two crowns) a
 placed from `scenery.seed` through `Rng.new`, so every server and test gets the same valley. A thing that finds no clear
 spot in 30 tries is left out.
 
+## The meadow
+
+`Logic/Meadow.luau` (appended to the scenery) grows the grass from `Art.meadow` and its own seed, between
+`spread.min` and `.max` from the middle: `patches` lumpy patches of other greens (three overlapping flat discs each, in
+`patchColors` and `patchMaterials`) lying just above the grass and under every path, so they go anywhere; `tufts`
+clumps of three leaning blades; and `flowerClusters` clusters of `flowersPerCluster` flowers on stems in one of
+`flowerColors`. Tufts and flowers stand only where Scenery's clearance check allows. None of it is solid.
+
 ## The horizon
 
 `Logic/Horizon.luau` (appended to the scenery) builds what lies beyond the valley from `Art.horizon` and its own seed:

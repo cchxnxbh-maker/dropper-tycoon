@@ -1,7 +1,7 @@
 --!strict
 -- Scenery: the valley round the plots (Phase 2 art pass, ADR 0027). A grass floor over the baseplate, a paved plaza in
 -- the middle, a path from the plaza to each plot with lamps along it, trees and rocks scattered between the plots,
--- and, from `Logic/Horizon`, hills and mountains beyond the rim. None of it is gameplay; it is there so the world looks like a place.
+-- a meadow of patches, tufts and flowers from `Logic/Meadow`, and, from `Logic/Horizon`, hills and mountains beyond the rim. None of it is gameplay; it is there so the world looks like a place.
 --
 -- Everything is placed from `Config.Art.scenery` and a fixed seed, so every server and every test builds the same
 -- valley. Positions are in world studs, with y up from the baseplate's top.
@@ -17,6 +17,7 @@
 
 local FactoryLayout = require("./FactoryLayout")
 local Horizon = require("./Horizon")
+local Meadow = require("./Meadow")
 local PlotLayout = require("./PlotLayout")
 local Rng = require("./Rng")
 local Types = require("../Types/Config")
@@ -290,6 +291,12 @@ function Scenery.pieces(art: Types.Art, plots: Types.Plots): { Box }
 			table.insert(boxes, rock(rng, `Rock{index}`, x, z, size, art))
 		end
 	end
+	local function isClear(x: number, z: number, radius: number): boolean
+		return clear(x, z, radius, art, plots, slots, pathList)
+	end
+	for _, growing in Meadow.pieces(art, isClear) do
+		table.insert(boxes, growing)
+	end
 	for _, hillOrPeak in Horizon.pieces(art) do
 		table.insert(boxes, hillOrPeak)
 	end
@@ -317,6 +324,9 @@ function Scenery.problems(art: Types.Art): { string }
 		if #(art.colors :: any)[name] == 0 then
 			table.insert(problems, `Art.colors.{name}: needs at least one colour`)
 		end
+	end
+	for _, problem in Meadow.problems(art) do
+		table.insert(problems, problem)
 	end
 	for _, problem in Horizon.problems(art) do
 		table.insert(problems, problem)

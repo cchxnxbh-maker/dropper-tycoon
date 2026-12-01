@@ -112,7 +112,7 @@ functions or listen to its signals.
   IDs appear only in `Config/Assets.luau`. Player-facing text goes through `Config/Strings.luau`.
 - Adding content is adding a file plus a registry entry. Core systems stay untouched.
 - Art stays swappable (ADR 0027): every look (colours, materials, fonts, model sizes) lives in `Config/Art.luau`, and
-  only `Logic/MachineArt`, `Logic/PlotArt`, `Logic/Scenery` (with `Logic/Horizon`) and client views draw. Gameplay files never hold or read a look.
+  only `Logic/MachineArt`, `Logic/PlotArt`, `Logic/Scenery` (with `Logic/Meadow` and `Logic/Horizon`) and client views draw. Gameplay files never hold or read a look.
 - UI is built by code from plain view modules over a small kit (ADR 0007). StarterGui stays empty.
 
 ## Code style

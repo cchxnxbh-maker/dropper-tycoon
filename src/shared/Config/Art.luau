@@ -128,6 +128,26 @@ local Art: Types.Art = {
 		-- How far an item turns as it travels, in degrees per stud, so the belt looks alive.
 		spinPerStud = 12,
 	},
+	-- What grows on the valley's grass (`Logic/Meadow`), so it is a meadow rather than one flat green: patches of other
+	-- greens lying on it, tufts of taller grass, and clusters of small flowers, from `spread.min` to `.max` from the
+	-- middle of the map. Tufts and flowers keep clear of the plots, paths and plaza; patches lie under them.
+	meadow = {
+		seed = 11,
+		spread = { min = 70, max = 620 },
+		patches = 90,
+		patchSize = { min = 14, max = 40 },
+		patchColors = { "#6A9E45", "#4E8236", "#77A852", "#5C8F3A" },
+		patchMaterials = { "Grass", "LeafyGrass" },
+		tufts = 220,
+		tuftHeight = { min = 1.4, max = 2.6 },
+		tuftColors = { "#3F7A2C", "#4D8B35", "#5C9A40" },
+		flowerClusters = 60,
+		flowersPerCluster = 5,
+		clusterRadius = 2.5,
+		flowerSize = 0.6,
+		flowerHeight = 1.2,
+		flowerColors = { "#FFFFFF", "#FFE066", "#FF9EC0", "#B8A2FF", "#FF8A4C" },
+	},
 	-- What lies beyond the valley (`Logic/Horizon`): green hills round its rim and snowy low-poly mountains on the
 	-- horizon, so the view never ends in empty haze. All of it always streams in, so it shows from any plot.
 	horizon = {
