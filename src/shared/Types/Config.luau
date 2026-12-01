@@ -89,9 +89,6 @@ export type BuildableDef = {
 	-- Cash for level 2. Each level after costs `Economy.levels.priceGrowth` times the one before. Absent for a machine
 	-- that has no levels; only kinds with a `perLevel` param can have them.
 	levelPrice: number?,
-	-- The machine's own colour (ADR 0027): a dropper's ore, an upgrader's glow, a conveyor's rails, a collector's lava.
-	-- Absent uses its kind's colour from `Factory.colors`.
-	accent: string?,
 }
 
 -- Where the factory sits on every plot, and the sizes of its machines and the colours of pads and items (Phase 1).
@@ -260,6 +257,7 @@ export type Art = {
 		rock: { string },
 		lamp: string,
 	},
+	accents: { [string]: string },
 	conveyor: { beltThickness: number, railThickness: number, railRise: number },
 	dropper: { bandHeight: number, nozzleScale: number, nozzleLength: number, oreScale: number },
 	upgrader: {
@@ -279,7 +277,30 @@ export type Art = {
 		lightBrightness: number,
 	},
 	plot: { trimWidth: number },
-	items: { refinedAfter: number, polishedAfter: number, spinPerStud: number },
+	items: { materials: { string }, refinedAfter: number, polishedAfter: number, spinPerStud: number },
+	ui: {
+		colors: {
+			panel: string,
+			panelTop: string,
+			rim: string,
+			text: string,
+			mutedText: string,
+			textStroke: string,
+			cash: string,
+			button: string,
+			buttonBottom: string,
+			buttonText: string,
+			signText: string,
+		},
+		fonts: { body: string, heading: string },
+		panelTransparency: number,
+		cornerRadius: number,
+		padding: number,
+		rimThickness: number,
+		textStrokeThickness: number,
+		textSizeMin: number,
+		textSizeMax: number,
+	},
 	scenery: {
 		groundSize: number,
 		groundLift: number,

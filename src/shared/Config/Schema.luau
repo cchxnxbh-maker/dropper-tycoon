@@ -43,6 +43,11 @@ local small = Validate.number({ min = 0, max = 20 })
 local share = Validate.number({ min = 0, max = 1 })
 local count = Validate.number({ integer = true, min = 0, max = 500 })
 local range = Validate.record({ min = studs, max = studs })
+-- Roblox enum names for materials and fonts, like Metal or FredokaOne. Lune cannot see Roblox's enums, so Studio
+-- reports a misspelt one at startup (`UI/Kit/Theme`, `PlotService/Builder`).
+local material = Validate.string({ pattern = "^%u%a+$", hint = "a Roblox material name, like Metal" })
+local font = Validate.string({ pattern = "^%u%w+$", hint = "a Roblox font name, like GothamBold" })
+local pixels = Validate.number({ min = 0, max = 100 })
 local point = Validate.record({
 	x = Validate.number({ min = -1000, max = 1000 }),
 	z = Validate.number({ min = -1000, max = 1000 }),
@@ -151,6 +156,7 @@ local rules = Validate.record({
 			rock = Validate.list(color),
 			lamp = color,
 		}),
+		accents = Validate.map(Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID" }), color),
 		conveyor = Validate.record({ beltThickness = small, railThickness = small, railRise = small }),
 		dropper = Validate.record({
 			bandHeight = small,
@@ -176,9 +182,33 @@ local rules = Validate.record({
 		}),
 		plot = Validate.record({ trimWidth = small }),
 		items = Validate.record({
+			materials = Validate.list(material),
 			refinedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
 			polishedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
 			spinPerStud = Validate.number({ min = 0, max = 360 }),
+		}),
+		ui = Validate.record({
+			colors = Validate.record({
+				panel = color,
+				panelTop = color,
+				rim = color,
+				text = color,
+				mutedText = color,
+				textStroke = color,
+				cash = color,
+				button = color,
+				buttonBottom = color,
+				buttonText = color,
+				signText = color,
+			}),
+			fonts = Validate.record({ body = font, heading = font }),
+			panelTransparency = share,
+			cornerRadius = pixels,
+			padding = pixels,
+			rimThickness = pixels,
+			textStrokeThickness = pixels,
+			textSizeMin = pixels,
+			textSizeMax = pixels,
 		}),
 		scenery = Validate.record({
 			groundSize = Validate.number({ min = 1, max = 2048 }),
@@ -314,7 +344,6 @@ local rules = Validate.record({
 		params = Validate.map(Validate.string({ pattern = "^%l%w*$", hint = "like itemValue" }), Validate.number()),
 		pad = Validate.optional(point),
 		levelPrice = Validate.optional(Validate.number({ min = 0, max = 1e15 })),
-		accent = Validate.optional(color),
 	})),
 })
 
@@ -344,6 +373,17 @@ function Schema.validate(sources: any): { string }
 		end
 		for _, problem in Scenery.problems(sources.Art) do
 			table.insert(problems, problem)
+		end
+		-- The theme must colour every machine and nothing that is not one.
+		for _, id in ids do
+			if sources.Art.accents[id] == nil then
+				table.insert(problems, `Art.accents.{id}: missing; every machine needs a colour`)
+			end
+		end
+		for id in sources.Art.accents do
+			if sources.Buildables[id] == nil then
+				table.insert(problems, `Art.accents.{id}: "{id}" is not a buildable`)
+			end
 		end
 	end
 	return problems

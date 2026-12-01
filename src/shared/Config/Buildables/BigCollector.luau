@@ -14,7 +14,6 @@ local BigCollector: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 2, perLevel = 0.1 },
 	pad = { x = -50, z = -18 },
-	accent = "#FF4D2E",
 	levelPrice = 8600,
 }
 

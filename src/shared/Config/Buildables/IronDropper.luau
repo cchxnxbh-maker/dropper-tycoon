@@ -14,7 +14,6 @@ local IronDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 16, interval = 3, at = 350, perLevel = 0.5 },
 	levelPrice = 230,
-	accent = "#A86F55",
 }
 
 return IronDropper

@@ -3,7 +3,7 @@
 Files: `src/shared/Config/Art.luau`, `src/shared/Logic/MachineArt.luau`, `src/shared/Logic/Scenery.luau`,
 `src/server/Services/PlotService/Builder.luau` (`box`, `scenery`, `showBestOfKind`),
 `src/client/Controllers/FactoryViewController.luau` (items), `src/client/UI/Kit/Theme.luau` and `Widgets.luau` (UI),
-the `Lighting` node in `default.project.json`, and each machine's `accent` in `src/shared/Config/Buildables/`. Specs:
+and the `Lighting` node in `default.project.json`. Specs:
 `tests/shared/Logic/MachineArt.spec.luau`, `tests/shared/Logic/Scenery.spec.luau`. Decisions: ADR 0026 (theme),
 ADR 0027 (how the art is built).
 
@@ -16,8 +16,9 @@ Builder.box(piece, pivot, parent)                    -- one part from a piece: s
 
 ## The look
 
-An ore and gem foundry. Each machine has an `accent` colour in its buildable file: a dropper's ore, an upgrader's glow,
-a conveyor's rails, a collector's lava. Shared colours (steel, frame, belt, brick, trim, the valley's greens and greys)
+An ore and gem foundry. `Config/Art.luau` is the theme: no gameplay file holds a look, and no gameplay code reads one
+(ADR 0027, "Keeping the art swappable"). Each machine has a colour in `Art.accents` by ID: a dropper's ore, an
+upgrader's glow, a conveyor's rails, a collector's lava; the check fails if one is missing. Shared colours (steel, frame, belt, brick, trim, the valley's greens and greys)
 and every size are in `Config/Art.luau`.
 
 | Kind | Model |
@@ -27,8 +28,9 @@ and every size are in `Config/Art.luau`.
 | Upgrader | Two steel posts on feet, a bar in the accent colour, a see-through glowing curtain with a light, which items pass through |
 | Collector | Brick furnace, glowing lava with a light, a steel rim one stud above the belt, a brick chimney at the far corner |
 
-Items are tilted cubes in their dropper's colour that turn as they ride (`Art.items.spinPerStud`). They are slate
-(raw ore) until they have passed `refinedAfter` upgraders, then metal, then foil after `polishedAfter`. Golden items
+Items are tilted cubes in their dropper's colour that turn as they ride (`Art.items.spinPerStud`). They use the first
+of `Art.items.materials` (slate, raw ore) until they have passed `refinedAfter` upgraders, then the second (metal),
+then the third (foil) after `polishedAfter`. Golden items
 stay gold neon with sparkles.
 
 ## The valley
@@ -48,12 +50,21 @@ reflects), and four effects named like the default place's own (`Atmosphere`, `B
 
 ## UI
 
-Panels are rounded, shaded from `panelTop` to `panel` with a gold rim; text is outlined in `textStroke`; buttons are
-amber with a gradient; headings use Fredoka One. Cash is green. Every screen gets this through `Widgets`.
+`Art.ui` holds the colours, fonts and sizes; `UI/Kit/Theme` turns them into Roblox values. Panels are rounded, shaded
+from `panelTop` to `panel` with a gold rim; text is outlined in `textStroke`; buttons are amber with a gradient;
+headings use Fredoka One. Cash is green. Every screen gets this through `Widgets`.
+
+## Swapping the theme
+
+1. Copy `Config/Art.luau` and change the values: colours, accents, materials, UI, scenery.
+2. For a different style of model, replace the kind functions in `Logic/MachineArt` (or the whole of `Logic/Scenery`)
+   and keep `pieces` returning parts. Nothing outside those modules needs to change.
+3. Rename machines in `Config/Strings.luau` if the theme needs new names. IDs stay, so saves keep working.
 
 ## Adding or changing a look
 
-- A colour or size: edit `Config/Art.luau` or the machine's `accent`, then `lune run check`.
+- A colour or size: edit `Config/Art.luau`, then `lune run check`.
+- A new machine: its buildable file, its name in `Strings`, and its colour in `Art.accents`.
 - A new kind's model: add a function in `MachineArt` and a case in `pieces`; give its parts unique names, and use only
   shapes and materials the spec lists (it checks every real machine).
 

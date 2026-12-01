@@ -14,7 +14,6 @@ local FastConveyor: Types.BuildableDef = {
 	line = "Main",
 	params = { speed = 14 },
 	pad = { x = 12, z = -40 },
-	accent = "#3FA7F5",
 }
 
 return FastConveyor

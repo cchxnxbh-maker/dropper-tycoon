@@ -80,7 +80,7 @@ describe("Scenery", function()
 		bad.scenery.innerRadius = 1
 		bad.colors = table.clone(art.colors)
 		bad.colors.leaves = {}
-		bad.items = { refinedAfter = 4, polishedAfter = 2, spinPerStud = 0 }
+		bad.items = { materials = { "Slate" }, refinedAfter = 4, polishedAfter = 2, spinPerStud = 0 }
 		expect(Scenery.problems(bad)).toEqual({
 			"Art.scenery.rockSize: min must not be above max, got 9 and 3",
 			"Art.scenery: plazaRadius, innerRadius and outerRadius must grow in that order",

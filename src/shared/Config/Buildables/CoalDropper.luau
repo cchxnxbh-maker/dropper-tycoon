@@ -14,7 +14,6 @@ local CoalDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 1, interval = 2, at = 405, perLevel = 0.5 },
 	levelPrice = 7,
-	accent = "#3A3A3A",
 }
 
 return CoalDropper

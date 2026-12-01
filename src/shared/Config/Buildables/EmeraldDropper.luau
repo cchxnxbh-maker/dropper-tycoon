@@ -14,7 +14,6 @@ local EmeraldDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 180, interval = 3.5, at = 210, perLevel = 0.5 },
 	levelPrice = 14000,
-	accent = "#2ECC71",
 }
 
 return EmeraldDropper

@@ -15,8 +15,8 @@ local art = Config.Art
 local bent: any = table.clone(Config.Factory)
 bent.line = { path = { { x = 0, z = 0 }, { x = 20, z = 0 }, { x = 20, z = 10 } }, height = 3, width = 4 }
 
-local function def(id: string, kind: string, params: { [string]: number }, accent: string?): any
-	return { id = id, kind = kind, tier = 1, price = 0, requires = {}, line = "Main", params = params, accent = accent }
+local function def(id: string, kind: string, params: { [string]: number }): any
+	return { id = id, kind = kind, tier = 1, price = 0, requires = {}, line = "Main", params = params }
 end
 
 local function named(pieces: { any }, name: string): any
@@ -95,10 +95,10 @@ describe("MachineArt", function()
 		expect(lava.lightRange ~= nil).toBe(true)
 	end)
 
-	it("colours a machine by its accent, or by its kind's colour without one", function()
+	it("colours a machine by the theme's accent for it, or by its kind's colour without one", function()
 		local params = { itemValue = 1, interval = 1, at = 5, perLevel = 0 }
-		expect(named(MachineArt.pieces(def("Ruby", "Dropper", params, "#E0245E"), bent, art), "Band").color).toBe(
-			"#E0245E"
+		expect(named(MachineArt.pieces(def("RubyDropper", "Dropper", params), bent, art), "Band").color).toBe(
+			art.accents.RubyDropper
 		)
 		expect(named(MachineArt.pieces(def("Plain", "Dropper", params), bent, art), "Band").color).toBe(
 			bent.colors.dropper

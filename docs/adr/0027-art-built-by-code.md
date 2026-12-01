@@ -20,8 +20,9 @@ empty: plots, machines and the parkour course are all built by code from config 
    furnace with lava and a chimney. `Logic/Scenery.luau` builds the valley: grass ground over the baseplate, a paved
    plaza, a path with lamps to each plot, trees and rocks from a fixed seed, boulders round the rim. Both are pure
    Luau, so Lune tests positions, names and materials.
-2. **Every look value is in the new `Config/Art.luau`**: shared colours, sizes, lights, scenery counts. Each machine
-   gets an `accent` colour in its own buildable file, so a new machine is still one file plus a registry entry.
+2. **Every look value is in the new `Config/Art.luau`**, the theme file: shared colours, sizes, lights, scenery counts,
+   item materials, the UI's colours and fonts, and each machine's colour in `accents` by ID. The check fails when a
+   machine has no accent or an accent names no machine.
 3. **Items take their dropper's colour** and change material as they pass upgraders: raw ore (slate), then refined
    (metal) after `Art.items.refinedAfter`, then polished (foil) after `polishedAfter`. They are tilted and turn as they
    ride. `FactorySim.itemsAt` now also reports which dropper made each item. Still drawn by the client only.
@@ -33,6 +34,25 @@ empty: plots, machines and the parkour course are all built by code from config 
 6. **Plots get a concrete floor with yellow trim.** A machine's parts remember how see-through and solid they are
    (attributes `ShownTransparency`, `ShownSolid`), so a conveyor or collector hidden behind a better one comes back
    exactly as built.
+
+## Keeping the art swappable
+
+Daniel asked for the art to stay modular, so it can be replaced later. The rule: **visuals never live in gameplay
+files, and gameplay never reads visuals.**
+
+- **Data.** The whole theme is `Config/Art.luau`. Buildable files, `Economy`, `Bonus` and the rest hold no colours or
+  materials for machines, items, the world or the UI. A new theme is a new copy of this file.
+- **Code.** Only three places draw: `Logic/MachineArt` (machines), `Logic/Scenery` (the valley) and the client's
+  views (items in `FactoryViewController`, UI through `UI/Kit/Theme`). Services call one function each,
+  `MachineArt.pieces` and `Scenery.pieces`, and get back plain parts. Swapping to another style, or to meshes from
+  `Config/Assets.luau`, means replacing those modules behind the same functions; no service, handler, save or sim
+  changes.
+- **Gameplay never depends on looks.** Positions come from `FactoryLayout`, which knows nothing of the art; purchase
+  pads, distance checks and income use layout numbers only. Part names inside a machine are not read by any gameplay
+  code.
+- **Left in gameplay config for now:** the pad, locked-pad, arrow, cash drop and golden-item colours in
+  `Factory.colors` and `Bonus`, which are signals to the player rather than theme. Art pass 2 (M2 feature 7) moves them
+  if a theme needs to change them.
 
 ## Alternatives considered
 

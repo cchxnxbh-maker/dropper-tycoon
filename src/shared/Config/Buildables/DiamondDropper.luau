@@ -14,7 +14,6 @@ local DiamondDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 1900, interval = 4, at = 30, perLevel = 0.5 },
 	levelPrice = 360000,
-	accent = "#8FF3FF",
 }
 
 return DiamondDropper

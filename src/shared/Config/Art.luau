@@ -1,9 +1,10 @@
 --!strict
 -- Art: how the world, the plots and the machines look (Phase 2 art pass, ADR 0027). The theme is an ore and gem
--- foundry (ADR 0026): dark steel machines with a glowing band in each machine's own colour (its `accent`), rubber belts
+-- foundry (ADR 0026): dark steel machines with a glowing band in each machine's own colour (`accents`), rubber belts
 -- between hazard-yellow rails, brick furnaces full of lava, on concrete plots in a grassy valley ringed by boulders.
--- Every model is built by code from these numbers (`Logic/MachineArt.luau`, `Logic/Scenery.luau`), so changing the look
--- is editing this file. Distances are in studs. Colours are hex strings so the file stays plain data that Lune can read.
+-- Every model is built by code from these numbers (`Logic/MachineArt.luau`, `Logic/Scenery.luau`), and the UI takes
+-- its colours and fonts from `ui`. This file is the theme: nothing here changes how the game plays, and no gameplay
+-- file holds a look, so a new theme is a new copy of this file plus new model code (ADR 0027). Distances are in studs. Colours are hex strings so the file stays plain data that Lune can read.
 -- Ranges are checked by `Config/Schema.luau`. Read it through `Config`, which validates and freezes it.
 --
 -- State owned: none. Read-only data.
@@ -35,6 +36,34 @@ local Art: Types.Art = {
 		leaves = { "#4E8A3A", "#3F7A33", "#66A04A" },
 		rock = { "#7D7A76", "#696661", "#8F8A84" },
 		lamp = "#FFD18A",
+	},
+	-- Each machine's own colour, by its ID: a dropper's ore, an upgrader's glow, a conveyor's rails, a collector's lava.
+	-- The check fails when a machine has none, so a new machine is one buildable file plus one line here.
+	accents = {
+		BasicCollector = "#FF7A1A",
+		BigCollector = "#FF4D2E",
+		CoalDropper = "#3A3A3A",
+		CopperDropper = "#D9773A",
+		Crystallizer = "#64FFDA",
+		DiamondDropper = "#8FF3FF",
+		EmeraldDropper = "#2ECC71",
+		Engraver = "#BA68C8",
+		FastConveyor = "#3FA7F5",
+		GoldDropper = "#F2C230",
+		IronDropper = "#A86F55",
+		MegaCollector = "#B04DFF",
+		Painter = "#F06292",
+		Plater = "#FFD54F",
+		Polisher = "#FFF59D",
+		RubyDropper = "#E0245E",
+		SapphireDropper = "#2F6FE0",
+		SilverDropper = "#DDE4EA",
+		Smelter = "#FF8A3D",
+		Sorter = "#9CCC65",
+		StarterConveyor = "#E8B023",
+		TinDropper = "#B8C2C8",
+		TurboConveyor = "#E2475A",
+		Washer = "#4FC3F7",
 	},
 	conveyor = {
 		-- The rubber's thickness on top of the frame.
@@ -76,12 +105,43 @@ local Art: Types.Art = {
 		trimWidth = 1,
 	},
 	items = {
+		-- The material of an item at each stage: raw ore, refined, polished. Roblox material names.
+		materials = { "Slate", "Metal", "Foil" },
 		-- An item is raw ore until it passes this many upgraders, then shiny metal, then polished after
 		-- `polishedAfter`.
 		refinedAfter = 1,
 		polishedAfter = 3,
 		-- How far an item turns as it travels, in degrees per stud, so the belt looks alive.
 		spinPerStud = 12,
+	},
+	-- The look of every screen (`UI/Kit/Theme`): colours, fonts (Roblox font names) and sizes in pixels.
+	ui = {
+		colors = {
+			panel = "#2A2422",
+			-- The top of a panel's gradient, warmer than its bottom.
+			panelTop = "#4A3A30",
+			-- The rim round panels and buttons.
+			rim = "#E8B023",
+			text = "#FFF8EC",
+			mutedText = "#D7C7B4",
+			-- The dark outline round all text, so it reads over any background.
+			textStroke = "#1A1210",
+			cash = "#7CF06A",
+			button = "#F2A12E",
+			-- The bottom of a button's gradient.
+			buttonBottom = "#D9761A",
+			buttonText = "#FFFFFF",
+			signText = "#FFFFFF",
+		},
+		fonts = { body = "GothamBold", heading = "FredokaOne" },
+		panelTransparency = 0.08,
+		cornerRadius = 12,
+		padding = 10,
+		rimThickness = 3,
+		textStrokeThickness = 2,
+		-- Text never shrinks below or grows beyond these, however big the screen.
+		textSizeMin = 12,
+		textSizeMax = 32,
 	},
 	scenery = {
 		-- The grass valley under everything. It covers the place's baseplate.

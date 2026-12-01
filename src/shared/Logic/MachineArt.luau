@@ -5,7 +5,7 @@
 -- furnace full of lava, with a chimney.
 --
 -- Where things go comes from `FactoryLayout` (the line, its points and directions); what they look like comes from
--- `Config.Art` and each machine's `accent`. Positions are in studs from the plot's pivot, like every layout box.
+-- `Config.Art`, including each machine's colour in `Art.accents`. Positions are in studs from the plot's pivot, like every layout box.
 --
 -- Pure Luau: no Roblox types, so Lune tests it.
 --
@@ -73,8 +73,19 @@ local function column(
 	return made
 end
 
-local function accent(def: Types.BuildableDef, fallback: string): string
-	return def.accent or fallback
+--[[
+	A machine's own colour in the theme.
+	@param id the machine's ID
+	@param art the art config
+	@param fallback the colour for a machine the theme has no accent for (config checks refuse that)
+	@return the hex colour
+]]
+function MachineArt.accent(id: string, art: Types.Art, fallback: string): string
+	return art.accents[id] or fallback
+end
+
+local function accent(def: Types.BuildableDef, art: Types.Art, fallback: string): string
+	return MachineArt.accent(def.id, art, fallback)
 end
 
 -- Length and unit direction of the run from corner `index` to the next.
@@ -118,7 +129,7 @@ local function conveyor(def: Types.BuildableDef, factory: Types.Factory, art: Ty
 	local half = line.width / 2
 	local look = art.conveyor
 	local rail = look.railThickness
-	local railColor = accent(def, factory.colors.conveyor)
+	local railColor = accent(def, art, factory.colors.conveyor)
 	local frameTop = line.height - look.beltThickness
 	local railHeight = look.railRise + look.beltThickness
 	local boxes: { Box } = {}
@@ -183,7 +194,7 @@ local function dropper(def: Types.BuildableDef, factory: Types.Factory, art: Typ
 	local size = factory.dropperSize
 	local centre = line.height + factory.dropperLift + size / 2
 	local top = centre + size / 2
-	local color = accent(def, factory.colors.dropper)
+	local color = accent(def, art, factory.colors.dropper)
 	local steel = art.colors.steel
 
 	local postPart = piece("Post", x + nx * side, top / 2, z + nz * side, post, top, post, steel)
@@ -217,7 +228,7 @@ local function upgrader(def: Types.BuildableDef, factory: Types.Factory, art: Ty
 	local side = line.width / 2 + art.conveyor.railThickness + post / 2
 	local top = line.height + factory.upgraderClearance
 	local span = 2 * side + post
-	local color = accent(def, factory.colors.upgrader)
+	local color = accent(def, art, factory.colors.upgrader)
 	local boxes: { Box } = {}
 	for index = 1, 2 do
 		local sign = if index == 1 then 1 else -1
@@ -275,7 +286,7 @@ local function collector(def: Types.BuildableDef, factory: Types.Factory, art: T
 	local body = piece("Body", x, lavaTop / 2, z, size, lavaTop, size, art.colors.brick)
 	body.material = "Brick"
 	local lavaSize = size - 2 * rim
-	local lava = piece("Lava", x, lavaTop, z, lavaSize, rim, lavaSize, accent(def, factory.colors.collector))
+	local lava = piece("Lava", x, lavaTop, z, lavaSize, rim, lavaSize, accent(def, art, factory.colors.collector))
 	lava.material = "Neon"
 	lava.lightRange = look.lightRange
 	lava.lightBrightness = look.lightBrightness
@@ -311,7 +322,7 @@ end
 
 --[[
 	The parts that show one machine.
-	@param def the machine's definition; its kind decides the model, its `accent` the colour
+	@param def the machine's definition; its kind decides the model, its accent in `Art.accents` the colour
 	@param factory the factory config, for where the line runs
 	@param art the art config, for sizes and colours
 	@return the parts, empty for a kind with no model yet

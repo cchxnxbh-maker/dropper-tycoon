@@ -14,7 +14,6 @@ local TurboConveyor: Types.BuildableDef = {
 	line = "Main",
 	params = { speed = 22 },
 	pad = { x = 24, z = -40 },
-	accent = "#E2475A",
 }
 
 return TurboConveyor

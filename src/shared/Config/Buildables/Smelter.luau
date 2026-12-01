@@ -14,7 +14,6 @@ local Smelter: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1.5, at = 240, perLevel = 0.1 },
 	levelPrice = 5000,
-	accent = "#FF8A3D",
 }
 
 return Smelter

@@ -31,8 +31,11 @@ local OwnPlot = require(script.Parent.Parent.Net.OwnPlot)
 local Scheduler = require(Shared:WaitForChild("Util"):WaitForChild("Scheduler"))
 local Trove = require(ReplicatedStorage:WaitForChild("Packages"):WaitForChild("Trove"))
 
--- How each item stage looks: raw ore, refined, polished.
-local STAGE_MATERIALS = { Enum.Material.Slate, Enum.Material.Metal, Enum.Material.Foil }
+-- How each item stage looks: raw ore, refined, polished, from the theme.
+local STAGE_MATERIALS: { Enum.Material } = {}
+for _, name in Config.Art.items.materials do
+	table.insert(STAGE_MATERIALS, (Enum.Material :: any)[name])
+end
 -- The tilt that makes a cube read as a chunk of ore rather than a box.
 local TILT = CFrame.Angles(math.rad(35), 0, math.rad(45)) -- const: a cube stood on a corner, an art fact
 -- A tilted cube reaches this share of its side above its centre, so it is lifted that far to sit on the belt.
@@ -72,8 +75,8 @@ local function relook(sim: FactorySim.Sim)
 	table.clear(dropperColors)
 	table.clear(dropperAt)
 	for index, dropper in sim.droppers do
-		local def = Config.Buildables[dropper.id]
-		dropperColors[index] = if def and def.accent then Color3.fromHex(def.accent) else plainColor
+		local accent = Config.Art.accents[dropper.id]
+		dropperColors[index] = if accent then Color3.fromHex(accent) else plainColor
 		dropperAt[index] = dropper.at
 	end
 	table.clear(upgraderAt)
@@ -131,7 +134,7 @@ local function setLook(index: number, golden: boolean, source: number, upgrades:
 	local items = Config.Art.items
 	local stage = if upgrades >= items.polishedAfter
 		then #STAGE_MATERIALS
-		elseif upgrades >= items.refinedAfter then 2
+		elseif upgrades >= items.refinedAfter then math.min(2, #STAGE_MATERIALS)
 		else 1
 	local key = if golden then GOLDEN_KEY else source * #STAGE_MATERIALS + stage
 	if partLook[index] == key then

@@ -114,7 +114,7 @@ pads. `validate-config` runs it.
 
 1. Add `src/shared/Config/Buildables/<Id>.luau` (copy one of the same kind), with its pad position and, for levels,
    a `levelPrice`.
-2. Add its name to `Strings.Buildables` under its ID with a lowercase first letter.
+2. Add its name to `Strings.Buildables` under its ID with a lowercase first letter, and its colour to `Art.accents`.
 3. Run `lune run check`. It regenerates the index and checks params, requirements, the name and the layout.
 
 ## Known traps

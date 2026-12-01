@@ -164,7 +164,9 @@ the pad sells, requirements, distance, cash), spends, saves, places the machine 
 ## Art (ADR 0026, ADR 0027)
 
 The theme is an ore and gem foundry. Every model is built by code from parts: `Logic/MachineArt` for machines (each
-in its own `accent` colour), `Logic/Scenery` for the valley PlotService builds at start, both from `Config/Art.luau`.
+in its own colour from `Art.accents`), `Logic/Scenery` for the valley PlotService builds at start, both from
+`Config/Art.luau`, the theme file. Looks never live in gameplay files and gameplay never reads them, so the theme can be
+swapped.
 Lighting is set in the Rojo project. The UI kit carries the theme's colours, rims and fonts. Details:
 `docs/modules/Art.md`.
 
@@ -225,7 +227,7 @@ run the same command. Details: `docs/modules/check.md`.
 | Plot template in the place file | Plots built by code from config | No art yet; the place file stays nearly empty (ADR 0020) |
 | Rate limiter in `server/Net` | `shared/Logic/RateLimiter` | So the client can respect the same limits (ADR 0018) |
 | Start order without Dev | Dev added last | Dev commands may call any service (ADR 0020) |
-| Buildables name a model in ServerStorage | Buildables give a pad position and an accent colour; models built by code from parts | Nobody on the project models; the look stays data (ADR 0021, ADR 0027) |
+| Buildables name a model in ServerStorage | Buildables give a pad position; models built by code from parts, coloured by the theme file | Nobody on the project models; the look stays data (ADR 0021, ADR 0027) |
 | A map built in the place file | The valley built by code from `Config/Art.luau` | Same reason; one seed gives the same valley everywhere (ADR 0027) |
 | Items move along conveyor paths | Item positions come from a formula, no item list | No allocation per step, exact income rate (ADR 0021) |
 | ClientStore with path patches | Four entries: cash, factory, bonus, parkour | Enough for Phase 1 (backlog B-3) |

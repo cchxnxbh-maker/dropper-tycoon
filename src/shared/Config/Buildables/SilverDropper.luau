@@ -14,7 +14,6 @@ local SilverDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 35, interval = 3, at = 320, perLevel = 0.5 },
 	levelPrice = 1100,
-	accent = "#DDE4EA",
 }
 
 return SilverDropper
