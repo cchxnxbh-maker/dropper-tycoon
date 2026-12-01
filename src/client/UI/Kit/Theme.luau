@@ -1,31 +1,48 @@
 --!strict
--- Theme: the colours, fonts and spacing every screen uses (ADR 0007). Changing the look of all UI is editing this file.
+-- Theme: the colours, fonts and spacing every screen uses (ADR 0007), read from the active theme's `Config.Art.ui`
+-- (ADR 0027). Changing the look of all UI is editing that config; this file only turns its plain data into Roblox
+-- values.
 --
 -- State owned: none. Read-only data.
 --
 -- Usage:
 --     frame.BackgroundColor3 = Theme.colors.panel
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+
+local ui = Config.Art.ui
+local hex = ui.colors
+
 local Theme = table.freeze({
 	colors = table.freeze({
-		panel = Color3.fromHex("#1E252C"),
-		text = Color3.fromHex("#F2F4F5"),
-		mutedText = Color3.fromHex("#AAB4BC"),
-		button = Color3.fromHex("#3C8D5A"),
-		buttonText = Color3.fromHex("#FFFFFF"),
-		signText = Color3.fromHex("#FFFFFF"),
+		panel = Color3.fromHex(hex.panel),
+		panelTop = Color3.fromHex(hex.panelTop),
+		rim = Color3.fromHex(hex.rim),
+		text = Color3.fromHex(hex.text),
+		mutedText = Color3.fromHex(hex.mutedText),
+		textStroke = Color3.fromHex(hex.textStroke),
+		cash = Color3.fromHex(hex.cash),
+		button = Color3.fromHex(hex.button),
+		buttonBottom = Color3.fromHex(hex.buttonBottom),
+		buttonText = Color3.fromHex(hex.buttonText),
+		signText = Color3.fromHex(hex.signText),
 	}),
 	fonts = table.freeze({
-		body = Enum.Font.Gotham,
-		heading = Enum.Font.GothamBold,
+		body = (Enum.Font :: any)[ui.fonts.body] :: Enum.Font,
+		heading = (Enum.Font :: any)[ui.fonts.heading] :: Enum.Font,
 	}),
 	transparency = table.freeze({
-		panel = 0.15,
+		panel = ui.panelTransparency,
 	}),
-	cornerRadius = UDim.new(0, 8),
-	padding = UDim.new(0, 10),
+	cornerRadius = UDim.new(0, ui.cornerRadius),
+	padding = UDim.new(0, ui.padding),
+	-- Thickness of panel and button rims, and of the outline round text, in pixels.
+	rimThickness = ui.rimThickness,
+	textStrokeThickness = ui.textStrokeThickness,
 	-- Text never shrinks below or grows beyond these, in pixels, however big the screen.
-	textSize = table.freeze({ min = 12, max = 28 }),
+	textSize = table.freeze({ min = ui.textSizeMin, max = ui.textSizeMax }),
 })
 
 return Theme

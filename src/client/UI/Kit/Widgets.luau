@@ -1,6 +1,6 @@
 --!strict
 -- Widgets: the small kit screens are built from: a panel, a label and a button (ADR 0007). Each returns a plain
--- instance, styled from `Theme`. Sizes and positions are scale-based and come from the caller.
+-- instance, styled from `Theme`: rounded, gold-rimmed and shaded, with outlined text (ADR 0027). Sizes and positions are scale-based and come from the caller.
 --
 -- State owned: none. The caller owns what it builds and puts it in its Trove.
 --
@@ -22,12 +22,36 @@ local function place(instance: GuiObject, box: Box)
 	instance.LayoutOrder = box.order or 0
 end
 
--- Keeps scaled text between the theme's smallest and largest sizes. The caller turns on TextScaled.
-local function limitText(label: Instance)
+-- Keeps scaled text between the theme's smallest and largest sizes, and outlines it so it reads over anything. The
+-- caller turns on TextScaled.
+local function styleText(label: Instance)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MinTextSize = Theme.textSize.min
 	limit.MaxTextSize = Theme.textSize.max
 	limit.Parent = label
+	local outline = Instance.new("UIStroke")
+	outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	outline.Color = Theme.colors.textStroke
+	outline.Thickness = Theme.textStrokeThickness
+	outline.Parent = label
+end
+
+-- Rounds a frame's corners, rims it in gold and shades it from `top` to its own colour at the bottom.
+local function dress(frame: GuiObject, top: Color3, bottom: Color3)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = Theme.cornerRadius
+	corner.Parent = frame
+	local rim = Instance.new("UIStroke")
+	rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rim.Color = Theme.colors.rim
+	rim.Thickness = Theme.rimThickness
+	rim.Parent = frame
+	-- The gradient tints a white background, so the frame's colours come from the gradient alone.
+	frame.BackgroundColor3 = Color3.new(1, 1, 1)
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new(top, bottom)
+	gradient.Rotation = 90 -- const: degrees; top to bottom
+	gradient.Parent = frame
 end
 
 --[[
@@ -38,12 +62,9 @@ end
 function Widgets.panel(box: Box): Frame
 	local frame = Instance.new("Frame")
 	place(frame, box)
-	frame.BackgroundColor3 = Theme.colors.panel
 	frame.BackgroundTransparency = Theme.transparency.panel
 	frame.BorderSizePixel = 0
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = Theme.cornerRadius
-	corner.Parent = frame
+	dress(frame, Theme.colors.panelTop, Theme.colors.panel)
 	local padding = Instance.new("UIPadding")
 	padding.PaddingTop = Theme.padding
 	padding.PaddingBottom = Theme.padding
@@ -71,7 +92,7 @@ function Widgets.label(props: { text: string, heading: boolean?, box: Box }): Te
 	label.TextColor3 = if props.heading then Theme.colors.text else Theme.colors.mutedText
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextScaled = true
-	limitText(label)
+	styleText(label)
 	return label
 end
 
@@ -83,17 +104,14 @@ end
 function Widgets.button(props: { text: string, box: Box }): TextButton
 	local button = Instance.new("TextButton")
 	place(button, props.box)
-	button.BackgroundColor3 = Theme.colors.button
 	button.BorderSizePixel = 0
 	button.AutoButtonColor = true
 	button.Text = props.text
 	button.Font = Theme.fonts.heading
 	button.TextColor3 = Theme.colors.buttonText
 	button.TextScaled = true
-	limitText(button)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = Theme.cornerRadius
-	corner.Parent = button
+	styleText(button)
+	dress(button, Theme.colors.button, Theme.colors.buttonBottom)
 	return button
 end
 

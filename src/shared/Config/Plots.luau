@@ -33,7 +33,8 @@ local Plots: Types.Plots = {
 	-- Height of the sign's bottom edge above the plot base.
 	signLift = 4,
 	colors = {
-		base = "#6E9A5A",
+		-- The slab under the steel plates (ADR 0027); it shows in the seams between them.
+		base = "#2B2E33",
 		spawn = "#E3C35A",
 		sign = "#2F3B45",
 	},

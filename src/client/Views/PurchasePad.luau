@@ -40,7 +40,8 @@ local function line(
 	label.Text = text
 	label.TextScaled = true
 	label.TextColor3 = color
-	label.TextStrokeTransparency = 0.4
+	label.TextStrokeTransparency = 0
+	label.TextStrokeColor3 = Theme.colors.textStroke
 	label.Parent = parent
 	return label
 end
@@ -61,7 +62,7 @@ function PurchasePad.mount(pad: BasePart, name: string, price: string): View
 	gui.LightInfluence = 0
 	gui.AlwaysOnTop = false
 	local nameLabel = line(name, 0.55, 0, Theme.fonts.heading, Theme.colors.text, gui)
-	local priceLabel = line(price, 0.45, 0.55, Theme.fonts.body, Theme.colors.signText, gui)
+	local priceLabel = line(price, 0.45, 0.55, Theme.fonts.heading, Theme.colors.cash, gui)
 	gui.Adornee = pad
 	gui.Parent = pad
 

@@ -43,8 +43,8 @@ Cash is never negative and never above `Economy.maxCash` (1e15, ADR 0009).
 3. ServerNet checks the payload, rate and session; PurchaseService asks `Purchase.check`: the machine exists, is not
    owned (or, for a level, is owned, has levels and is below the top), its requirements are owned, the character is
    within `FactoryLayout.padRadius` of the pad, and the cash is there. A refusal is sent back as `PurchaseRefused`; the HUD shows "Not enough cash yet" for that one reason.
-4. Cash is spent (and saved), the machine is saved in `factory.owned` (a level in `factory.levels`), its grey boxes
-   are placed, the pads change and the factory is rebuilt. If saving fails, the cash is refunded.
+4. Cash is spent (and saved), the machine is saved in `factory.owned` (a level in `factory.levels`), its model is
+   placed, the pads change and the factory is rebuilt. If saving fails, the cash is refunded.
 
 Level prices: level 2 costs the machine's `levelPrice`, each next level `Economy.levels.priceGrowth` times the one
 before, rounded (`Logic/Levels.luau`).

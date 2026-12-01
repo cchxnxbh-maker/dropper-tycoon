@@ -1,5 +1,6 @@
 --!strict
--- PlotService/Builder: makes the parts of a plot (task 10) and of the factory on it (task 12). Split from PlotService
+-- PlotService/Builder: makes the parts of a plot (task 10), of the factory on it (task 12) and of the valley round the
+-- plots (ADR 0027). Split from PlotService
 -- so that file keeps to who holds which plot. Parts are a display of what the services hold, never the truth.
 --
 -- State owned: none. It makes instances and hands them back.
@@ -7,13 +8,17 @@
 -- Usage:
 --     local plot = Builder.plot(slot, folder)
 --     Builder.box(FactoryLayout.pad(def, Config.Factory), plot.pivot, plot.pads)
+--     Builder.scenery(sceneryFolder)
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
+local PlotArt = require(ReplicatedStorage.Shared.Logic.PlotArt)
 local PlotLayout = require(ReplicatedStorage.Shared.Logic.PlotLayout)
+local Scenery = require(ReplicatedStorage.Shared.Logic.Scenery)
 local WorldKeys = require(ReplicatedStorage.Shared.Util.WorldKeys)
 
 export type Plot = { index: number, model: Model, spawn: CFrame, pivot: CFrame, machines: Folder, pads: Folder }
@@ -64,8 +69,12 @@ function Builder.plot(slot: PlotLayout.Slot, folder: Folder): Plot
 		colors.base,
 		model
 	)
-	base.Material = Enum.Material.Grass
+	base.Material = Enum.Material.Concrete
 	model.PrimaryPart = base
+	-- The factory floor on the slab (ADR 0027): steel plates inside a hazard-striped band.
+	for _, piece in PlotArt.pieces(Config.Art, shape) do
+		Builder.box(piece, pivot, model)
+	end
 
 	local spawnCFrame = pivot * CFrame.new(0, 0, front + shape.spawnInset)
 	local pad = part(
@@ -107,6 +116,50 @@ function Builder.plot(slot: PlotLayout.Slot, folder: Folder): Plot
 end
 
 --[[
+	Builds the valley round the plots (ADR 0027): ground, plaza, paths, lamps, trees, rocks, and the hills and mountains
+	beyond, all from `Logic/Scenery`, and sets the sky's clouds. None of it is gameplay.
+	@param folder where the parts go
+]]
+function Builder.scenery(folder: Instance)
+	for _, piece in Scenery.pieces(Config.Art, Config.Plots) do
+		Builder.box(piece, CFrame.identity, folder)
+	end
+	-- The grass is terrain, whose swaying blades look like grass close up and never tile into a checker from afar.
+	local terrain = Workspace.Terrain
+	local plan = Scenery.terrain(Config.Art, Config.Plots)
+	local grass = plan.grass
+	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromHex(grass.color))
+	terrain:FillBlock(
+		CFrame.new(grass.x, grass.y, grass.z),
+		Vector3.new(grass.sx, grass.sy, grass.sz),
+		Enum.Material.Grass
+	)
+	for _, clearing in plan.clearings do
+		if clearing.shape == "Cylinder" then
+			terrain:FillCylinder(
+				CFrame.new(clearing.x, clearing.y, clearing.z),
+				clearing.sx,
+				clearing.sy / 2,
+				Enum.Material.Air
+			)
+		else
+			terrain:FillBlock(
+				CFrame.new(clearing.x, clearing.y, clearing.z) * CFrame.Angles(0, math.rad(clearing.ry or 0), 0),
+				Vector3.new(clearing.sx, clearing.sy, clearing.sz),
+				Enum.Material.Air
+			)
+		end
+	end
+	-- Roblox's own clouds need no images. They belong to Terrain, so one set serves the whole sky.
+	local sky = Config.Art.sky
+	local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover = sky.cloudCover
+	clouds.Density = sky.cloudDensity
+	clouds.Color = Color3.fromHex(sky.cloudColor)
+	clouds.Parent = Workspace.Terrain
+end
+
+--[[
 	Removes every machine and pad from a plot.
 	@param plot the plot
 ]]
@@ -115,21 +168,57 @@ function Builder.clearFactory(plot: Plot)
 	plot.pads:ClearAllChildren()
 end
 
+local ELLIPSOID = "Ellipsoid"
+local SHAPES: { [string]: Enum.PartType } = {
+	Block = Enum.PartType.Block,
+	Cylinder = Enum.PartType.Cylinder,
+	Ball = Enum.PartType.Ball,
+	Wedge = Enum.PartType.Wedge,
+}
+
 --[[
-	Makes one anchored part from a layout box.
-	@param box the box, in plot studs
-	@param pivot the plot's pivot
+	Makes one anchored part from a layout box, with its shape, material, turn, light and solidity when it has them
+	(ADR 0027).
+	@param box the box, in studs from `pivot`
+	@param pivot the plot's pivot, or any frame the box is placed in
 	@param parent where the part goes
 	@return the part
+	@error when the box names a shape or material Roblox does not have
 ]]
 function Builder.box(box: FactoryLayout.Box, pivot: CFrame, parent: Instance): Part
-	return part(
-		box.name,
-		Vector3.new(box.sx, box.sy, box.sz),
-		pivot * CFrame.new(box.x, box.y, box.z),
-		box.color,
-		parent
-	)
+	local cframe = pivot
+		* CFrame.new(box.x, box.y, box.z)
+		* CFrame.Angles(math.rad(box.rx or 0), math.rad(box.ry or 0), math.rad(box.rz or 0))
+	local made = part(box.name, Vector3.new(box.sx, box.sy, box.sz), cframe, box.color, parent)
+	if box.shape == ELLIPSOID then
+		-- Roblox balls are always round; a sphere mesh stretches to the part's size, so it can be squashed.
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = made
+	elseif box.shape then
+		made.Shape = assert(SHAPES[box.shape], `Builder: unknown shape {box.shape}`)
+	end
+	if box.material then
+		made.Material = (Enum.Material :: any)[box.material]
+	end
+	if box.transparency then
+		made.Transparency = box.transparency
+	end
+	if box.solid == false then
+		made.CanCollide = false
+		made.CanQuery = false
+	end
+	if box.lightRange then
+		local light = Instance.new("PointLight")
+		light.Color = made.Color
+		light.Range = box.lightRange
+		light.Brightness = box.lightBrightness or 1
+		light.Shadows = false
+		light.Parent = made
+	end
+	made:SetAttribute(Attributes.ShownTransparency, made.Transparency)
+	made:SetAttribute(Attributes.ShownSolid, made.CanCollide)
+	return made
 end
 
 --[[
@@ -156,10 +245,13 @@ function Builder.showBestOfKind(plot: Plot, kind: string)
 	end
 	for _, model in same do
 		local shown = model == best
-		for _, child in model:GetChildren() do
+		for _, child in model:GetDescendants() do
 			if child:IsA("BasePart") then
-				child.Transparency = if shown then 0 else 1
-				child.CanCollide = shown
+				local transparency = child:GetAttribute(Attributes.ShownTransparency)
+				child.Transparency = if not shown then 1 elseif type(transparency) == "number" then transparency else 0
+				child.CanCollide = shown and child:GetAttribute(Attributes.ShownSolid) ~= false
+			elseif child:IsA("Light") then
+				child.Enabled = shown
 			end
 		end
 	end

@@ -174,6 +174,16 @@ describe("Schema buildable rules", function()
 end)
 
 describe("Schema.report", function()
+	it("rejects a machine the theme has no colour for, and a colour for no machine", function()
+		local config = good()
+		config.Art.accents.CoalDropper = nil
+		config.Art.accents.Ghost = "#FFFFFF"
+		expect(Schema.validate(config)).toEqual({
+			"Art.accents.CoalDropper: missing; every machine needs a colour",
+			'Art.accents.Ghost: "Ghost" is not a buildable',
+		})
+	end)
+
 	it("gives a heading and one indented line per problem", function()
 		expect(Schema.report({ "a: bad", "b: bad" })).toBe(
 			"Config has 2 problems. Fix these in src/shared/Config:\n  a: bad\n  b: bad"

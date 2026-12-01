@@ -1,21 +1,19 @@
 --!strict
--- FactoryLayout: where the grey-box parts of each machine and each purchase pad go on a plot, and whether the factory
--- config fits on the plot (Phase 1, ADR 0021, ADR 0023).
+-- FactoryLayout: where the production line, its machines and each purchase pad go on a plot, and whether the factory
+-- config fits on the plot (Phase 1, ADR 0021, ADR 0023). What each machine looks like is `MachineArt` (ADR 0027).
 --
 -- The conveyor follows `Factory.line.path`: corners joined by straight runs along x or z, so the line can wind across
 -- the plot. A machine's `at` is its distance along that path. Every position is in studs from the plot's pivot, the
 -- centre of the base's top face, with y up and negative z towards the front edge. PlotService turns them into parts
--- with `pivot * CFrame.new(x, y, z)`; the client uses the same numbers to draw items on the belt. Real models replace
--- the boxes in Phase 2.
+-- with `pivot * CFrame.new(x, y, z)`; the client uses the same numbers to draw items on the belt.
 --
 -- Pure Luau: no Roblox types, so Lune tests it.
 --
 -- State owned: none.
 --
 -- Usage:
---     for _, box in FactoryLayout.boxes(def, Config.Factory) do
---         makePart(box.name, box.size, pivot * CFrame.new(box.x, box.y, box.z), box.color)
---     end
+--     local x, y, z = FactoryLayout.beltPoint(Config.Factory, distance)
+--     local pad = FactoryLayout.pad(def, Config.Factory)
 
 local Types = require("../Types/Config")
 
@@ -31,11 +29,36 @@ export type Box = {
 	sz: number,
 	-- Hex colour, like "#3A3F44".
 	color: string,
+	-- The look added by the art pass (ADR 0027). Each is optional, so a plain box is still a whole box.
+	-- "Block" (the default), "Cylinder", "Ball", "Wedge" or "Ellipsoid" (a ball stretched to the box). A cylinder's
+	-- axis is its own x, as in Roblox.
+	shape: string?,
+	-- A Roblox material's name, like "Metal". The default is "SmoothPlastic".
+	material: string?,
+	-- Turns in degrees about each axis, applied in x, y, z order after moving to the centre.
+	rx: number?,
+	ry: number?,
+	rz: number?,
+	transparency: number?,
+	-- false lets characters walk through it. The default is true.
+	solid: boolean?,
+	-- A light in the box's colour, when given.
+	lightRange: number?,
+	lightBrightness: number?,
 }
 
 local FactoryLayout = {}
 
-local function box(name: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: string)
+local function box(
+	name: string,
+	x: number,
+	y: number,
+	z: number,
+	sx: number,
+	sy: number,
+	sz: number,
+	color: string
+): Box
 	return { name = name, x = x, y = y, z = z, sx = sx, sy = sy, sz = sz, color = color }
 end
 
@@ -99,40 +122,6 @@ local function bends(factory: Types.Factory): { number }
 	return list
 end
 
--- The belt's boxes, one per straight run. Each run after the first starts half a belt past its corner, and each run
--- before the last reaches half a belt past its end, so corners are filled once and no two boxes overlap.
-local function beltBoxes(factory: Types.Factory): { Box }
-	local line = factory.line
-	local path = line.path
-	local half = line.width / 2
-	local boxes: { Box } = {}
-	local last = #path - 1
-	for index = 1, last do
-		local length, dx, dz = run(path, index)
-		local a = path[index]
-		local from = if index == 1 then 0 else half
-		local to = if index == last then length else length + half
-		local mid = (from + to) / 2
-		local span = to - from
-		local sx = if dx ~= 0 then span else line.width
-		local sz = if dz ~= 0 then span else line.width
-		table.insert(
-			boxes,
-			box(
-				`Belt{index}`,
-				a.x + dx * mid,
-				line.height / 2,
-				a.z + dz * mid,
-				sx,
-				line.height,
-				sz,
-				factory.colors.conveyor
-			)
-		)
-	end
-	return boxes
-end
-
 -- Centre of the collector: just past the end of the line, in the direction it runs.
 local function collectorCentre(factory: Types.Factory): (number, number)
 	local x, _, z, dx, dz = FactoryLayout.beltPoint(factory, FactoryLayout.length(factory))
@@ -148,60 +137,6 @@ end
 function FactoryLayout.collectorPoint(factory: Types.Factory): (number, number, number)
 	local x, z = collectorCentre(factory)
 	return x, z, factory.line.height + factory.collectorSize
-end
-
---[[
-	The grey-box parts that show one machine.
-	@param def the machine's definition; its kind decides the shape
-	@param factory the factory config
-	@return the boxes, empty for a kind with no shape yet
-]]
-function FactoryLayout.boxes(def: Types.BuildableDef, factory: Types.Factory): { Box }
-	local line = factory.line
-	local colors = factory.colors
-	local post = factory.postSize
-	local side = line.width / 2 + post / 2
-	if def.kind == "Conveyor" then
-		return beltBoxes(factory)
-	elseif def.kind == "Collector" then
-		local size = factory.collectorSize
-		local height = line.height + 1 -- const: the bin's rim stands one stud above the belt so items drop in
-		local x, z = collectorCentre(factory)
-		return {
-			box("Bin", x, height / 2, z, size, height, size, colors.collector),
-		}
-	elseif def.kind == "Dropper" then
-		local x, _, z, dx, dz = FactoryLayout.beltPoint(factory, def.params.at)
-		-- The post stands beside the belt on its right as the belt runs, leaving the left for the pad.
-		local nx, nz = dz, -dx
-		local size = factory.dropperSize
-		local centre = line.height + factory.dropperLift + size / 2
-		local top = centre + size / 2
-		return {
-			box("Hopper", x, centre, z, size, size, size, colors.dropper),
-			box("Post", x + nx * side, top / 2, z + nz * side, post, top, post, colors.dropper),
-		}
-	elseif def.kind == "Upgrader" then
-		local x, _, z, dx, dz = FactoryLayout.beltPoint(factory, def.params.at)
-		local nx, nz = -dz, dx
-		local top = line.height + factory.upgraderClearance
-		local span = line.width + 2 * post
-		return {
-			box("PostA", x + nx * side, top / 2, z + nz * side, post, top, post, colors.upgrader),
-			box("PostB", x - nx * side, top / 2, z - nz * side, post, top, post, colors.upgrader),
-			box(
-				"Bar",
-				x,
-				top + post / 2,
-				z,
-				if dx ~= 0 then post else span,
-				post,
-				if dx ~= 0 then span else post,
-				colors.upgrader
-			),
-		}
-	end
-	return {}
 end
 
 --[[

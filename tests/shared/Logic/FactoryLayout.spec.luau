@@ -1,6 +1,6 @@
 --!strict
--- Specs for FactoryLayout: the belt follows its winding path, machines sit on it facing the right way, pads have the
--- right shape and reach, and a factory that does not fit the plot is reported in plain words.
+-- Specs for FactoryLayout: the belt follows its winding path, pads have the right shape and reach, and a factory that
+-- does not fit the plot is reported in plain words. What machines look like is in MachineArt.spec.
 
 local testkit = require("../../../tools/testkit")
 local describe, it, expect = testkit.describe, testkit.it, testkit.expect
@@ -46,35 +46,6 @@ describe("FactoryLayout", function()
 		expect({ endX, endZ }).toEqual({ 20, 10 })
 		local startX, _, startZ = FactoryLayout.beltPoint(bent, -5)
 		expect({ startX, startZ }).toEqual({ 0, 0 })
-	end)
-
-	it("draws one belt box per run, filling each bend exactly once", function()
-		local belt = FactoryLayout.boxes(def("Belt", "Conveyor", { speed = 8 }, 0, 0), bent)
-		expect(#belt).toBe(2)
-		-- The first run reaches half a belt past the bend; the second starts half a belt after it.
-		expect({ belt[1].x, belt[1].z, belt[1].sx, belt[1].sz }).toEqual({ 11, 0, 22, 4 })
-		expect({ belt[2].x, belt[2].z, belt[2].sx, belt[2].sz }).toEqual({ 20, 6, 4, 8 })
-	end)
-
-	it("gives every kind a shape, centred on the line where it sits and turned with the belt", function()
-		local dropper = FactoryLayout.boxes(
-			def("Coal", "Dropper", { itemValue = 1, interval = 1, at = 25, perLevel = 0 }, 0, 0),
-			bent
-		)
-		expect(#dropper).toBe(2)
-		expect({ dropper[1].x, dropper[1].z }).toEqual({ 20, 5 })
-		expect(dropper[1].y > bent.line.height).toBe(true)
-		-- Beside the belt on its right: on a run along +z the post moves along +x.
-		expect(dropper[2].x > 20 and dropper[2].z == 5).toBe(true)
-		local arch = FactoryLayout.boxes(def("Wash", "Upgrader", { multiplier = 2, at = 25, perLevel = 0 }, 0, 0), bent)
-		expect(#arch).toBe(3)
-		expect(arch[3].sx > arch[3].sz).toBe(true)
-		local straight =
-			FactoryLayout.boxes(def("Wash", "Upgrader", { multiplier = 2, at = 5, perLevel = 0 }, 0, 0), bent)
-		expect(straight[3].sz > straight[3].sx).toBe(true)
-		local bin = FactoryLayout.boxes(def("Bin", "Collector", { multiplier = 1, perLevel = 0 }, 0, 0), bent)
-		expect({ bin[1].x, bin[1].z }).toEqual({ 20, 10 + bent.collectorSize / 2 })
-		expect(#FactoryLayout.boxes(def("Odd", "Furnace", {}, 0, 0), bent)).toBe(0)
 	end)
 
 	it("puts a belt machine's pad beside it on the belt's left, and others where their config says", function()

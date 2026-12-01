@@ -140,6 +140,24 @@ describe("FactorySim", function()
 		expect(FactorySim.itemsAt(sim, 50, out, 2)).toBe(2)
 	end)
 
+	it("says which dropper made each item drawn, so its look can follow its ore", function()
+		local late = { id = "Late", kind = "Dropper", params = { itemValue = 1, interval = 2, at = 30 } }
+		local sim = FactorySim.new({ conveyor, collector, coal, late }, options())
+		local out, sources = {}, {}
+		local count = FactorySim.itemsAt(sim, 50, out, 40, nil, sources)
+		expect(count > 3).toBe(true)
+		for index = 1, count do
+			local dropper = sim.droppers[sources[index]]
+			-- Every item is on the belt at or past the dropper that made it.
+			expect(out[index] >= dropper.at).toBe(true)
+		end
+		local seen: { [string]: boolean } = {}
+		for index = 1, count do
+			seen[sim.droppers[sources[index]].id] = true
+		end
+		expect(seen).toEqual({ Coal = true, Late = true })
+	end)
+
 	it("draws nothing before a dropper's start or on a stopped line", function()
 		local sim = FactorySim.new({ conveyor, collector, coal }, options(35))
 		local out = {}

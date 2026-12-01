@@ -18,8 +18,10 @@ local KindTypes = require("../Logic/KindTypes")
 local Kinds = require("../Logic/Kinds")
 local Log = require("../Util/Log")
 local ParkourLayout = require("../Logic/ParkourLayout")
+local PlotArt = require("../Logic/PlotArt")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
+local Scenery = require("../Logic/Scenery")
 local Validate = require("../Logic/Validate")
 
 -- A plain string list for the rule, copied from Log so the two can never disagree.
@@ -36,6 +38,19 @@ local reward = Validate.record({
 	minCash = Validate.number({ min = 0, max = 1e15 }),
 })
 local sound = Validate.string({ pattern = "^rbxasset", hint = "like rbxassetid://123 or rbxasset://sounds/x.wav" })
+-- Art sizes (ADR 0027): a fraction of a stud up to a few, a share of something from 0 to 1, a count of things to
+-- scatter, and a range of sizes.
+local small = Validate.number({ min = 0, max = 20 })
+local share = Validate.number({ min = 0, max = 1 })
+local count = Validate.number({ integer = true, min = 0, max = 500 })
+local range = Validate.record({ min = studs, max = studs })
+-- Roblox enum names for materials and fonts, like Metal or FredokaOne. Lune cannot see Roblox's enums, so Studio
+-- reports a misspelt one at startup (`UI/Kit/Theme`, `PlotService/Builder`).
+local material = Validate.string({ pattern = "^%u%a+$", hint = "a Roblox material name, like Metal" })
+local font = Validate.string({ pattern = "^%u%w+$", hint = "a Roblox font name, like GothamBold" })
+local pixels = Validate.number({ min = 0, max = 100 })
+-- How far out from the middle of the map scenery may stand, in studs.
+local distance = Validate.number({ min = 0, max = 2000 })
 local point = Validate.record({
 	x = Validate.number({ min = -1000, max = 1000 }),
 	z = Validate.number({ min = -1000, max = 1000 }),
@@ -126,6 +141,140 @@ local rules = Validate.record({
 			padLocked = color,
 			arrow = color,
 			golden = color,
+		}),
+	}),
+	-- ADR 0027: the look of the world, plots and machines.
+	Art = Validate.record({
+		colors = Validate.record({
+			frame = color,
+			belt = color,
+			steel = color,
+			brick = color,
+			trim = color,
+			ground = color,
+			plaza = color,
+			path = color,
+			trunk = color,
+			leaves = Validate.list(color),
+			rock = Validate.list(color),
+			lamp = color,
+		}),
+		accents = Validate.map(Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID" }), color),
+		conveyor = Validate.record({ beltThickness = small, railThickness = small, railRise = small }),
+		dropper = Validate.record({
+			bandHeight = small,
+			nozzleScale = share,
+			nozzleLength = small,
+			oreScale = share,
+		}),
+		upgrader = Validate.record({
+			beamThickness = small,
+			beamTransparency = share,
+			footSize = small,
+			footHeight = small,
+			lightRange = studs,
+			lightBrightness = Validate.number({ min = 0, max = 10 }),
+		}),
+		collector = Validate.record({
+			rimThickness = small,
+			rimRise = small,
+			chimneyWidth = small,
+			chimneyHeight = studs,
+			lightRange = studs,
+			lightBrightness = Validate.number({ min = 0, max = 10 }),
+		}),
+		plot = Validate.record({
+			trimWidth = small,
+			stripeLength = small,
+			hazardDark = color,
+			platesPerSide = Validate.number({ integer = true, min = 1, max = 40 }),
+			plateThickness = small,
+			plateGap = small,
+			plateColors = Validate.list(color),
+			plateMaterial = material,
+			bollardSize = small,
+			bollardHeight = small,
+		}),
+		items = Validate.record({
+			materials = Validate.list(material),
+			refinedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
+			polishedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
+			spinPerStud = Validate.number({ min = 0, max = 360 }),
+		}),
+		meadow = Validate.record({
+			seed = Validate.number({ integer = true, min = 0, max = 4294967295 }),
+			spread = Validate.record({ min = distance, max = distance }),
+			flowerClusters = count,
+			flowersPerCluster = Validate.number({ integer = true, min = 1, max = 20 }),
+			clusterRadius = small,
+			flowerSize = small,
+			flowerHeight = small,
+			stemColor = color,
+			flowerColors = Validate.list(color),
+		}),
+		horizon = Validate.record({
+			seed = Validate.number({ integer = true, min = 0, max = 4294967295 }),
+			hills = count,
+			hillSize = range,
+			hillRadius = Validate.record({ min = distance, max = distance }),
+			hillSink = share,
+			mountains = count,
+			mountainSize = range,
+			mountainRadius = Validate.record({ min = distance, max = distance }),
+			mountainHeight = Validate.number({ min = 0.1, max = 3 }),
+			mountainLength = Validate.record({
+				min = Validate.number({ min = 0.1, max = 5 }),
+				max = Validate.number({ min = 0.1, max = 5 }),
+			}),
+			snowShare = share,
+			colors = Validate.record({ hill = Validate.list(color), mountain = Validate.list(color), snow = color }),
+		}),
+		sky = Validate.record({ cloudCover = share, cloudDensity = share, cloudColor = color }),
+		ui = Validate.record({
+			colors = Validate.record({
+				panel = color,
+				panelTop = color,
+				rim = color,
+				text = color,
+				mutedText = color,
+				textStroke = color,
+				cash = color,
+				button = color,
+				buttonBottom = color,
+				buttonText = color,
+				signText = color,
+			}),
+			fonts = Validate.record({ body = font, heading = font }),
+			panelTransparency = share,
+			cornerRadius = pixels,
+			padding = pixels,
+			rimThickness = pixels,
+			textStrokeThickness = pixels,
+			textSizeMin = pixels,
+			textSizeMax = pixels,
+		}),
+		scenery = Validate.record({
+			groundSize = Validate.number({ min = 1, max = 2048 }),
+			terrainLift = small,
+			terrainDepth = small,
+			terrainMargin = small,
+			groundLift = small,
+			pavingThickness = small,
+			plazaRadius = studs,
+			pathWidth = studs,
+			lampsPerPath = Validate.number({ integer = true, min = 0, max = 20 }),
+			lampHeight = studs,
+			lampRange = Validate.number({ min = 0, max = 60 }),
+			lampBrightness = Validate.number({ min = 0, max = 10 }),
+			lampSize = small,
+			seed = Validate.number({ integer = true, min = 0, max = 4294967295 }),
+			trees = count,
+			rocks = count,
+			innerRadius = studs,
+			outerRadius = studs,
+			clearance = Validate.number({ min = 0, max = 100 }),
+			treeHeight = range,
+			rockSize = range,
 		}),
 	}),
 	-- ADR 0009: cash stays under 1e15 per rebirth cycle.
@@ -264,6 +413,23 @@ function Schema.validate(sources: any): { string }
 		end
 		for _, problem in ParkourLayout.problems(sources.Bonus, sources.Plots) do
 			table.insert(problems, problem)
+		end
+		for _, problem in PlotArt.problems(sources.Art, sources.Plots) do
+			table.insert(problems, problem)
+		end
+		for _, problem in Scenery.problems(sources.Art) do
+			table.insert(problems, problem)
+		end
+		-- The theme must colour every machine and nothing that is not one.
+		for _, id in ids do
+			if sources.Art.accents[id] == nil then
+				table.insert(problems, `Art.accents.{id}: missing; every machine needs a colour`)
+			end
+		end
+		for id in sources.Art.accents do
+			if sources.Buildables[id] == nil then
+				table.insert(problems, `Art.accents.{id}: "{id}" is not a buildable`)
+			end
 		end
 	end
 	return problems

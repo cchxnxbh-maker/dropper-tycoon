@@ -91,7 +91,7 @@ export type BuildableDef = {
 	levelPrice: number?,
 }
 
--- Where the factory sits on every plot, and the sizes and colours of the grey-box parts (Phase 1).
+-- Where the factory sits on every plot, and the sizes of its machines and the colours of pads and items (Phase 1).
 export type Factory = {
 	-- The production line: a conveyor through `path`, a list of corners joined by straight runs along x or z, with the
 	-- collector just past the last corner. Machines say how far along it they sit.
@@ -240,6 +240,129 @@ export type Engagement = {
 	},
 }
 
+-- How the world, the plots and the machines look (ADR 0027).
+export type Range = { min: number, max: number }
+export type Art = {
+	colors: {
+		frame: string,
+		belt: string,
+		steel: string,
+		brick: string,
+		trim: string,
+		ground: string,
+		plaza: string,
+		path: string,
+		trunk: string,
+		leaves: { string },
+		rock: { string },
+		lamp: string,
+	},
+	accents: { [string]: string },
+	conveyor: { beltThickness: number, railThickness: number, railRise: number },
+	dropper: { bandHeight: number, nozzleScale: number, nozzleLength: number, oreScale: number },
+	upgrader: {
+		beamThickness: number,
+		beamTransparency: number,
+		footSize: number,
+		footHeight: number,
+		lightRange: number,
+		lightBrightness: number,
+	},
+	collector: {
+		rimThickness: number,
+		rimRise: number,
+		chimneyWidth: number,
+		chimneyHeight: number,
+		lightRange: number,
+		lightBrightness: number,
+	},
+	plot: {
+		trimWidth: number,
+		stripeLength: number,
+		hazardDark: string,
+		platesPerSide: number,
+		plateThickness: number,
+		plateGap: number,
+		plateColors: { string },
+		plateMaterial: string,
+		bollardSize: number,
+		bollardHeight: number,
+	},
+	items: { materials: { string }, refinedAfter: number, polishedAfter: number, spinPerStud: number },
+	meadow: {
+		seed: number,
+		spread: Range,
+		flowerClusters: number,
+		flowersPerCluster: number,
+		clusterRadius: number,
+		flowerSize: number,
+		flowerHeight: number,
+		stemColor: string,
+		flowerColors: { string },
+	},
+	horizon: {
+		seed: number,
+		hills: number,
+		hillSize: Range,
+		hillRadius: Range,
+		hillSink: number,
+		mountains: number,
+		mountainSize: Range,
+		mountainRadius: Range,
+		mountainHeight: number,
+		mountainLength: Range,
+		snowShare: number,
+		colors: { hill: { string }, mountain: { string }, snow: string },
+	},
+	sky: { cloudCover: number, cloudDensity: number, cloudColor: string },
+	ui: {
+		colors: {
+			panel: string,
+			panelTop: string,
+			rim: string,
+			text: string,
+			mutedText: string,
+			textStroke: string,
+			cash: string,
+			button: string,
+			buttonBottom: string,
+			buttonText: string,
+			signText: string,
+		},
+		fonts: { body: string, heading: string },
+		panelTransparency: number,
+		cornerRadius: number,
+		padding: number,
+		rimThickness: number,
+		textStrokeThickness: number,
+		textSizeMin: number,
+		textSizeMax: number,
+	},
+	scenery: {
+		groundSize: number,
+		terrainLift: number,
+		terrainDepth: number,
+		terrainMargin: number,
+		groundLift: number,
+		pavingThickness: number,
+		plazaRadius: number,
+		pathWidth: number,
+		lampsPerPath: number,
+		lampHeight: number,
+		lampRange: number,
+		lampBrightness: number,
+		lampSize: number,
+		seed: number,
+		trees: number,
+		rocks: number,
+		innerRadius: number,
+		outerRadius: number,
+		clearance: number,
+		treeHeight: Range,
+		rockSize: Range,
+	},
+}
+
 -- Sound, image and model IDs (plan section 4.6).
 export type Assets = { Sounds: { purchase: string, reward: string } }
 
@@ -253,6 +376,7 @@ export type Config = {
 	Tuning: Tuning,
 	Plots: Plots,
 	Factory: Factory,
+	Art: Art,
 	Economy: Economy,
 	Bonus: Bonus,
 	Engagement: Engagement,

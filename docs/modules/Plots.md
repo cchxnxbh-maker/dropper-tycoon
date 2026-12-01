@@ -10,7 +10,7 @@ Decision: ADR 0020.
 PlotService.getPlot(player)        -- the player's plot Model, or nil while loading
 PlotService.getPlotIndex(player)   -- 1 to 6, or nil
 PlotService.plotAssigned           -- signal: (player) once they have a plot
-PlotService.placeMachine(player, def)   -- grey-box parts of a bought machine, in the plot's Machines folder
+PlotService.placeMachine(player, def)   -- the model of a bought machine (Logic/MachineArt), in the plot's Machines folder
 PlotService.showPads(player, defs)      -- replaces the purchase pads, in the plot's Pads folder
 PlotService.clearFactory(player)        -- removes every machine and pad
 PlotService.toWorld(player, point)      -- a plot point from config, in world space

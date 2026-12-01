@@ -95,7 +95,7 @@ A better conveyor or collector replaces the old one on the line, and only the be
 ## Layout
 
 `Config/Factory.luau` places the line on every plot (in plot studs; negative z is the front, where the spawn is) and
-sizes the grey boxes. The line is a `path` of corners joined by runs along x or z: three rows of 120 studs joined by
+sizes the machines; what they look like is `docs/modules/Art.md`. The line is a `path` of corners joined by runs along x or z: three rows of 120 studs joined by
 two bends of 30, 420 studs in all, ending at the front row's left end with the collector. Each dropper and upgrader
 has its pad beside it, on the belt's left (`FactoryLayout.padPoint`): the back two rows' pads share the wide gap
 between them, and the front row's pads face the spawn. Droppers hang their post on the belt's right, away from the
@@ -103,8 +103,9 @@ pad. Conveyors and collectors are not on one spot of the belt, so their pads kee
 short rows near the spawn. A pad the player cannot afford yet is drawn grey (`Factory.colors.padLocked`), on that
 player's screen only. A big green arrow bobs and pulses over the cheapest pad they can pay for now, and that pad
 glows through the machines (`Purchase.cheapest`, lowest ID on a tie; `Views/CheapestArrow`, `Factory.colors.arrow`).
-With nothing affordable, there is no arrow. `Logic/FactoryLayout` turns a machine into
-boxes (one belt box per run, machines turned with the belt) and a pad into a box, and `problems` checks the factory
+With nothing affordable, there is no arrow. `Logic/FactoryLayout` gives points on the
+belt and the directions it runs (which `Logic/MachineArt` builds each machine from) and turns a pad into a box, and
+`problems` checks the factory
 fits: the path runs straight and stays on the plot with its collector, every `at` is on the belt, off the bends and at
 least a dropper's width from the next machine, and every pad is on the plot and clear of the spawn, the line and other
 pads. `validate-config` runs it.
@@ -113,7 +114,7 @@ pads. `validate-config` runs it.
 
 1. Add `src/shared/Config/Buildables/<Id>.luau` (copy one of the same kind), with its pad position and, for levels,
    a `levelPrice`.
-2. Add its name to `Strings.Buildables` under its ID with a lowercase first letter.
+2. Add its name to `Strings.Buildables` under its ID with a lowercase first letter, and its colour to `Art.accents`.
 3. Run `lune run check`. It regenerates the index and checks params, requirements, the name and the layout.
 
 ## Known traps
