@@ -1,6 +1,6 @@
 # 0027. Art pass 1: models built by code from config, lighting in the Rojo project
 
-- **Status:** Proposed
+- **Status:** Accepted (Daniel, 2026-12-01, by merging)
 - **Date:** 2026-12-01
 - **Decided by:** Claude's recommendation, waiting on Daniel
 

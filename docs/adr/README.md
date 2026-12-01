@@ -32,7 +32,7 @@ new record that supersedes it.
 | [0024](0024-active-bonuses.md) | Active bonuses: cash drops, a clicker boost and a parkour course, with two new services | Accepted | Daniel's request after the fun gate; details are Claude's recommendation, accepted by Daniel |
 | [0025](0025-engagement-goals-daily-leaderboard.md) | Golden items, purchase effects, goals, a daily streak, parkour times and a leaderboard, with three new services | Accepted | Daniel picked these from Claude's suggestions; details are Claude's recommendation, accepted by Daniel |
 | [0026](0026-theme.md) | The theme: an ore and gem foundry | Accepted | Daniel, picking Claude's recommendation |
-| [0027](0027-art-built-by-code.md) | Art pass 1: models built by code from config, lighting in the Rojo project | Proposed | Claude's recommendation, waiting on Daniel |
+| [0027](0027-art-built-by-code.md) | Art pass 1: models built by code from config, lighting in the Rojo project | Accepted | Claude's recommendation, accepted by Daniel 2026-12-01 |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 
