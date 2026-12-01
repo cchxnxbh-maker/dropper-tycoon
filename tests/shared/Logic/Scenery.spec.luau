@@ -81,17 +81,37 @@ describe("Scenery", function()
 		bad.colors = table.clone(art.colors)
 		bad.colors.leaves = {}
 		bad.items = { materials = { "Slate" }, refinedAfter = 4, polishedAfter = 2, spinPerStud = 0 }
+		bad.horizon = table.clone(art.horizon)
+		bad.horizon.hillRadius = { min = 10, max = 500 }
 		expect(Scenery.problems(bad)).toEqual({
 			"Art.scenery.rockSize: min must not be above max, got 9 and 3",
 			"Art.scenery: plazaRadius, innerRadius and outerRadius must grow in that order",
 			"Art.colors.leaves: needs at least one colour",
+			"Art.horizon.hillRadius: hills must start beyond Art.scenery.outerRadius",
 			"Art.items: refinedAfter must not be above polishedAfter",
 		})
 	end)
 
-	it("rings the valley with boulders", function()
-		local boulder = named(Scenery.pieces(art, plots), "Boulder1")
-		local distance = math.sqrt(boulder.x * boulder.x + boulder.z * boulder.z)
-		expect(distance).toBeCloseTo(art.scenery.rimRadius, 1e-6)
+	it("rings the valley with hills, and mountains with snow on their ridges beyond them", function()
+		local pieces = Scenery.pieces(art, plots)
+		local hill, rock, snow = named(pieces, "Hill1"), named(pieces, "Mountain1A"), named(pieces, "Snow1A")
+		local function out(piece: any): number
+			return math.sqrt(piece.x * piece.x + piece.z * piece.z)
+		end
+		expect(out(hill) >= art.horizon.hillRadius.min and out(hill) <= art.horizon.hillRadius.max).toBe(true)
+		expect(out(rock) > art.horizon.hillRadius.max).toBe(true)
+		-- The snow's crest stands just above the rock's.
+		expect(snow.y + snow.sy / 2 > rock.y + rock.sy / 2).toBe(true)
+		expect(snow.y + snow.sy / 2 - (rock.y + rock.sy / 2) < rock.sy / 10).toBe(true)
+		-- The two wedges of a ridge face each other.
+		local other = named(pieces, "Mountain1B")
+		expect(math.abs((other.ry - rock.ry) % 360 - 180) < 1e-9).toBe(true)
+		local mountains = 0
+		for _, piece in pieces do
+			if string.match(piece.name, "^Mountain%d+A$") then
+				mountains += 1
+			end
+		end
+		expect(mountains).toBe(art.horizon.mountains)
 	end)
 end)

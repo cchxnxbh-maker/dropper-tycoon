@@ -48,6 +48,8 @@ local range = Validate.record({ min = studs, max = studs })
 local material = Validate.string({ pattern = "^%u%a+$", hint = "a Roblox material name, like Metal" })
 local font = Validate.string({ pattern = "^%u%w+$", hint = "a Roblox font name, like GothamBold" })
 local pixels = Validate.number({ min = 0, max = 100 })
+-- How far out from the middle of the map scenery may stand, in studs.
+local distance = Validate.number({ min = 0, max = 2000 })
 local point = Validate.record({
 	x = Validate.number({ min = -1000, max = 1000 }),
 	z = Validate.number({ min = -1000, max = 1000 }),
@@ -187,6 +189,24 @@ local rules = Validate.record({
 			polishedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
 			spinPerStud = Validate.number({ min = 0, max = 360 }),
 		}),
+		horizon = Validate.record({
+			seed = Validate.number({ integer = true, min = 0, max = 4294967295 }),
+			hills = count,
+			hillSize = range,
+			hillRadius = Validate.record({ min = distance, max = distance }),
+			hillSink = share,
+			mountains = count,
+			mountainSize = range,
+			mountainRadius = Validate.record({ min = distance, max = distance }),
+			mountainHeight = Validate.number({ min = 0.1, max = 3 }),
+			mountainLength = Validate.record({
+				min = Validate.number({ min = 0.1, max = 5 }),
+				max = Validate.number({ min = 0.1, max = 5 }),
+			}),
+			snowShare = share,
+			colors = Validate.record({ hill = Validate.list(color), mountain = Validate.list(color), snow = color }),
+		}),
+		sky = Validate.record({ cloudCover = share, cloudDensity = share, cloudColor = color }),
 		ui = Validate.record({
 			colors = Validate.record({
 				panel = color,
@@ -224,14 +244,11 @@ local rules = Validate.record({
 			seed = Validate.number({ integer = true, min = 0, max = 4294967295 }),
 			trees = count,
 			rocks = count,
-			boulders = count,
 			innerRadius = studs,
 			outerRadius = studs,
-			rimRadius = studs,
 			clearance = Validate.number({ min = 0, max = 100 }),
 			treeHeight = range,
 			rockSize = range,
-			boulderSize = range,
 		}),
 	}),
 	-- ADR 0009: cash stays under 1e15 per rebirth cycle.

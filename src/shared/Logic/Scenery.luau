@@ -1,7 +1,7 @@
 --!strict
 -- Scenery: the valley round the plots (Phase 2 art pass, ADR 0027). A grass floor over the baseplate, a paved plaza in
 -- the middle, a path from the plaza to each plot with lamps along it, trees and rocks scattered between the plots,
--- and big boulders round the rim. None of it is gameplay; it is there so the world looks like a place.
+-- and, from `Logic/Horizon`, hills and mountains beyond the rim. None of it is gameplay; it is there so the world looks like a place.
 --
 -- Everything is placed from `Config.Art.scenery` and a fixed seed, so every server and every test builds the same
 -- valley. Positions are in world studs, with y up from the baseplate's top.
@@ -16,6 +16,7 @@
 --     end
 
 local FactoryLayout = require("./FactoryLayout")
+local Horizon = require("./Horizon")
 local PlotLayout = require("./PlotLayout")
 local Rng = require("./Rng")
 local Types = require("../Types/Config")
@@ -289,20 +290,8 @@ function Scenery.pieces(art: Types.Art, plots: Types.Plots): { Box }
 			table.insert(boxes, rock(rng, `Rock{index}`, x, z, size, art))
 		end
 	end
-	for index = 1, scenery.boulders do
-		-- Evenly round the rim with a little jitter, so the edge of the valley is closed off all the way round.
-		local angle = (index - 1 + rng:nextNumber() / 2) * 2 * math.pi / math.max(1, scenery.boulders)
-		local size = between(rng, scenery.boulderSize)
-		local made = rock(
-			rng,
-			`Boulder{index}`,
-			math.cos(angle) * scenery.rimRadius,
-			math.sin(angle) * scenery.rimRadius,
-			size,
-			art
-		)
-		made.material = "Rock"
-		table.insert(boxes, made)
+	for _, hillOrPeak in Horizon.pieces(art) do
+		table.insert(boxes, hillOrPeak)
 	end
 	return boxes
 end
@@ -315,7 +304,7 @@ end
 function Scenery.problems(art: Types.Art): { string }
 	local problems: { string } = {}
 	local scenery = art.scenery
-	for _, name in { "treeHeight", "rockSize", "boulderSize" } do
+	for _, name in { "treeHeight", "rockSize" } do
 		local range: Types.Range = (scenery :: any)[name]
 		if range.min > range.max then
 			table.insert(problems, `Art.scenery.{name}: min must not be above max, got {range.min} and {range.max}`)
@@ -324,13 +313,13 @@ function Scenery.problems(art: Types.Art): { string }
 	if not (scenery.plazaRadius < scenery.innerRadius and scenery.innerRadius < scenery.outerRadius) then
 		table.insert(problems, "Art.scenery: plazaRadius, innerRadius and outerRadius must grow in that order")
 	end
-	if scenery.rimRadius > scenery.groundSize / 2 then
-		table.insert(problems, "Art.scenery.rimRadius: the boulders must stand on the ground, within groundSize / 2")
-	end
 	for _, name in { "leaves", "rock" } do
 		if #(art.colors :: any)[name] == 0 then
 			table.insert(problems, `Art.colors.{name}: needs at least one colour`)
 		end
+	end
+	for _, problem in Horizon.problems(art) do
+		table.insert(problems, problem)
 	end
 	if art.items.refinedAfter > art.items.polishedAfter then
 		table.insert(problems, "Art.items: refinedAfter must not be above polishedAfter")

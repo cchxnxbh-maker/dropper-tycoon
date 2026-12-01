@@ -278,6 +278,21 @@ export type Art = {
 	},
 	plot: { trimWidth: number },
 	items: { materials: { string }, refinedAfter: number, polishedAfter: number, spinPerStud: number },
+	horizon: {
+		seed: number,
+		hills: number,
+		hillSize: Range,
+		hillRadius: Range,
+		hillSink: number,
+		mountains: number,
+		mountainSize: Range,
+		mountainRadius: Range,
+		mountainHeight: number,
+		mountainLength: Range,
+		snowShare: number,
+		colors: { hill: { string }, mountain: { string }, snow: string },
+	},
+	sky: { cloudCover: number, cloudDensity: number, cloudColor: string },
 	ui: {
 		colors: {
 			panel: string,
@@ -315,14 +330,11 @@ export type Art = {
 		seed: number,
 		trees: number,
 		rocks: number,
-		boulders: number,
 		innerRadius: number,
 		outerRadius: number,
-		rimRadius: number,
 		clearance: number,
 		treeHeight: Range,
 		rockSize: Range,
-		boulderSize: Range,
 	},
 }
 

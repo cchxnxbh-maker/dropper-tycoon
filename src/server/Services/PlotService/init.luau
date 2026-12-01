@@ -150,10 +150,12 @@ function PlotService.init()
 	end
 	folder.Parent = Workspace
 	trove:Add(folder)
-	assert(Workspace:FindFirstChild(SCENERY_NAME) == nil, "PlotService: Workspace already has a Scenery folder")
-	local scenery = trove:Add(Instance.new("Folder"))
+	assert(Workspace:FindFirstChild(SCENERY_NAME) == nil, "PlotService: Workspace already has a Scenery model")
+	local scenery = trove:Add(Instance.new("Model"))
 	scenery.Name = SCENERY_NAME
 	Builder.scenery(scenery)
+	-- Scenery is always streamed in, so the mountains on the horizon show from every plot (ADR 0027).
+	scenery.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	scenery.Parent = Workspace
 	if not Workspace.StreamingEnabled then
 		-- Rojo sets streaming from default.project.json. Off means the place was never synced, or the setting was

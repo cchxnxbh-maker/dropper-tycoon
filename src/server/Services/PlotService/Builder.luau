@@ -12,6 +12,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
@@ -127,14 +128,21 @@ function Builder.plot(slot: PlotLayout.Slot, folder: Folder): Plot
 end
 
 --[[
-	Builds the valley round the plots (ADR 0027): ground, plaza, paths, lamps, trees and rocks, all from
-	`Logic/Scenery`. None of it is gameplay.
+	Builds the valley round the plots (ADR 0027): ground, plaza, paths, lamps, trees, rocks, and the hills and mountains
+	beyond, all from `Logic/Scenery`, and sets the sky's clouds. None of it is gameplay.
 	@param folder where the parts go
 ]]
-function Builder.scenery(folder: Folder)
+function Builder.scenery(folder: Instance)
 	for _, piece in Scenery.pieces(Config.Art, Config.Plots) do
 		Builder.box(piece, CFrame.identity, folder)
 	end
+	-- Roblox's own clouds need no images. They belong to Terrain, so one set serves the whole sky.
+	local sky = Config.Art.sky
+	local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover = sky.cloudCover
+	clouds.Density = sky.cloudDensity
+	clouds.Color = Color3.fromHex(sky.cloudColor)
+	clouds.Parent = Workspace.Terrain
 end
 
 --[[
@@ -150,6 +158,7 @@ local SHAPES: { [string]: Enum.PartType } = {
 	Block = Enum.PartType.Block,
 	Cylinder = Enum.PartType.Cylinder,
 	Ball = Enum.PartType.Ball,
+	Wedge = Enum.PartType.Wedge,
 }
 
 --[[

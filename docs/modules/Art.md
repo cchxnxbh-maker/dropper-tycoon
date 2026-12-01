@@ -38,9 +38,18 @@ stay gold neon with sparkles.
 `Scenery.pieces` builds, in `Workspace.Scenery` at server start: a grass slab `groundSize` across whose top is
 `groundLift` above the baseplate's (so they never flicker), a cobblestone plaza, a pebble path from the plaza to each
 plot's front edge with lamps alternating sides, trees (a trunk and two crowns) and rocks scattered between
-`innerRadius` and `outerRadius`, and boulders round `rimRadius`. Scattered things keep `clearance` from the plaza, the
-paths and every plot, and are placed from `scenery.seed` through `Rng.new`, so every server and test gets the same
-valley. A thing that finds no clear spot in 30 tries is left out.
+`innerRadius` and `outerRadius`. Scattered things keep `clearance` from the plaza, the paths and every plot, and are
+placed from `scenery.seed` through `Rng.new`, so every server and test gets the same valley. A thing that finds no clear
+spot in 30 tries is left out.
+
+## The horizon
+
+`Logic/Horizon.luau` (appended to the scenery) builds what lies beyond the valley from `Art.horizon` and its own seed:
+`hills` grassy domes (balls mostly buried, `hillSink`) between `hillRadius.min` and `.max`, which must start beyond
+`scenery.outerRadius`, and `mountains` low-poly ridges between `mountainRadius.min` and `.max`. A ridge is two wedges
+back to back; each has a smaller snow ridge on its crest (`snowShare` of its height) and a lower shoulder beside it.
+The Scenery model streams as `Persistent`, so the mountains show from every plot even past the streaming radius.
+Clouds come from Roblox's own `Clouds` under `Workspace.Terrain`, set from `Art.sky` (no images needed).
 
 ## Lighting
 

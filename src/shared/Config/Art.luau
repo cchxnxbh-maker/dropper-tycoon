@@ -1,7 +1,8 @@
 --!strict
 -- Art: how the world, the plots and the machines look (Phase 2 art pass, ADR 0027). The theme is an ore and gem
 -- foundry (ADR 0026): dark steel machines with a glowing band in each machine's own colour (`accents`), rubber belts
--- between hazard-yellow rails, brick furnaces full of lava, on concrete plots in a grassy valley ringed by boulders.
+-- between hazard-yellow rails, brick furnaces full of lava, on concrete plots in a grassy valley ringed by green hills
+-- under snowy low-poly mountains and a cloudy sky.
 -- Every model is built by code from these numbers (`Logic/MachineArt.luau`, `Logic/Scenery.luau`), and the UI takes
 -- its colours and fonts from `ui`. This file is the theme: nothing here changes how the game plays, and no gameplay
 -- file holds a look, so a new theme is a new copy of this file plus new model code (ADR 0027). Distances are in studs. Colours are hex strings so the file stays plain data that Lune can read.
@@ -114,6 +115,33 @@ local Art: Types.Art = {
 		-- How far an item turns as it travels, in degrees per stud, so the belt looks alive.
 		spinPerStud = 12,
 	},
+	-- What lies beyond the valley (`Logic/Horizon`): green hills round its rim and snowy low-poly mountains on the
+	-- horizon, so the view never ends in empty haze. All of it always streams in, so it shows from any plot.
+	horizon = {
+		seed = 7,
+		-- Hills: domes of grass with their centres between `hillRadius.min` and `.max` from the middle of the map, this
+		-- share of each one buried.
+		hills = 40,
+		hillSize = { min = 70, max = 160 },
+		hillRadius = { min = 470, max = 600 },
+		hillSink = 0.7,
+		-- Mountains: ridges with a snowy top, between `mountainRadius.min` and `.max` from the middle.
+		mountains = 22,
+		mountainSize = { min = 180, max = 340 },
+		mountainRadius = { min = 760, max = 940 },
+		-- How tall a ridge is and how long, as shares of its size (its depth across the ridge).
+		mountainHeight = 0.65,
+		mountainLength = { min = 1, max = 1.8 },
+		-- The share of a mountain's height under snow.
+		snowShare = 0.3,
+		colors = {
+			hill = { "#5E9440", "#4F8838", "#6AA14A" },
+			mountain = { "#7A7470", "#6B6560", "#857D74" },
+			snow = "#F4F7FA",
+		},
+	},
+	-- The sky's clouds (Roblox's own Clouds, no images needed): how much of the sky they cover, how thick, what colour.
+	sky = { cloudCover = 0.55, cloudDensity = 0.4, cloudColor = "#FFFFFF" },
 	-- The look of every screen (`UI/Kit/Theme`): colours, fonts (Roblox font names) and sizes in pixels.
 	ui = {
 		colors = {
@@ -145,7 +173,7 @@ local Art: Types.Art = {
 	},
 	scenery = {
 		-- The grass valley under everything. It covers the place's baseplate.
-		groundSize = 1000,
+		groundSize = 2048,
 		-- How far the valley's top stands above the baseplate's, so the two never flicker.
 		groundLift = 0.05,
 		-- Thickness of the plaza's paving; the paths are half as thick, so the plaza covers where they meet.
@@ -165,17 +193,13 @@ local Art: Types.Art = {
 		seed = 2026,
 		trees = 48,
 		rocks = 40,
-		-- Big boulders on the rim of the valley, framing the view.
-		boulders = 28,
 		-- Where scattered things may stand, measured from the middle of the map.
 		innerRadius = 90,
 		outerRadius = 440,
-		rimRadius = 470,
 		-- Nothing scattered stands closer than this to a plot's edge or a path.
 		clearance = 10,
 		treeHeight = { min = 10, max = 18 },
 		rockSize = { min = 2, max = 6 },
-		boulderSize = { min = 30, max = 60 },
 	},
 }
 
