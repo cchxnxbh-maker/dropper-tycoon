@@ -41,7 +41,7 @@ clicker boost.
 ## Perks
 
 Each perk is a file in `Config/Perks/` with an `order` in the shop, an `effect`, one value and one cost per level, and
-an optional requirement on another perk's level. Its name and info line are in `Strings.Perks`. `validate-config`
+an optional requirement on another perk's level. Its name and info line are in `Strings.Perks`; the info line holds a `{value}`, and the shop shows it for the next level ("Next: Start with $25K"), or for the top level once maxed (`Perks.shown`). `validate-config`
 checks the costs match the values, the requirement exists and is reachable, and the strings are there.
 
 | Effect | What the value does | Where it applies |

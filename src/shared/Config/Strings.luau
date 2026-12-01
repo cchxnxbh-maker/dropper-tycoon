@@ -66,18 +66,19 @@ local Strings: Types.Strings = {
 		megaCollector = "Mega Collector",
 	},
 	-- Perk names and what each level does, in the perk shop (ADR 0028). Each perk's key is its ID with a lowercase first
-	-- letter; the line under it adds "Info".
+	-- letter; the line under it adds "Info" and says what one level gives, in total. {value} is that level's number,
+	-- as `Perks.shown` turns it into what a player reads (a multiplier, a percentage or cash).
 	Perks = {
 		incomeBoost = "Income Boost",
-		incomeBoostInfo = "+50% income per level",
+		incomeBoostInfo = "Income x{value}",
 		fasterDroppers = "Faster Droppers",
-		fasterDroppersInfo = "Droppers drop 10% faster per level",
+		fasterDroppersInfo = "Droppers {value}% faster",
 		headStart = "Head Start",
-		headStartInfo = "Start each cycle with $1K, then $25K",
+		headStartInfo = "Start with ${value}",
 		bargainBuilder = "Bargain Builder",
-		bargainBuilderInfo = "Machines and levels 10% cheaper per level",
+		bargainBuilderInfo = "Prices {value}% lower",
 		pointBooster = "Point Booster",
-		pointBoosterInfo = "+10% points per rebirth per level",
+		pointBoosterInfo = "+{value}% rebirth points",
 	},
 	-- Rebirth and the perk shop (ADR 0010, ADR 0028). Amounts are formatted cash.
 	Rebirth = {
@@ -87,7 +88,7 @@ local Strings: Types.Strings = {
 		buttonReady = "Rebirth! +{points} pts",
 		title = "Rebirth",
 		-- How rebirth works, under the title.
-		explain = "Trade your factory for prestige points. Cash, machines and levels reset. Points and perks stay forever.",
+		explain = "Trade your cash and machines for prestige points. Points and perks stay forever.",
 		-- Before a rebirth is allowed. {earned} and {needed} are formatted cash.
 		locked = "Earn ${needed} this rebirth to unlock it (${earned} so far)",
 		-- Once it is allowed. {points} it would pay.
@@ -104,6 +105,10 @@ local Strings: Types.Strings = {
 		-- A perk row's button. {cost} in points.
 		perkBuy = "{cost} pts",
 		perkMax = "Max",
+		-- The line under a perk's name: what its next level gives, or at the top level what it gives now. {text} is
+		-- the perk's info line.
+		perkNext = "Next: {text}",
+		perkMaxed = "Maxed: {text}",
 		-- A perk that needs another first. {name} of the other perk and its {level}.
 		perkNeeds = "Needs {name} Lv {level}",
 		close = "Close",

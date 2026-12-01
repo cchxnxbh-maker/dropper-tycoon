@@ -26,6 +26,7 @@ local Remotes = require(Shared:WaitForChild("Network"):WaitForChild("Remotes"))
 local Scheduler = require(Shared:WaitForChild("Util"):WaitForChild("Scheduler"))
 local Text = require(Shared:WaitForChild("Util"):WaitForChild("Text"))
 local Trove = require(ReplicatedStorage:WaitForChild("Packages"):WaitForChild("Trove"))
+local Types = require(Shared:WaitForChild("Types"):WaitForChild("Config"))
 
 local RebirthController = {}
 
@@ -56,6 +57,17 @@ local function gainNow(cash: ClientStore.Cash?, prestige: ClientStore.Prestige?)
 	)
 end
 
+-- What the perk's next level gives, or at the top level what it gives now.
+local function infoOf(def: Types.PerkDef, levels: { [string]: number }): string
+	local strings = Config.Strings.Rebirth
+	local level = Perks.level(levels, def.id)
+	local maxed = level >= #def.values
+	local shown = Perks.shown(def, if maxed then level else level + 1)
+	local value = if def.effect == "startCash" then NumberFormat.cash(shown) else shown
+	local text = Text.format(Config.Strings.Perks[keyOf(def.id) .. "Info"] or "", { value = value })
+	return Text.format(if maxed then strings.perkMaxed else strings.perkNext, { text = text })
+end
+
 local function perkRows(prestige: ClientStore.Prestige?): { RebirthScreen.PerkRow }
 	local strings = Config.Strings.Rebirth
 	local levels = if prestige then prestige.perks else {}
@@ -79,7 +91,7 @@ local function perkRows(prestige: ClientStore.Prestige?): { RebirthScreen.PerkRo
 				strings.perkLevel,
 				{ name = perkName(id), level = Perks.level(levels, id), max = #def.values }
 			),
-			info = Config.Strings.Perks[keyOf(id) .. "Info"] or "",
+			info = infoOf(def, levels),
 			button = button,
 			enabled = Perks.check(id, levels, points, Config.Perks) == nil,
 		})

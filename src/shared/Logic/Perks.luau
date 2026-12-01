@@ -76,6 +76,25 @@ function Perks.effects(levels: { [string]: number }, perks: { [string]: Types.Pe
 end
 
 --[[
+	A perk level's value as a player reads it in the shop: a multiplier for income, a percentage for dropper speed,
+	discount and points, and cash for start cash.
+	@param def the perk
+	@param level the level, 1 to the top
+	@return the number for `{value}` in the perk's info line; income 2 stays 2, a dropper speed of 0.8 becomes 20
+	(faster), a discount of 0.9 becomes 10 (lower), points of 1.2 become 20 (more)
+]]
+function Perks.shown(def: Types.PerkDef, level: number): number
+	local value = def.values[math.clamp(level, 1, #def.values)]
+	local percent = 100 -- const: a share to a percentage
+	if def.effect == "dropperSpeed" or def.effect == "discount" then
+		return math.round((1 - value) * percent)
+	elseif def.effect == "points" then
+		return math.round((value - 1) * percent)
+	end
+	return value
+end
+
+--[[
 	What a perk's shop row sells now.
 	@param id the perk
 	@param levels saved perk levels by ID

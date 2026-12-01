@@ -85,13 +85,16 @@ function Rebirth.mount(parent: Instance, perkCount: number, strings: { [string]:
 	meter.Parent = button
 	button.Parent = parent
 
-	-- Fixed rows plus one per perk share the panel's height.
-	local rowCount = 9 + perkCount * 1.4
+	-- Row heights, as shares of one unit: the fixed rows, then one per perk. Together they fill most of the panel,
+	-- leaving room for the list's padding.
+	local PERK_ROW = 1.8
+	local fixedRows = 1.3 + 1.6 + 1.1 + 1.4 + 1.1 + 1.1 + 1.2
+	local rowCount = fixedRows + perkCount * PERK_ROW
 	local function row(share: number?): UDim2
-		return UDim2.fromScale(1, (share or 1) * 0.86 / rowCount)
+		return UDim2.fromScale(1, (share or 1) * 0.84 / rowCount)
 	end
 	local panel = trove:Add(Widgets.panel({
-		size = UDim2.fromScale(0.36, 0.72),
+		size = UDim2.fromScale(0.56, 0.9),
 		position = UDim2.fromScale(0.5, 0.48),
 		anchor = Vector2.new(0.5, 0.5),
 	}))
@@ -101,21 +104,32 @@ function Rebirth.mount(parent: Instance, perkCount: number, strings: { [string]:
 		order += 1
 		return order
 	end
-	centred(Widgets.label({ text = strings.title, heading = true, box = { size = row(1.2), order = nextOrder() } })).Parent =
+	centred(Widgets.label({ text = strings.title, heading = true, box = { size = row(1.3), order = nextOrder() } })).Parent =
 		panel
-	local explain = centred(Widgets.label({ text = strings.explain, box = { size = row(1.4), order = nextOrder() } }))
+	local explain = centred(Widgets.label({ text = strings.explain, box = { size = row(1.6), order = nextOrder() } }))
 	explain.TextWrapped = true
 	explain.Parent = panel
-	local status = centred(Widgets.label({ text = "", heading = true, box = { size = row(), order = nextOrder() } }))
+	local status = centred(Widgets.label({ text = "", heading = true, box = { size = row(1.1), order = nextOrder() } }))
 	status.Parent = panel
-	local confirm = Widgets.button({ text = "", box = { size = row(1.3), order = nextOrder() } })
+	local confirm = Widgets.button({ text = "", box = { size = row(1.4), order = nextOrder() } })
 	confirm.Parent = panel
-	local points = centred(Widgets.label({ text = "", heading = true, box = { size = row(), order = nextOrder() } }))
+	-- Points on the left and rebirths on the right share one row.
+	local totals = Instance.new("Frame")
+	totals.BackgroundTransparency = 1
+	totals.Size = row(1.1)
+	totals.LayoutOrder = nextOrder()
+	local points = Widgets.label({ text = "", heading = true, box = { size = UDim2.fromScale(0.6, 1) } })
 	points.TextColor3 = Theme.colors.cash
-	points.Parent = panel
-	local rebirths = centred(Widgets.label({ text = "", box = { size = row(0.8), order = nextOrder() } }))
-	rebirths.Parent = panel
-	centred(Widgets.label({ text = strings.shop, heading = true, box = { size = row(), order = nextOrder() } })).Parent =
+	points.Parent = totals
+	local rebirths = Widgets.label({
+		text = "",
+		heading = true,
+		box = { size = UDim2.fromScale(0.4, 1), position = UDim2.fromScale(0.6, 0) },
+	})
+	rebirths.TextXAlignment = Enum.TextXAlignment.Right
+	rebirths.Parent = totals
+	totals.Parent = panel
+	centred(Widgets.label({ text = strings.shop, heading = true, box = { size = row(1.1), order = nextOrder() } })).Parent =
 		panel
 
 	type Slot = { frame: Frame, title: TextLabel, info: TextLabel, buy: TextButton, id: string }
@@ -124,19 +138,19 @@ function Rebirth.mount(parent: Instance, perkCount: number, strings: { [string]:
 	for _ = 1, perkCount do
 		local frame = Instance.new("Frame")
 		frame.BackgroundTransparency = 1
-		frame.Size = row(1.4)
+		frame.Size = row(PERK_ROW)
 		frame.LayoutOrder = nextOrder()
-		local title = Widgets.label({ text = "", heading = true, box = { size = UDim2.fromScale(0.72, 0.55) } })
+		local title = Widgets.label({ text = "", heading = true, box = { size = UDim2.fromScale(0.7, 0.52) } })
 		title.Parent = frame
 		local info = Widgets.label({
 			text = "",
-			box = { size = UDim2.fromScale(0.72, 0.45), position = UDim2.fromScale(0, 0.55) },
+			box = { size = UDim2.fromScale(0.7, 0.46), position = UDim2.fromScale(0, 0.54) },
 		})
 		info.Parent = frame
 		local buy = Widgets.button({
 			text = "",
 			box = {
-				size = UDim2.fromScale(0.26, 0.9),
+				size = UDim2.fromScale(0.28, 0.8),
 				position = UDim2.fromScale(1, 0.5),
 				anchor = Vector2.new(1, 0.5),
 			},
@@ -153,7 +167,7 @@ function Rebirth.mount(parent: Instance, perkCount: number, strings: { [string]:
 		end)
 		table.insert(slots, slot)
 	end
-	local close = Widgets.button({ text = strings.close, box = { size = row(), order = nextOrder() } })
+	local close = Widgets.button({ text = strings.close, box = { size = row(1.2), order = nextOrder() } })
 	close.Parent = panel
 	panel.Parent = parent
 
