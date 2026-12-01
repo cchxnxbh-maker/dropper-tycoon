@@ -62,7 +62,7 @@ local function infoOf(def: Types.PerkDef, levels: { [string]: number }): string
 	local strings = Config.Strings.Rebirth
 	local level = Perks.level(levels, def.id)
 	local maxed = level >= #def.values
-	local shown = Perks.shown(def, if maxed then level else level + 1)
+	local shown = Perks.shown(def, if maxed then level else level + 1, Config.Economy.offline)
 	local value = if def.effect == "startCash" then NumberFormat.cash(shown) else shown
 	local text = Text.format(Config.Strings.Perks[keyOf(def.id) .. "Info"] or "", { value = value })
 	return Text.format(if maxed then strings.perkMaxed else strings.perkNext, { text = text })

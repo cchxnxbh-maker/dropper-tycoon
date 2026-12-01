@@ -34,9 +34,10 @@ new record that supersedes it.
 | [0026](0026-theme.md) | The theme: an ore and gem foundry | Accepted | Daniel, picking Claude's recommendation |
 | [0027](0027-art-built-by-code.md) | Art pass 1: models built by code from config, lighting in the Rojo project | Accepted | Claude's recommendation, accepted by Daniel 2026-12-01 |
 | [0028](0028-rebirth-sooner-and-perk-shop.md) | Rebirth sooner (about 16 minutes), a five-perk shop, perks applied inside the factory sim | Accepted | Daniel asked for rebirth sooner; details are Claude's recommendation, accepted by Daniel |
+| [0029](0029-offline-earnings.md) | Offline earnings paid on join, a welcome-back screen, the two offline perks | Proposed | ADR 0009 and 0010 rules; details are Claude's recommendation |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 
 ## Still open
 
-- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0029 today).
+- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0030 today).

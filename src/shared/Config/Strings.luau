@@ -79,6 +79,11 @@ local Strings: Types.Strings = {
 		bargainBuilderInfo = "Prices {value}% lower",
 		pointBooster = "Point Booster",
 		pointBoosterInfo = "+{value}% rebirth points",
+		-- {value} is hours, {value} below is a percentage (ADR 0029).
+		longerOffline = "Longer Offline",
+		longerOfflineInfo = "Away pay up to {value}h",
+		betterOfflineRate = "Better Offline Rate",
+		betterOfflineRateInfo = "Away pay at {value}%",
 	},
 	-- Rebirth and the perk shop (ADR 0010, ADR 0028). Amounts are formatted cash.
 	Rebirth = {
@@ -175,6 +180,23 @@ local Strings: Types.Strings = {
 		-- Shown when the daily reward is paid. {day} is the streak length, {amount} the formatted reward.
 		paid = "Day {day} login streak! +${amount}",
 	},
+	-- The welcome-back screen (ADR 0029), shown once when a player returns and their factory earned while away.
+	Offline = {
+		title = "Welcome back!",
+		-- Above the amount.
+		earned = "Your factory made",
+		-- {amount} is the formatted cash paid.
+		amount = "+${amount}",
+		-- {away} is how long the player was gone, like 3h 12m.
+		away = "You were away {away}",
+		-- How the pay works, so the perks make sense. {cap} like 2h, {rate} a percentage.
+		rules = "Pays up to {cap} at {rate}%",
+		close = "Back to work!",
+		-- Durations. {hours} and {minutes} are whole numbers.
+		hours = "{hours}h {minutes}m",
+		wholeHours = "{hours}h",
+		minutes = "{minutes}m",
+	},
 	Leaderboard = {
 		title = "Top factories",
 		-- Column headings.
@@ -211,6 +233,8 @@ local Strings: Types.Strings = {
 		fillRebirth = "Unlock rebirth",
 		-- Takes away every prestige point, perk and rebirth, to test the shop from the start.
 		resetPrestige = "Reset prestige",
+		-- Pays offline earnings as if the player had been away, to see the welcome-back screen (ADR 0029).
+		testOffline = "Test away pay",
 	},
 }
 

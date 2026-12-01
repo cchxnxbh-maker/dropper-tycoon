@@ -242,6 +242,17 @@ local Remotes = Net.define({
 			points = Validate.number({ integer = true, min = 0 }),
 		}),
 	}),
+	-- The factory earned while the player was away (ADR 0029), already added to their cash: for the welcome-back
+	-- screen. Seconds away, seconds paid for (up to the cap), the cap after perks, and the share of income paid.
+	OfflinePaid = Net.toClient({
+		payload = Validate.record({
+			amount = Validate.number({ min = 0 }),
+			away = Validate.number({ min = 0 }),
+			paidSeconds = Validate.number({ min = 0 }),
+			capSeconds = Validate.number({ min = 0 }),
+			share = Validate.number({ min = 0, max = 1 }),
+		}),
+	}),
 	-- The player just bought a perk level.
 	PerkBought = Net.toClient({
 		payload = Validate.record({

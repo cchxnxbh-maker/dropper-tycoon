@@ -24,10 +24,10 @@ end
 
 -- Keeps scaled text between the theme's smallest and largest sizes, and outlines it so it reads over anything. The
 -- caller turns on TextScaled.
-local function styleText(label: Instance)
+local function styleText(label: Instance, big: boolean?)
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MinTextSize = Theme.textSize.min
-	limit.MaxTextSize = Theme.textSize.max
+	limit.MaxTextSize = if big then Theme.textSize.big else Theme.textSize.max
 	limit.Parent = label
 	local outline = Instance.new("UIStroke")
 	outline.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
@@ -80,10 +80,10 @@ end
 
 --[[
 	A line of text with no background.
-	@param props the text, whether it is a heading, and its box
+	@param props the text, whether it is a heading, whether it may grow to headline size, and its box
 	@return the label
 ]]
-function Widgets.label(props: { text: string, heading: boolean?, box: Box }): TextLabel
+function Widgets.label(props: { text: string, heading: boolean?, big: boolean?, box: Box }): TextLabel
 	local label = Instance.new("TextLabel")
 	place(label, props.box)
 	label.BackgroundTransparency = 1
@@ -92,7 +92,7 @@ function Widgets.label(props: { text: string, heading: boolean?, box: Box }): Te
 	label.TextColor3 = if props.heading then Theme.colors.text else Theme.colors.mutedText
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextScaled = true
-	styleText(label)
+	styleText(label, props.big)
 	return label
 end
 

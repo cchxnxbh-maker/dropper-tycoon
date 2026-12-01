@@ -4,9 +4,11 @@
 
 local index: { [string]: any } = {
 	BargainBuilder = require("@self/BargainBuilder"),
+	BetterOfflineRate = require("@self/BetterOfflineRate"),
 	FasterDroppers = require("@self/FasterDroppers"),
 	HeadStart = require("@self/HeadStart"),
 	IncomeBoost = require("@self/IncomeBoost"),
+	LongerOffline = require("@self/LongerOffline"),
 	PointBooster = require("@self/PointBooster"),
 }
 

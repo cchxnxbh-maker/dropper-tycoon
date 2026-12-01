@@ -46,6 +46,7 @@ local function show(): DevPanel.View
 			{ text = strings.resetFactory, command = "ResetFactory" },
 			{ text = strings.fillRebirth, command = "FillRebirth" },
 			{ text = strings.resetPrestige, command = "ResetPrestige" },
+			{ text = strings.testOffline, command = "TestOffline" },
 		},
 		onCommand = function(command: string)
 			-- While the Studio abuse suite runs, the server counts every request it gets; a press would spoil the count.

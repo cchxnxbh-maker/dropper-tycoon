@@ -196,6 +196,8 @@ local Art: Types.Art = {
 		-- Text never shrinks below or grows beyond these, however big the screen.
 		textSizeMin = 12,
 		textSizeMax = 32,
+		-- Headline text, such as the cash on the welcome-back screen, may grow up to this.
+		textSizeBig = 72,
 	},
 	scenery = {
 		-- The grass valley under everything. It covers the place's baseplate. The grass itself is Roblox terrain, whose

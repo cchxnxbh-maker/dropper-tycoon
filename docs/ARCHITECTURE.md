@@ -26,7 +26,7 @@ Between client and server there is exactly one door: the remotes listed in `src/
   │   Controllers: Ping, PlotSign, Hud,  │      │   Services, in start order:               │
   │   Pad, FactoryView, Bonus, Effects,  │      │   Data → Economy → Plot → Factory →       │
   │   Goals, Leaderboard, DevPanel       │      │   Purchase → Bonus → Parkour → Goals →    │
-  │   UI: Kit, Screens (Hud, Goals, Dev) │      │   Daily → Leaderboard → Dev               │
+  │   UI: Kit, Screens (Hud, Goals, Dev) │      │   Daily → Offline → Leaderboard → Dev     │
   │   Views: PlotSign, PurchasePad, ...  │      │   Net: ServerNet → Pipeline → Handlers    │
   │   Net: ClientStore ◀ StateSync       │      │                                           │
   │   Net: ClientNet ────────────────────┼──────┼─▶ (every request checked before a handler)│
@@ -37,7 +37,7 @@ Between client and server there is exactly one door: the remotes listed in `src/
                     └──▶  Config · Logic · Network · Types · Util  ◀──────────────┘
 ```
 
-Planned services (Offline, Analytics, Monetization) take their places in the order as they are
+Planned services (Analytics, Monetization) take their places in the order as they are
 built. The full order is in the next section.
 
 ## Where code lives (ADR 0004)
@@ -61,7 +61,7 @@ order, then drive the Scheduler from `RunService`.
 
 **Server order (ADR 0020, ADR 0024, ADR 0025):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour,
 Goals, Daily, Offline, Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy, Prestige, Plot, Factory,
-Purchase, Bonus, Parkour, Goals, Daily, Leaderboard, Dev. A service may call only services earlier in the order, and there
+Purchase, Bonus, Parkour, Goals, Daily, Offline, Leaderboard, Dev. A service may call only services earlier in the order, and there
 are no circular requires. Dev is last because dev commands may call anything.
 
 After the services, `ServerNet` starts with the handler table and a session gate (`DataService.isPlaying`), and in
@@ -88,6 +88,7 @@ signals. Nobody reads another module's tables.
 | Parkour course, `bonus` save section, climb timers, server record | `ParkourService` | `getBest`, `getRecord` | `claim` | Built (ADR 0024, ADR 0025) |
 | `goals` save section | `GoalService` | none | `reset` (dev) | Built (ADR 0025) |
 | `daily` save section | `DailyService` | none | `reset` (dev) | Built (ADR 0025) |
+| `offline` save section: when each player was last seen | `OfflineService` | none | `test` (dev) | Built (ADR 0029) |
 | The leaderboard board | `LeaderboardService` | none | none | Built (ADR 0025) |
 | Running factory simulation | `FactoryService` | `getIncomeRate` | `rebuild` | Built (ADR 0021) |
 | Owned buildables and their levels | `PurchaseService` | `owns` | `tryPurchase` | Built (ADR 0021, ADR 0023) |
@@ -186,6 +187,13 @@ goals from an ordered list, and DailyService pays a growing login streak. Parkou
 keeps best times and the server record. LeaderboardService ranks the players on a board beside the tower. Rules live in
 `Logic/Goals`, `Logic/Daily` and `Logic/Leaderboard`, numbers in `Config/Engagement.luau` and `Config/Assets.luau`.
 Details: `docs/modules/Engagement.md`.
+
+## Offline earnings (ADR 0009, ADR 0029)
+
+OfflineService stamps `offline.lastSeen` in the save every 30 seconds and when a session stops. When a save loads it
+pays the time away, up to a 2-hour cap at half the income rate (raised by the Longer Offline and Better Offline Rate
+perks), worked out by `Logic/Offline` from the saved factory, and the client shows the welcome-back screen. It stamps
+before it pays, so an absence is paid once. Details: `docs/modules/Offline.md`.
 
 ## Timing (plan section 4.1)
 

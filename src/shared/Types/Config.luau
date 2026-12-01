@@ -144,6 +144,8 @@ export type Economy = {
 	golden: { every: number, multiplier: number },
 	-- Rebirth (ADR 0010, ADR 0028): trade the factory for prestige points once this cycle has earned `unlockCash`.
 	rebirth: Rebirth,
+	-- Offline earnings (ADR 0009, ADR 0029).
+	offline: Offline,
 	-- What `lune run balance` holds a fresh factory to. Buying is simulated with no walking time.
 	pacing: {
 		-- Longest wait allowed between two purchases, machines and levels alike.
@@ -168,6 +170,20 @@ export type Rebirth = {
 	cycles: number,
 }
 
+-- Offline earnings (ADR 0009, ADR 0029). Every number is a starting value for the balance pass.
+export type Offline = {
+	-- Away time paid for at most, in hours, before the Longer Offline perk.
+	capHours: number,
+	-- Share of the factory's income paid while away, before the Better Offline Rate perk.
+	rate: number,
+	-- Shorter absences pay nothing, so a quick rejoin shows no screen.
+	minSeconds: number,
+	-- How often a playing player's "last seen" time is saved.
+	stampSeconds: number,
+	-- The away time the dev panel's test button pays for.
+	devAwaySeconds: number,
+}
+
 -- What a perk does (ADR 0028). Each level's value replaces the last one's; perks with the same effect multiply, except
 -- "startCash", which adds.
 --   income: factory income is multiplied by the value.
@@ -175,7 +191,9 @@ export type Rebirth = {
 --   startCash: each cycle starts with this much cash.
 --   discount: machine and level prices are multiplied by the value.
 --   points: prestige points from a rebirth are multiplied by the value.
-export type PerkEffect = "income" | "dropperSpeed" | "startCash" | "discount" | "points"
+--   offlineCap: the offline cap in hours is multiplied by the value (ADR 0029).
+--   offlineRate: the offline rate is multiplied by the value (ADR 0029).
+export type PerkEffect = "income" | "dropperSpeed" | "startCash" | "discount" | "points" | "offlineCap" | "offlineRate"
 
 -- One perk in the shop (ADR 0010, ADR 0028). Its ID is its file name and is saved with its level, so it never changes.
 -- Its name is `Strings.Perks[<id with a lowercase first letter>]`, and what it does is the same key plus "Info".
@@ -377,6 +395,7 @@ export type Art = {
 		textStrokeThickness: number,
 		textSizeMin: number,
 		textSizeMax: number,
+		textSizeBig: number,
 	},
 	scenery: {
 		groundSize: number,

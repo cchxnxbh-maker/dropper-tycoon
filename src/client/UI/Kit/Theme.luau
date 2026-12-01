@@ -42,7 +42,8 @@ local Theme = table.freeze({
 	rimThickness = ui.rimThickness,
 	textStrokeThickness = ui.textStrokeThickness,
 	-- Text never shrinks below or grows beyond these, in pixels, however big the screen.
-	textSize = table.freeze({ min = ui.textSizeMin, max = ui.textSizeMax }),
+	-- `big` is the most headline text may grow to.
+	textSize = table.freeze({ min = ui.textSizeMin, max = ui.textSizeMax, big = ui.textSizeBig }),
 })
 
 return Theme

@@ -81,6 +81,12 @@ export type Prestige = {
 	perks: { [string]: number },
 }
 
+-- Offline earnings, owned by `OfflineService` (ADR 0029). Version 8 adds it. `lastSeen` is when the player was last
+-- seen playing, in server Unix seconds, saved every few seconds and when they leave. 0 means unknown: nothing is paid.
+export type Offline = {
+	lastSeen: number,
+}
+
 export type SaveData = {
 	schemaVersion: number,
 	meta: Meta,
@@ -91,12 +97,13 @@ export type SaveData = {
 	goals: Goals,
 	daily: Daily,
 	prestige: Prestige,
+	offline: Offline,
 }
 
 local SaveSchema = {}
 
 -- The version this build writes. A save with a higher number was written by a newer build and is refused.
-SaveSchema.CURRENT_VERSION = 7 -- const: the schema version, raised by hand with each migration
+SaveSchema.CURRENT_VERSION = 8 -- const: the schema version, raised by hand with each migration
 
 local count = Validate.number({ integer = true, min = 0 })
 local machineId = Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID", maxLength = 40 }) -- const: same limit as buildable IDs in config
@@ -149,6 +156,9 @@ SaveSchema.rule = Validate.record({
 			Validate.string({ pattern = "^%u%w*$", hint = "a perk ID", maxLength = 40 }), -- const: same limit as perk IDs in config
 			Validate.number({ integer = true, min = 1 })
 		),
+	}),
+	offline = Validate.record({
+		lastSeen = count,
 	}),
 })
 

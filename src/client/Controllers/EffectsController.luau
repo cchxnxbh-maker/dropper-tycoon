@@ -179,6 +179,7 @@ function EffectsController.start()
 	end
 	trove:Add(ClientNet.on(Remotes.GoalDone, reward))
 	trove:Add(ClientNet.on(Remotes.DailyPaid, reward))
+	trove:Add(ClientNet.on(Remotes.OfflinePaid, reward))
 	trove:Add(ClientNet.on(Remotes.ParkourClimbed, function(payload: { time: number, best: boolean })
 		if payload.best then
 			reward()
