@@ -14,6 +14,7 @@ local TinDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 8, interval = 3, at = 370, perLevel = 0.5 },
 	levelPrice = 97,
+	accent = "#B8C2C8",
 }
 
 return TinDropper

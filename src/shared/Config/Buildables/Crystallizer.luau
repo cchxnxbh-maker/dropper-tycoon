@@ -14,6 +14,7 @@ local Crystallizer: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1.6, at = 45, perLevel = 0.1 },
 	levelPrice = 570000,
+	accent = "#64FFDA",
 }
 
 return Crystallizer

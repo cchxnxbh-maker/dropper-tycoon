@@ -10,8 +10,9 @@
 -- The models carry the tag `Plot` and the attributes `PlotIndex`, `OwnerUserId` and `OwnerName` so the client can draw
 -- signs; the attributes are a display of the assignment held here, never the truth.
 --
--- From task 12 it also shows each owner's factory: the grey-box parts of every machine they bought, in the plot's
--- `Machines` folder, and a pad for each machine they can buy next, in `Pads` (shapes from `Logic/FactoryLayout`).
+-- From task 12 it also shows each owner's factory: the model of every machine they bought, in the plot's `Machines`
+-- folder (parts from `Logic/MachineArt`, ADR 0027), and a pad for each machine they can buy next, in `Pads` (from
+-- `Logic/FactoryLayout`). At init it also builds the valley round the plots, in `Workspace.Scenery`.
 -- PurchaseService decides what goes there; the parts are a display, never the truth (ADR 0021).
 --
 -- State owned: plot assignment and the plot models.
@@ -33,6 +34,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local DataService = require(script.Parent.DataService)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local MachineArt = require(ReplicatedStorage.Shared.Logic.MachineArt)
 local PlotLayout = require(ReplicatedStorage.Shared.Logic.PlotLayout)
 local PlotSlots = require(ReplicatedStorage.Shared.Logic.PlotSlots)
 local Signal = require(ReplicatedStorage.Packages.Signal)
@@ -49,6 +51,8 @@ export type PlayerSignal = {
 
 local TAG = "Plot"
 local FOLDER_NAME = "Plots"
+-- The valley round the plots (ADR 0027), built once at init. It is scenery, not gameplay.
+local SCENERY_NAME = "Scenery"
 -- How far above the spawn pad a character is placed, so its feet clear the pad. A fact of the default character size.
 
 local Attributes = WorldKeys.Attributes
@@ -146,6 +150,11 @@ function PlotService.init()
 	end
 	folder.Parent = Workspace
 	trove:Add(folder)
+	assert(Workspace:FindFirstChild(SCENERY_NAME) == nil, "PlotService: Workspace already has a Scenery folder")
+	local scenery = trove:Add(Instance.new("Folder"))
+	scenery.Name = SCENERY_NAME
+	Builder.scenery(scenery)
+	scenery.Parent = Workspace
 	if not Workspace.StreamingEnabled then
 		-- Rojo sets streaming from default.project.json. Off means the place was never synced, or the setting was
 		-- changed by hand in Studio.
@@ -184,7 +193,7 @@ function PlotService.getPlotIndex(player: Player): number?
 end
 
 --[[
-	Shows one bought machine on the player's plot, as grey-box parts in a model tagged `Buildable`.
+	Shows one bought machine on the player's plot, as its model (`Logic/MachineArt`) tagged `Buildable`.
 	@param player the plot's owner
 	@param def the machine
 	@return true when placed; false when the player holds no plot. Placing a machine that is already shown replaces it
@@ -201,8 +210,8 @@ function PlotService.placeMachine(player: Player, def: Types.BuildableDef): bool
 	end
 	local model = Instance.new("Model")
 	model.Name = def.id
-	for _, box in FactoryLayout.boxes(def, Config.Factory) do
-		local made = Builder.box(box, plot.pivot, model)
+	for _, piece in MachineArt.pieces(def, Config.Factory, Config.Art) do
+		local made = Builder.box(piece, plot.pivot, model)
 		-- Items are drawn by each client and never touch parts, so machines need no collision with them; players may
 		-- still bump into machines.
 		made.CanTouch = false

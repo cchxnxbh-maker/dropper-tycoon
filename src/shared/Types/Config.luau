@@ -89,9 +89,12 @@ export type BuildableDef = {
 	-- Cash for level 2. Each level after costs `Economy.levels.priceGrowth` times the one before. Absent for a machine
 	-- that has no levels; only kinds with a `perLevel` param can have them.
 	levelPrice: number?,
+	-- The machine's own colour (ADR 0027): a dropper's ore, an upgrader's glow, a conveyor's rails, a collector's lava.
+	-- Absent uses its kind's colour from `Factory.colors`.
+	accent: string?,
 }
 
--- Where the factory sits on every plot, and the sizes and colours of the grey-box parts (Phase 1).
+-- Where the factory sits on every plot, and the sizes of its machines and the colours of pads and items (Phase 1).
 export type Factory = {
 	-- The production line: a conveyor through `path`, a list of corners joined by straight runs along x or z, with the
 	-- collector just past the last corner. Machines say how far along it they sit.
@@ -240,6 +243,68 @@ export type Engagement = {
 	},
 }
 
+-- How the world, the plots and the machines look (ADR 0027).
+export type Range = { min: number, max: number }
+export type Art = {
+	colors: {
+		frame: string,
+		belt: string,
+		steel: string,
+		brick: string,
+		trim: string,
+		ground: string,
+		plaza: string,
+		path: string,
+		trunk: string,
+		leaves: { string },
+		rock: { string },
+		lamp: string,
+	},
+	conveyor: { beltThickness: number, railThickness: number, railRise: number },
+	dropper: { bandHeight: number, nozzleScale: number, nozzleLength: number, oreScale: number },
+	upgrader: {
+		beamThickness: number,
+		beamTransparency: number,
+		footSize: number,
+		footHeight: number,
+		lightRange: number,
+		lightBrightness: number,
+	},
+	collector: {
+		rimThickness: number,
+		rimRise: number,
+		chimneyWidth: number,
+		chimneyHeight: number,
+		lightRange: number,
+		lightBrightness: number,
+	},
+	plot: { trimWidth: number },
+	items: { refinedAfter: number, polishedAfter: number, spinPerStud: number },
+	scenery: {
+		groundSize: number,
+		groundLift: number,
+		pavingThickness: number,
+		plazaRadius: number,
+		pathWidth: number,
+		lampsPerPath: number,
+		lampHeight: number,
+		lampRange: number,
+		lampBrightness: number,
+		lampSize: number,
+		seed: number,
+		trees: number,
+		rocks: number,
+		boulders: number,
+		innerRadius: number,
+		outerRadius: number,
+		rimRadius: number,
+		clearance: number,
+		treeHeight: Range,
+		rockSize: Range,
+		boulderSize: Range,
+	},
+}
+
 -- Sound, image and model IDs (plan section 4.6).
 export type Assets = { Sounds: { purchase: string, reward: string } }
 
@@ -253,6 +318,7 @@ export type Config = {
 	Tuning: Tuning,
 	Plots: Plots,
 	Factory: Factory,
+	Art: Art,
 	Economy: Economy,
 	Bonus: Bonus,
 	Engagement: Engagement,

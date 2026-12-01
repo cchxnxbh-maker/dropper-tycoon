@@ -14,6 +14,7 @@ local CopperDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 3, interval = 2.5, at = 390, perLevel = 0.5 },
 	levelPrice = 27,
+	accent = "#D9773A",
 }
 
 return CopperDropper

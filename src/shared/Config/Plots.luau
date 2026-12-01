@@ -33,7 +33,7 @@ local Plots: Types.Plots = {
 	-- Height of the sign's bottom edge above the plot base.
 	signLift = 4,
 	colors = {
-		base = "#6E9A5A",
+		base = "#8E8B86",
 		spawn = "#E3C35A",
 		sign = "#2F3B45",
 	},

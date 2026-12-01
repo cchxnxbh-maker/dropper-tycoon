@@ -35,6 +35,10 @@ local WorldKeys = table.freeze({
 		BuildableId = "BuildableId",
 		-- A cash drop's number, unique on this server.
 		DropId = "DropId",
+		-- On each part of a machine: how see-through it is and whether it is solid when shown, so a machine hidden
+		-- behind a better one of its kind can be shown again exactly as built (ADR 0027).
+		ShownTransparency = "ShownTransparency",
+		ShownSolid = "ShownSolid",
 	}),
 	-- Names of the parts inside a plot model that code looks for.
 	PlotParts = table.freeze({

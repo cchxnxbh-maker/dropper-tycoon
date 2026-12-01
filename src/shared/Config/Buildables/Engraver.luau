@@ -14,6 +14,7 @@ local Engraver: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1.5, at = 110, perLevel = 0.1 },
 	levelPrice = 61000,
+	accent = "#BA68C8",
 }
 
 return Engraver

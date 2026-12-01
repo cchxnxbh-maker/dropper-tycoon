@@ -14,6 +14,7 @@ local GoldDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 70, interval = 3, at = 260, perLevel = 0.5 },
 	levelPrice = 3100,
+	accent = "#F2C230",
 }
 
 return GoldDropper

@@ -15,6 +15,7 @@ local Sources: Types.Config = {
 	Tuning = require("./Tuning"),
 	Plots = require("./Plots"),
 	Factory = require("./Factory"),
+	Art = require("./Art"),
 	Economy = require("./Economy"),
 	Bonus = require("./Bonus"),
 	Engagement = require("./Engagement"),

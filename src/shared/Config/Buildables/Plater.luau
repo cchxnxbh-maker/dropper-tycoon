@@ -14,6 +14,7 @@ local Plater: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1.6, at = 60, perLevel = 0.1 },
 	levelPrice = 220000,
+	accent = "#FFD54F",
 }
 
 return Plater

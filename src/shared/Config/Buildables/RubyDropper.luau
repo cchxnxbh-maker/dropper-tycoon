@@ -14,6 +14,7 @@ local RubyDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 380, interval = 3.5, at = 160, perLevel = 0.5 },
 	levelPrice = 37000,
+	accent = "#E0245E",
 }
 
 return RubyDropper

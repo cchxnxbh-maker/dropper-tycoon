@@ -14,6 +14,7 @@ local SapphireDropper: Types.BuildableDef = {
 	line = "Main",
 	params = { itemValue = 850, interval = 4, at = 90, perLevel = 0.5 },
 	levelPrice = 130000,
+	accent = "#2F6FE0",
 }
 
 return SapphireDropper

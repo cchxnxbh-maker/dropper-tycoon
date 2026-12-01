@@ -14,6 +14,7 @@ local Polisher: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1.5, at = 335, perLevel = 0.1 },
 	levelPrice = 1800,
+	accent = "#FFF59D",
 }
 
 return Polisher

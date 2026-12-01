@@ -20,6 +20,7 @@ local Log = require("../Util/Log")
 local ParkourLayout = require("../Logic/ParkourLayout")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
+local Scenery = require("../Logic/Scenery")
 local Validate = require("../Logic/Validate")
 
 -- A plain string list for the rule, copied from Log so the two can never disagree.
@@ -36,6 +37,12 @@ local reward = Validate.record({
 	minCash = Validate.number({ min = 0, max = 1e15 }),
 })
 local sound = Validate.string({ pattern = "^rbxasset", hint = "like rbxassetid://123 or rbxasset://sounds/x.wav" })
+-- Art sizes (ADR 0027): a fraction of a stud up to a few, a share of something from 0 to 1, a count of things to
+-- scatter, and a range of sizes.
+local small = Validate.number({ min = 0, max = 20 })
+local share = Validate.number({ min = 0, max = 1 })
+local count = Validate.number({ integer = true, min = 0, max = 500 })
+local range = Validate.record({ min = studs, max = studs })
 local point = Validate.record({
 	x = Validate.number({ min = -1000, max = 1000 }),
 	z = Validate.number({ min = -1000, max = 1000 }),
@@ -126,6 +133,75 @@ local rules = Validate.record({
 			padLocked = color,
 			arrow = color,
 			golden = color,
+		}),
+	}),
+	-- ADR 0027: the look of the world, plots and machines.
+	Art = Validate.record({
+		colors = Validate.record({
+			frame = color,
+			belt = color,
+			steel = color,
+			brick = color,
+			trim = color,
+			ground = color,
+			plaza = color,
+			path = color,
+			trunk = color,
+			leaves = Validate.list(color),
+			rock = Validate.list(color),
+			lamp = color,
+		}),
+		conveyor = Validate.record({ beltThickness = small, railThickness = small, railRise = small }),
+		dropper = Validate.record({
+			bandHeight = small,
+			nozzleScale = share,
+			nozzleLength = small,
+			oreScale = share,
+		}),
+		upgrader = Validate.record({
+			beamThickness = small,
+			beamTransparency = share,
+			footSize = small,
+			footHeight = small,
+			lightRange = studs,
+			lightBrightness = Validate.number({ min = 0, max = 10 }),
+		}),
+		collector = Validate.record({
+			rimThickness = small,
+			rimRise = small,
+			chimneyWidth = small,
+			chimneyHeight = studs,
+			lightRange = studs,
+			lightBrightness = Validate.number({ min = 0, max = 10 }),
+		}),
+		plot = Validate.record({ trimWidth = small }),
+		items = Validate.record({
+			refinedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
+			polishedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
+			spinPerStud = Validate.number({ min = 0, max = 360 }),
+		}),
+		scenery = Validate.record({
+			groundSize = Validate.number({ min = 1, max = 2048 }),
+			groundLift = small,
+			pavingThickness = small,
+			plazaRadius = studs,
+			pathWidth = studs,
+			lampsPerPath = Validate.number({ integer = true, min = 0, max = 20 }),
+			lampHeight = studs,
+			lampRange = Validate.number({ min = 0, max = 60 }),
+			lampBrightness = Validate.number({ min = 0, max = 10 }),
+			lampSize = small,
+			seed = Validate.number({ integer = true, min = 0, max = 4294967295 }),
+			trees = count,
+			rocks = count,
+			boulders = count,
+			innerRadius = studs,
+			outerRadius = studs,
+			rimRadius = studs,
+			clearance = Validate.number({ min = 0, max = 100 }),
+			treeHeight = range,
+			rockSize = range,
+			boulderSize = range,
 		}),
 	}),
 	-- ADR 0009: cash stays under 1e15 per rebirth cycle.
@@ -238,6 +314,7 @@ local rules = Validate.record({
 		params = Validate.map(Validate.string({ pattern = "^%l%w*$", hint = "like itemValue" }), Validate.number()),
 		pad = Validate.optional(point),
 		levelPrice = Validate.optional(Validate.number({ min = 0, max = 1e15 })),
+		accent = Validate.optional(color),
 	})),
 })
 
@@ -263,6 +340,9 @@ function Schema.validate(sources: any): { string }
 			table.insert(problems, problem)
 		end
 		for _, problem in ParkourLayout.problems(sources.Bonus, sources.Plots) do
+			table.insert(problems, problem)
+		end
+		for _, problem in Scenery.problems(sources.Art) do
 			table.insert(problems, problem)
 		end
 	end

@@ -1,0 +1,66 @@
+# Art
+
+Files: `src/shared/Config/Art.luau`, `src/shared/Logic/MachineArt.luau`, `src/shared/Logic/Scenery.luau`,
+`src/server/Services/PlotService/Builder.luau` (`box`, `scenery`, `showBestOfKind`),
+`src/client/Controllers/FactoryViewController.luau` (items), `src/client/UI/Kit/Theme.luau` and `Widgets.luau` (UI),
+the `Lighting` node in `default.project.json`, and each machine's `accent` in `src/shared/Config/Buildables/`. Specs:
+`tests/shared/Logic/MachineArt.spec.luau`, `tests/shared/Logic/Scenery.spec.luau`. Decisions: ADR 0026 (theme),
+ADR 0027 (how the art is built).
+
+```luau
+MachineArt.pieces(def, Config.Factory, Config.Art)   -- the named parts of one machine, in plot studs
+Scenery.pieces(Config.Art, Config.Plots)             -- every part of the valley, in world studs
+Scenery.problems(Config.Art)                         -- art values that cannot work together (run by validate-config)
+Builder.box(piece, pivot, parent)                    -- one part from a piece: shape, material, turn, light, solidity
+```
+
+## The look
+
+An ore and gem foundry. Each machine has an `accent` colour in its buildable file: a dropper's ore, an upgrader's glow,
+a conveyor's rails, a collector's lava. Shared colours (steel, frame, belt, brick, trim, the valley's greens and greys)
+and every size are in `Config/Art.luau`.
+
+| Kind | Model |
+| --- | --- |
+| Dropper | Steel post and arm on the belt's right, a diamond-plate hopper with a glowing band, a nozzle, a glass lump of ore on top |
+| Conveyor | Dark metal frame, rubber belt, two rails in the accent colour. At a bend the inside rail stops at the other run's edge and the outside rail runs round the corner |
+| Upgrader | Two steel posts on feet, a bar in the accent colour, a see-through glowing curtain with a light, which items pass through |
+| Collector | Brick furnace, glowing lava with a light, a steel rim one stud above the belt, a brick chimney at the far corner |
+
+Items are tilted cubes in their dropper's colour that turn as they ride (`Art.items.spinPerStud`). They are slate
+(raw ore) until they have passed `refinedAfter` upgraders, then metal, then foil after `polishedAfter`. Golden items
+stay gold neon with sparkles.
+
+## The valley
+
+`Scenery.pieces` builds, in `Workspace.Scenery` at server start: a grass slab `groundSize` across whose top is
+`groundLift` above the baseplate's (so they never flicker), a cobblestone plaza, a pebble path from the plaza to each
+plot's front edge with lamps alternating sides, trees (a trunk and two crowns) and rocks scattered between
+`innerRadius` and `outerRadius`, and boulders round `rimRadius`. Scattered things keep `clearance` from the plaza, the
+paths and every plot, and are placed from `scenery.seed` through `Rng.new`, so every server and test gets the same
+valley. A thing that finds no clear spot in 30 tries is left out.
+
+## Lighting
+
+Set in `default.project.json` under `Lighting`: Future technology, afternoon sun, full environment light (so metal
+reflects), and four effects named like the default place's own (`Atmosphere`, `Bloom`, `ColorCorrection`,
+`SunRays`), so Rojo updates them instead of adding copies. Neon parts glow through the bloom.
+
+## UI
+
+Panels are rounded, shaded from `panelTop` to `panel` with a gold rim; text is outlined in `textStroke`; buttons are
+amber with a gradient; headings use Fredoka One. Cash is green. Every screen gets this through `Widgets`.
+
+## Adding or changing a look
+
+- A colour or size: edit `Config/Art.luau` or the machine's `accent`, then `lune run check`.
+- A new kind's model: add a function in `MachineArt` and a case in `pieces`; give its parts unique names, and use only
+  shapes and materials the spec lists (it checks every real machine).
+
+## Known traps
+
+- `Builder.box` looks materials up by name. A misspelt material errors at runtime in Studio; the MachineArt spec checks
+  machine materials, so keep its list in step when adding one.
+- A machine's parts may be see-through or not solid by design. `showBestOfKind` restores those from the attributes
+  `ShownTransparency` and `ShownSolid`, so do not set `Transparency` on machine parts anywhere else.
+- If the place has no baseplate, the grass slab is still the floor; if it has one, the slab hides it.

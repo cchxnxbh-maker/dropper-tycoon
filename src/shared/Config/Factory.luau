@@ -1,5 +1,6 @@
 --!strict
--- Factory: where the production line sits on every plot, and how the grey-box machines and items look (Phase 1).
+-- Factory: where the production line sits on every plot, how big its machines are, and the colours of pads and items
+-- (Phase 1). How machines look is `Config/Art.luau` (ADR 0027).
 -- Positions are in studs from the plot's pivot, the centre of its top face. Negative z is towards the front edge,
 -- where the spawn pad is. The line winds back and forth across the plot in three rows (ADR 0023), ending near the
 -- front with the collector. Each dropper's and upgrader's pad sits beside the belt next to it, on the left as the

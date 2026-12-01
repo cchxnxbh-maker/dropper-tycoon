@@ -14,6 +14,7 @@ local BasicCollector: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1, perLevel = 0.1 },
 	pad = { x = -60, z = -18 },
+	accent = "#FF7A1A",
 	levelPrice = 44,
 }
 

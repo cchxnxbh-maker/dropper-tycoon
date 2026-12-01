@@ -14,6 +14,7 @@ local Sorter: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1.5, at = 360, perLevel = 0.1 },
 	levelPrice = 640,
+	accent = "#9CCC65",
 }
 
 return Sorter

@@ -302,6 +302,8 @@ end
 	left as they were, so one table can be reused every frame
 	@param maxPerDropper most items to report for one dropper, newest first
 	@param golden when given, filled the same way with whether each item is golden
+	@param sources when given, filled the same way with the index in `sim.droppers` of the dropper that made each item,
+	so its look can follow its ore (ADR 0027)
 	@return how many entries of `out` are filled
 ]]
 function FactorySim.itemsAt(
@@ -309,14 +311,15 @@ function FactorySim.itemsAt(
 	tick: number,
 	out: { number },
 	maxPerDropper: number,
-	golden: { boolean }?
+	golden: { boolean }?,
+	sources: { number }?
 ): number
 	if not sim.running then
 		return 0
 	end
 	local count = 0
 	local secondsPerTick = 1 / sim.rate
-	for _, dropper in sim.droppers do
+	for index, dropper in sim.droppers do
 		local interval = dropper.intervalTicks
 		local dropped = math.floor(tick / interval) * interval
 		local shown = 0
@@ -330,6 +333,9 @@ function FactorySim.itemsAt(
 			out[count] = math.min(sim.length, dropper.at + age * secondsPerTick * sim.speed)
 			if golden then
 				golden[count] = isGolden(sim, dropper, dropped // interval)
+			end
+			if sources then
+				sources[count] = index
 			end
 			dropped -= interval
 		end

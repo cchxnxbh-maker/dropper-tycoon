@@ -14,6 +14,7 @@ local Washer: Types.BuildableDef = {
 	line = "Main",
 	params = { multiplier = 1.5, at = 413, perLevel = 0.1 },
 	levelPrice = 73,
+	accent = "#4FC3F7",
 }
 
 return Washer

@@ -14,6 +14,7 @@ local StarterConveyor: Types.BuildableDef = {
 	line = "Main",
 	params = { speed = 8 },
 	pad = { x = 0, z = -40 },
+	accent = "#E8B023",
 }
 
 return StarterConveyor

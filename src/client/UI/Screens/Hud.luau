@@ -52,10 +52,11 @@ function Hud.mount(parent: Instance): View
 	}))
 	local cash = Widgets.label({ text = "", heading = true, box = { size = UDim2.fromScale(1, 0.55), order = 1 } })
 	cash.TextXAlignment = Enum.TextXAlignment.Center
+	cash.TextColor3 = Theme.colors.cash
 	cash.Parent = panel
 	local rate = Widgets.label({ text = "", box = { size = UDim2.fromScale(1, 0.3), order = 2 } })
 	rate.TextXAlignment = Enum.TextXAlignment.Center
-	rate.TextColor3 = Theme.colors.button
+	rate.TextColor3 = Theme.colors.mutedText
 	rate.Parent = panel
 	panel.Parent = parent
 	local message = trove:Add(Widgets.label({
