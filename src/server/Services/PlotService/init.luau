@@ -133,7 +133,10 @@ local function release(player: Player)
 	local model = plots[index].model
 	model:SetAttribute(Attributes.OwnerUserId, 0)
 	model:SetAttribute(Attributes.OwnerName, "")
-	model:RemovePersistentPlayer(player)
+	-- A player who has already left is out of the data model, and Roblox drops their persistent parts itself.
+	if player.Parent ~= nil then
+		model:RemovePersistentPlayer(player)
+	end
 	Log.info(TAG, "plot released", { userId = player.UserId, plot = index, free = slots.freeCount() })
 end
 
