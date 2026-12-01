@@ -31,12 +31,11 @@ new record that supersedes it.
 | [0023](0023-machine-levels-and-winding-line.md) | Machine levels on their pads, a winding 420-stud line, 24 machines and faster pacing | Accepted | Daniel's request after the fun gate; details are Claude's recommendation, accepted by Daniel |
 | [0024](0024-active-bonuses.md) | Active bonuses: cash drops, a clicker boost and a parkour course, with two new services | Accepted | Daniel's request after the fun gate; details are Claude's recommendation, accepted by Daniel |
 | [0025](0025-engagement-goals-daily-leaderboard.md) | Golden items, purchase effects, goals, a daily streak, parkour times and a leaderboard, with three new services | Accepted | Daniel picked these from Claude's suggestions; details are Claude's recommendation, accepted by Daniel |
-| [0026](0026-theme.md) | The theme: an ore and gem foundry | Proposed | Waiting on Daniel; Claude recommends it |
+| [0026](0026-theme.md) | The theme: an ore and gem foundry | Accepted | Daniel, picking Claude's recommendation |
 | [0027](0027-art-built-by-code.md) | Art pass 1: models built by code from config, lighting in the Rojo project | Proposed | Claude's recommendation, waiting on Daniel |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 
 ## Still open
 
-- **Theme.** Proposed in 0026 (an ore and gem foundry); waiting on Daniel.
 - **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0028 today).

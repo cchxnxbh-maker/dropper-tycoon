@@ -1,8 +1,8 @@
 # 0026. The theme: an ore and gem foundry
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
-- **Decided by:** waiting on Daniel; Claude recommends the foundry
+- **Decided by:** Daniel, picking Claude's recommendation (2026-12-01)
 
 ## Context
 
