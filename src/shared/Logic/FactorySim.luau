@@ -72,6 +72,10 @@ export type Options = {
 	starts: { [string]: number }?,
 	-- Golden items, from `Config.Economy.golden`; nil for none.
 	golden: Golden?,
+	-- Perk effects (ADR 0028), from `Perks.effects`: every item's value is multiplied by `income` and every dropper's
+	-- interval by `dropperSpeed`. Nil means 1.
+	income: number?,
+	dropperSpeed: number?,
 }
 
 local FactorySim = {}
@@ -162,14 +166,16 @@ function FactorySim.new(defs: { KindTypes.Def }, options: Options): Sim
 	local goldenBonus = if golden and goldenEvery > 0 then golden.multiplier - 1 else 0
 	local droppers: { Dropper } = {}
 	local incomeRate = 0
+	local income = options.income or 1
+	local dropperSpeed = options.dropperSpeed or 1
 	for _, spec in build.droppers do
-		local value = spec.itemValue * build.collectorMultiplier
+		local value = spec.itemValue * build.collectorMultiplier * income
 		for _, upgrader in build.upgraders do
 			if upgrader.at > spec.at then
 				value *= upgrader.multiplier
 			end
 		end
-		local intervalTicks = math.max(1, math.round(spec.interval * options.rate))
+		local intervalTicks = math.max(1, math.round(spec.interval * dropperSpeed * options.rate))
 		local travelTicks = if running
 			then math.max(1, math.ceil(math.max(0, options.length - spec.at) / build.speed * options.rate))
 			else 0

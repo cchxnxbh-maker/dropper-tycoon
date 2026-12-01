@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: rebirth with a perk shop (ADR 0010, ADR 0028). Once a cycle has earned $2B (about 16 minutes, a couple of minutes after the last tier 1 machine), the new Rebirth button beside Boost lights up and shows the prestige points a rebirth pays. Rebirth trades cash, machines and levels for points; points, perks, goals, the streak and the parkour best stay. The perk shop sells five perks: Income Boost, Faster Droppers, Head Start, Bargain Builder and Point Booster. Perk income and dropper speed run inside the factory simulation, so the cash counter and the balance tool match the server. `lune run balance` now also plays ten rebirth cycles and fails if the first rebirth misses 15 to 20 minutes. Save schema version 7. New service PrestigeService. Dev panel: Unlock rebirth and Reset prestige.
+
 - feat: the valley's grass is real Roblox terrain grass with swaying blades, so it no longer shows a checker pattern from afar, cleared from under the plots, paths and plaza. Clusters of small white, yellow, pink, lilac and orange flowers dot it. The mountains are rounded with snow caps instead of sharp ridges. Looks live in `Art.scenery`, `Art.meadow` and `Art.horizon`.
 - feat: a foundry floor on every plot. The plain concrete is now steel tread plates in a checker of two greys with dark seams, inside a band of yellow and black hazard stripes, with a striped bollard on each corner. Its look lives in `Art.plot`.
 - feat: a more appealing background. The valley is ringed by green hills, with a range of mountains on the horizon, and clouds drift across the sky. The horizon always streams in, so it shows from every plot. Its look lives in `Art.horizon` and `Art.sky`.

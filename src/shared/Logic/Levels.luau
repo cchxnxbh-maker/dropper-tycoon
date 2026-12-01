@@ -14,7 +14,10 @@
 
 local Types = require("../Types/Config")
 
-export type Rules = { maxLevel: number, priceGrowth: number }
+-- `Economy.levels`, and optionally the Bargain Builder perk's price multiplier (ADR 0028); nil means 1.
+export type Rules = { maxLevel: number, priceGrowth: number, priceScale: number? }
+-- `Economy.levels` as config holds it, with no multiplier.
+export type Growth = { maxLevel: number, priceGrowth: number }
 
 -- A machine definition as the simulation reads it, with its level.
 export type LeveledDef = {
@@ -39,7 +42,7 @@ end
 	What raising a machine from `level` to the next costs.
 	@param def the machine
 	@param level its level now
-	@param rules `Economy.levels`
+	@param rules `Economy.levels`, with the perk price multiplier when the player has one
 	@return the price; nil when the machine has no levels or is at the top level
 ]]
 function Levels.price(def: Types.BuildableDef, level: number, rules: Rules): number?
@@ -47,7 +50,27 @@ function Levels.price(def: Types.BuildableDef, level: number, rules: Rules): num
 	if base == nil or level >= rules.maxLevel then
 		return nil
 	end
-	return math.round(base * rules.priceGrowth ^ (level - 1))
+	return math.round(base * rules.priceGrowth ^ (level - 1) * (rules.priceScale or 1))
+end
+
+--[[
+	What a machine itself costs.
+	@param def the machine
+	@param rules `Economy.levels`, with the perk price multiplier when the player has one
+	@return the price, rounded to a whole number
+]]
+function Levels.machinePrice(def: Types.BuildableDef, rules: Rules): number
+	return math.round(def.price * (rules.priceScale or 1))
+end
+
+--[[
+	The pricing rules with a perk price multiplier.
+	@param rules `Economy.levels`
+	@param priceScale `Perks.effects(...).discount`
+	@return a new table with the same rules and the multiplier
+]]
+function Levels.withDiscount(rules: Growth, priceScale: number): Rules
+	return { maxLevel = rules.maxLevel, priceGrowth = rules.priceGrowth, priceScale = priceScale }
 end
 
 --[[

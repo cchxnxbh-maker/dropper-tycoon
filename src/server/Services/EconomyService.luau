@@ -8,10 +8,14 @@
 --
 -- Cash never goes above `Config.Economy.maxCash` (ADR 0009). Amounts are never negative.
 --
+-- It also counts the cash earned in the current rebirth cycle and since the first join (ADR 0028): every amount added,
+-- except a refund, which only gives back what was spent. PrestigeService reads both to unlock rebirth and to work out
+-- its points, and starts a new cycle through `startCycle`. Both are saved and synced with the cash.
+--
 -- It also holds each player's income multiplier: the clicker boost (ADR 0024) doubles what the factory pays for a
 -- while. Only cash added with the reason "factory" is multiplied. The boost is not saved; it ends with the session.
 --
--- State owned: cash and the income boost per player.
+-- State owned: cash, cash earned this cycle and in all, and the income boost per player.
 --
 -- Usage, in Main:
 --     EconomyService.init()
@@ -41,6 +45,9 @@ export type CashSignal = {
 
 type Wallet = {
 	cash: number,
+	-- Cash earned this rebirth cycle and since the first join.
+	earned: number,
+	lifetime: number,
 	unsent: boolean,
 	unsaved: boolean,
 	-- Factory income is multiplied by `boost` until the server time `boostUntil`.
@@ -67,7 +74,15 @@ local function walletOf(player: Player): Wallet?
 	if wallet == nil and DataService.isPlaying(player) then
 		local data = DataService.get(player)
 		if data then
-			wallet = { cash = data.economy.cash, unsent = true, unsaved = false, boost = 1, boostUntil = 0 }
+			wallet = {
+				cash = data.economy.cash,
+				earned = data.economy.earned,
+				lifetime = data.economy.lifetime,
+				unsent = true,
+				unsaved = false,
+				boost = 1,
+				boostUntil = 0,
+			}
 			wallets[player] = wallet
 		end
 	end
@@ -78,10 +93,14 @@ local function save(player: Player, wallet: Wallet)
 	if not wallet.unsaved then
 		return
 	end
-	local cash = wallet.cash
-	if DataService.mutate(player, "cash", function(data)
-		data.economy.cash = cash
-	end) then
+	local cash, earned, lifetime = wallet.cash, wallet.earned, wallet.lifetime
+	if
+		DataService.mutate(player, "cash", function(data)
+			data.economy.cash = cash
+			data.economy.earned = earned
+			data.economy.lifetime = lifetime
+		end)
+	then
 		wallet.unsaved = false
 	end
 end
@@ -103,7 +122,12 @@ local function sync()
 	for player, wallet in wallets do
 		if wallet.unsent then
 			wallet.unsent = false
-			ServerNet.send(player, Remotes.CashSync, { cash = wallet.cash, serverTime = Workspace:GetServerTimeNow() })
+			ServerNet.send(player, Remotes.CashSync, {
+				cash = wallet.cash,
+				earned = wallet.earned,
+				lifetime = wallet.lifetime,
+				serverTime = Workspace:GetServerTimeNow(),
+			})
 		end
 		if saveNow then
 			save(player, wallet)
@@ -151,7 +175,8 @@ end
 	Adds cash, up to the cap.
 	@param player who gets it
 	@param amount how much, more than 0
-	@param reason a short word for the log, such as "factory"; only "factory" cash is multiplied by a boost
+	@param reason a short word for the log, such as "factory"; only "factory" cash is multiplied by a boost, and only
+	"refund" cash does not count as earned
 	@return true when added; false when the amount is not a positive number or the save is not loaded
 ]]
 function EconomyService.add(player: Player, amount: number, reason: string): boolean
@@ -164,6 +189,11 @@ function EconomyService.add(player: Player, amount: number, reason: string): boo
 	end
 	local before = wallet.cash
 	wallet.cash = math.min(Config.Economy.maxCash, before + amount)
+	if reason ~= "refund" then
+		local gained = wallet.cash - before
+		wallet.earned += gained
+		wallet.lifetime += gained
+	end
 	if wallet.cash ~= before then
 		changed(player, wallet)
 	elseif reason ~= "factory" then
@@ -185,9 +215,11 @@ function EconomyService.trySpend(player: Player, cost: number, reason: string): 
 	if wallet == nil or not (cost >= 0) or cost == math.huge or wallet.cash < cost then
 		return false
 	end
-	local cash = wallet.cash - cost
+	local cash, earned, lifetime = wallet.cash - cost, wallet.earned, wallet.lifetime
 	local ok = DataService.mutate(player, reason, function(data)
 		data.economy.cash = cash
+		data.economy.earned = earned
+		data.economy.lifetime = lifetime
 	end)
 	if not ok then
 		return false
@@ -229,7 +261,56 @@ function EconomyService.getBoost(player: Player): (number, number)
 end
 
 --[[
-	Sets the player's cash to 0. For the dev panel's reset only.
+	Cash the player earned in the current rebirth cycle.
+	@param player who
+	@return the amount; 0 while their save is not loaded
+]]
+function EconomyService.getEarned(player: Player): number
+	local wallet = walletOf(player)
+	return if wallet then wallet.earned else 0
+end
+
+--[[
+	Cash the player earned since their first join, across every cycle.
+	@param player who
+	@return the amount; 0 while their save is not loaded
+]]
+function EconomyService.getLifetime(player: Player): number
+	local wallet = walletOf(player)
+	return if wallet then wallet.lifetime else 0
+end
+
+--[[
+	Starts a new rebirth cycle: cash becomes `startCash` and the cycle's earnings 0; lifetime earnings stay. Saves at once.
+	For PrestigeService's rebirth only.
+	@param player who
+	@param startCash cash the new cycle starts with (the Head Start perk), 0 or more
+	@return true when done; false when the save is not loaded, the amount is out of range or the save could not take
+	the change
+]]
+function EconomyService.startCycle(player: Player, startCash: number): boolean
+	local wallet = walletOf(player)
+	if wallet == nil or not (startCash >= 0) or startCash > Config.Economy.maxCash then
+		return false
+	end
+	local lifetime = wallet.lifetime
+	local ok = DataService.mutate(player, "rebirth", function(data)
+		data.economy.cash = startCash
+		data.economy.earned = 0
+		data.economy.lifetime = lifetime
+	end)
+	if not ok then
+		return false
+	end
+	wallet.cash = startCash
+	wallet.earned = 0
+	changed(player, wallet)
+	wallet.unsaved = false
+	return true
+end
+
+--[[
+	Sets the player's cash and this cycle's earnings to 0. For the dev panel's reset only.
 	@param player whose cash
 	@return true when done; false when the save is not loaded
 ]]
@@ -239,6 +320,7 @@ function EconomyService.reset(player: Player): boolean
 		return false
 	end
 	wallet.cash = 0
+	wallet.earned = 0
 	changed(player, wallet)
 	save(player, wallet)
 	return true

@@ -1,7 +1,8 @@
 --!strict
 -- balance: plays a fresh factory from config and fails if the pacing targets break (plan section 5.2, guard 3; ADR
 -- 0022, ADR 0023). Prints one line per new machine: when it was bought, the longest the player saved for anything
--- since the line before, how many levels they bought in between, and the income after.
+-- since the line before, how many levels they bought in between, and the income after. Then plays rebirth cycles in a
+-- row (ADR 0028) and prints when each rebirth unlocks, the points it paid and the perks they bought.
 --
 -- The simulation is `src/shared/Logic/Balance.luau`, run on the real config, so this shows the game's own numbers.
 --
@@ -11,6 +12,7 @@
 local Balance = require("../src/shared/Logic/Balance")
 local Config = require("../src/shared/Config")
 local NumberFormat = require("../src/shared/Logic/NumberFormat")
+local RebirthBalance = require("../src/shared/Logic/RebirthBalance")
 
 local balance = {}
 
@@ -53,6 +55,23 @@ function balance.run(): boolean
 	print(`  {#report.buys} purchases. Longest wait {math.round(slowest)} s.`)
 	print(`  Everything bought in {clock(report.seconds)} (walking time not counted).`)
 	local problems = Balance.problems(report, Config.Economy)
+	print("")
+	print("  rebirth  minutes  points  perks bought")
+	local cycles = RebirthBalance.run(Config)
+	for index, cycle in cycles do
+		print(
+			string.format(
+				"  %7d  %s  %6d  %s",
+				index,
+				clock(cycle.seconds),
+				cycle.gain,
+				if #cycle.bought > 0 then table.concat(cycle.bought, ", ") else "-"
+			)
+		)
+	end
+	for _, problem in RebirthBalance.problems(cycles, Config.Economy) do
+		table.insert(problems, problem)
+	end
 	if #problems > 0 then
 		print(`Pacing has {#problems} problem(s). Change prices or machine values in src/shared/Config:`)
 		for _, problem in problems do
@@ -60,7 +79,7 @@ function balance.run(): boolean
 		end
 		return false
 	end
-	print("Pacing is inside the targets in Economy.pacing.")
+	print("Pacing is inside the targets in Economy.pacing and Economy.rebirth.")
 	return true
 end
 

@@ -72,11 +72,12 @@ describe("Save fixtures", function()
 				schemaVersion = CURRENT,
 				meta = { joins = 0, firstJoin = 0, lastJoin = 0 },
 				dev = { testCounter = 0 },
-				economy = { cash = 0 },
+				economy = { cash = 0, earned = 0, lifetime = 0 },
 				factory = { owned = {}, levels = {} },
 				bonus = { parkourClaimedAt = 0, parkourBest = 0 },
 				goals = { done = {} },
 				daily = { lastDay = 0, streak = 0 },
+				prestige = { points = 0, awarded = 0, rebirths = 0, perks = {} },
 			})
 		end
 	end)
@@ -87,14 +88,14 @@ describe("Save fixtures", function()
 		if result.kind == "ready" then
 			expect(result.data.meta).toEqual(Fixtures.v002.meta)
 			expect(result.data.dev).toEqual(Fixtures.v002.dev)
-			expect(result.data.economy).toEqual({ cash = 0 })
+			expect(result.data.economy).toEqual({ cash = 0, earned = 0, lifetime = 0 })
 			expect(result.data.factory).toEqual({ owned = {}, levels = {} })
 		end
 	end)
 
 	it("refuses negative cash, owned entries that are not true or false, and levels below 2", function()
-		local data = table.clone(Fixtures.v006) :: any
-		data.economy = { cash = -1 }
+		local data = table.clone(Fixtures.v007) :: any
+		data.economy = { cash = -1, earned = 0, lifetime = 0 }
 		data.factory = { owned = { CoalDropper = 1 }, levels = { CoalDropper = 1, CopperDropper = 2.5 } }
 		expect(#SaveSchema.validate(data)).toBe(4)
 	end)
@@ -104,7 +105,7 @@ describe("Save fixtures", function()
 		expect(result.kind).toBe("ready")
 		if result.kind == "ready" then
 			expect(result.data.factory).toEqual({ owned = Fixtures.v003.factory.owned, levels = {} })
-			expect(result.data.economy).toEqual(Fixtures.v003.economy)
+			expect(result.data.economy.cash).toBe(Fixtures.v003.economy.cash)
 		end
 	end)
 
@@ -127,12 +128,34 @@ describe("Save fixtures", function()
 			})
 			expect(result.data.goals).toEqual({ done = {} })
 			expect(result.data.daily).toEqual({ lastDay = 0, streak = 0 })
-			expect(result.data.economy).toEqual(Fixtures.v005.economy)
+			expect(result.data.economy.cash).toBe(Fixtures.v005.economy.cash)
 		end
 	end)
 
+	it(
+		"starts a version 6 save's cycle and lifetime earnings at its cash, with no points, rebirths or perks",
+		function()
+			local result = SaveLoad.prepare(Fixtures.v006, Migrations, SaveSchema)
+			expect(result.kind).toBe("ready")
+			if result.kind == "ready" then
+				local cash = Fixtures.v006.economy.cash
+				expect(result.data.economy).toEqual({ cash = cash, earned = cash, lifetime = cash })
+				expect(result.data.prestige).toEqual({ points = 0, awarded = 0, rebirths = 0, perks = {} })
+				expect(result.data.factory).toEqual(Fixtures.v006.factory)
+				expect(result.data.goals).toEqual(Fixtures.v006.goals)
+			end
+		end
+	)
+
+	it("refuses negative earnings, part points and perk levels below 1", function()
+		local data = table.clone(Fixtures.v007) :: any
+		data.economy = { cash = 0, earned = -1, lifetime = 0 }
+		data.prestige = { points = 1.5, awarded = 0, rebirths = 0, perks = { IncomeBoost = 0 } }
+		expect(#SaveSchema.validate(data)).toBe(3)
+	end)
+
 	it("refuses a negative parkour time, a goal marked with a number and a part-day streak", function()
-		local data = table.clone(Fixtures.v006) :: any
+		local data = table.clone(Fixtures.v007) :: any
 		data.bonus = { parkourClaimedAt = 0, parkourBest = -1 }
 		data.goals = { done = { FirstLevel = 1 } }
 		data.daily = { lastDay = 1, streak = 1.5 }

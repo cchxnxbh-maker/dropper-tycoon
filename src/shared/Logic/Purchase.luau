@@ -57,7 +57,7 @@ end
 	@param owned the IDs the player owns
 	@param levels saved levels by machine ID
 	@param buildables the buildable registry
-	@param rules `Economy.levels`
+	@param rules `Economy.levels`, with the player's perk price multiplier (`Levels.withDiscount`)
 	@return the offer; nil when the pad shows nothing (unknown, locked, or owned with no level left to buy)
 ]]
 function Purchase.offer(
@@ -75,7 +75,7 @@ function Purchase.offer(
 		local price = Levels.price(def, level, rules)
 		return if price then { id = id, price = price, upgrade = true, level = level + 1 } else nil
 	elseif unlocked(def, owned) then
-		return { id = id, price = def.price, upgrade = false, level = 1 }
+		return { id = id, price = Levels.machinePrice(def, rules), upgrade = false, level = 1 }
 	end
 	return nil
 end
@@ -146,7 +146,7 @@ function Purchase.check(request: Request): Reason?
 	elseif not unlocked(def, request.owned) then
 		return "locked"
 	else
-		price = def.price
+		price = Levels.machinePrice(def, request.rules)
 	end
 	if request.distance > request.radius then
 		return "tooFar"

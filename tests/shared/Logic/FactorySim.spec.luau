@@ -59,6 +59,18 @@ describe("FactorySim", function()
 		expect(byId.Late).toBe(10 * 2)
 	end)
 
+	it("multiplies item values and shortens intervals by the perk effects", function()
+		local opts = options()
+		opts.income = 3
+		opts.dropperSpeed = 0.5
+		local sim = FactorySim.new({ conveyor, collector, coal }, opts)
+		expect(sim.droppers[1].value).toBe(2 * 3)
+		expect(sim.droppers[1].intervalTicks).toBe(10)
+		expect(FactorySim.incomeRate(sim)).toBeCloseTo(6, 1e-9)
+		-- Dropped at step 0, 10, 20...; each still travels 100 steps.
+		expect(run(sim, 130)).toEqual({ 100, 110, 120, 130 })
+	end)
+
 	it("has an income rate equal to what the steps pay on average", function()
 		local copper = { id = "Copper", kind = "Dropper", params = { itemValue = 5, interval = 2.5, at = 30 } }
 		local sim = FactorySim.new({ conveyor, collector, coal, copper, washer }, options())

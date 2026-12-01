@@ -36,8 +36,12 @@ export type Dev = {
 }
 
 -- Cash, owned by `EconomyService`. Version 3 adds it. A number, not always whole, because upgraders multiply.
+-- Version 7 adds `earned`, the cash earned in the current rebirth cycle, and `lifetime`, the cash earned since the first
+-- join (ADR 0028). Both count what the player was paid, never what they spent or got back as a refund.
 export type Economy = {
 	cash: number,
+	earned: number,
+	lifetime: number,
 }
 
 -- The machines the player has bought, by ID, owned by `PurchaseService`. Version 3 adds it. IDs only, never prices.
@@ -67,6 +71,16 @@ export type Daily = {
 	streak: number,
 }
 
+-- Rebirth and perks, owned by `PrestigeService` (ADR 0010, ADR 0028). Version 7 adds it. `points` are unspent;
+-- `awarded` counts every point paid by rebirths before boosters, so the next rebirth pays only the difference;
+-- `perks` holds the level of each perk bought, by perk ID. A perk not listed is level 0.
+export type Prestige = {
+	points: number,
+	awarded: number,
+	rebirths: number,
+	perks: { [string]: number },
+}
+
 export type SaveData = {
 	schemaVersion: number,
 	meta: Meta,
@@ -76,12 +90,13 @@ export type SaveData = {
 	bonus: Bonus,
 	goals: Goals,
 	daily: Daily,
+	prestige: Prestige,
 }
 
 local SaveSchema = {}
 
 -- The version this build writes. A save with a higher number was written by a newer build and is refused.
-SaveSchema.CURRENT_VERSION = 6 -- const: the schema version, raised by hand with each migration
+SaveSchema.CURRENT_VERSION = 7 -- const: the schema version, raised by hand with each migration
 
 local count = Validate.number({ integer = true, min = 0 })
 local machineId = Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID", maxLength = 40 }) -- const: same limit as buildable IDs in config
@@ -103,6 +118,8 @@ SaveSchema.rule = Validate.record({
 	-- The cash cap (ADR 0009) is enforced by EconomyService; the save only refuses what can never be right.
 	economy = Validate.record({
 		cash = Validate.number({ min = 0 }),
+		earned = Validate.number({ min = 0 }),
+		lifetime = Validate.number({ min = 0 }),
 	}),
 	factory = Validate.record({
 		owned = Validate.map(machineId, Validate.boolean()),
@@ -122,6 +139,16 @@ SaveSchema.rule = Validate.record({
 	daily = Validate.record({
 		lastDay = count,
 		streak = count,
+	}),
+	prestige = Validate.record({
+		points = count,
+		awarded = count,
+		rebirths = count,
+		-- The top level is a tuning value and may change, so the save only refuses what can never be right.
+		perks = Validate.map(
+			Validate.string({ pattern = "^%u%w*$", hint = "a perk ID", maxLength = 40 }), -- const: same limit as perk IDs in config
+			Validate.number({ integer = true, min = 1 })
+		),
 	}),
 })
 

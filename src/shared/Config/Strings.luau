@@ -65,6 +65,54 @@ local Strings: Types.Strings = {
 		crystallizer = "Crystallizer",
 		megaCollector = "Mega Collector",
 	},
+	-- Perk names and what each level does, in the perk shop (ADR 0028). Each perk's key is its ID with a lowercase first
+	-- letter; the line under it adds "Info".
+	Perks = {
+		incomeBoost = "Income Boost",
+		incomeBoostInfo = "+50% income per level",
+		fasterDroppers = "Faster Droppers",
+		fasterDroppersInfo = "Droppers drop 10% faster per level",
+		headStart = "Head Start",
+		headStartInfo = "Start each cycle with $1K, then $25K",
+		bargainBuilder = "Bargain Builder",
+		bargainBuilderInfo = "Machines and levels 10% cheaper per level",
+		pointBooster = "Point Booster",
+		pointBoosterInfo = "+10% points per rebirth per level",
+	},
+	-- Rebirth and the perk shop (ADR 0010, ADR 0028). Amounts are formatted cash.
+	Rebirth = {
+		-- The HUD button that opens the rebirth screen, before a rebirth is allowed. {percent} of the way there.
+		buttonLocked = "Rebirth {percent}%",
+		-- The same button once a rebirth is allowed. {points} it would pay.
+		buttonReady = "Rebirth! +{points} pts",
+		title = "Rebirth",
+		-- How rebirth works, under the title.
+		explain = "Trade your factory for prestige points. Cash, machines and levels reset. Points and perks stay forever.",
+		-- Before a rebirth is allowed. {earned} and {needed} are formatted cash.
+		locked = "Earn ${needed} this rebirth to unlock it (${earned} so far)",
+		-- Once it is allowed. {points} it would pay.
+		ready = "Rebirth now for +{points} prestige points",
+		-- The button that rebirths. The first press arms it; a second press within a few seconds goes ahead.
+		confirm = "Rebirth",
+		confirmAgain = "Click again to rebirth",
+		-- The player's unspent points and their rebirths so far.
+		points = "Prestige points: {points}",
+		rebirths = "Rebirths: {count}",
+		shop = "Perk shop",
+		-- A perk row. {name}, {level} and {max} levels.
+		perkLevel = "{name}  Lv {level}/{max}",
+		-- A perk row's button. {cost} in points.
+		perkBuy = "{cost} pts",
+		perkMax = "Max",
+		-- A perk that needs another first. {name} of the other perk and its {level}.
+		perkNeeds = "Needs {name} Lv {level}",
+		close = "Close",
+		-- Shown after a rebirth. {points} it paid.
+		reborn = "Reborn! +{points} prestige points",
+		-- Shown after a perk is bought. {name} and the new {level}.
+		perkBought = "{name} is now level {level}!",
+		notEnoughPoints = "Not enough prestige points yet",
+	},
 	Purchase = {
 		-- Under a machine's name on its pad. {price} is the formatted price.
 		price = "${price}",
@@ -154,6 +202,10 @@ local Strings: Types.Strings = {
 		giveCash = "Give ${amount}",
 		-- The button that sells back every machine and sets cash to zero, to test the start again.
 		resetFactory = "Reset factory",
+		-- Adds the cash a rebirth needs, so rebirth can be tested at once (ADR 0028).
+		fillRebirth = "Unlock rebirth",
+		-- Takes away every prestige point, perk and rebirth, to test the shop from the start.
+		resetPrestige = "Reset prestige",
 	},
 }
 

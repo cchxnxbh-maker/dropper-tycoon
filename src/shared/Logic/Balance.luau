@@ -8,6 +8,7 @@
 -- `FactorySim`, rebuilt after each purchase exactly as the server does, so the numbers are the game's numbers. The run
 -- ends when every machine is owned; levels left unbought then do not count. `problems` compares the result with the
 -- pacing targets in `Economy.pacing`.
+-- `play` runs one cycle with perks, for `Logic/RebirthBalance` (ADR 0028).
 --
 -- Pure Luau. State owned: none.
 --
@@ -18,6 +19,7 @@
 local FactoryLayout = require("./FactoryLayout")
 local FactorySim = require("./FactorySim")
 local Levels = require("./Levels")
+local Perks = require("./Perks")
 local Purchase = require("./Purchase")
 local Types = require("../Types/Config")
 
@@ -45,6 +47,8 @@ export type Report = {
 	peakCash: number,
 	-- Machines never bought before the time limit, sorted.
 	unbought: { string },
+	-- Cash the factory made, not counting any start cash.
+	earned: number,
 }
 
 -- The parts of `Config` this module reads.
@@ -53,6 +57,7 @@ export type Inputs = {
 	Factory: Types.Factory,
 	Economy: Types.Economy,
 	Tuning: Types.Tuning,
+	Perks: { [string]: Types.PerkDef },
 }
 
 local Balance = {}
@@ -61,11 +66,12 @@ local Balance = {}
 local function nextBuy(
 	owned: { [string]: boolean },
 	levels: { [string]: number },
+	rules: Levels.Rules,
 	config: Inputs,
 	ids: { string }
 ): Purchase.Offer?
 	local best: Purchase.Offer? = nil
-	for _, offer in Purchase.offers(owned, levels, config.Buildables, ids, config.Economy.levels) do
+	for _, offer in Purchase.offers(owned, levels, config.Buildables, ids, rules) do
 		if
 			best == nil
 			or offer.price < best.price
@@ -86,29 +92,57 @@ local function allOwned(owned: { [string]: boolean }, ids: { string }): boolean
 	return true
 end
 
+-- One cycle's options: the perk effects in force, and when it ends. With `untilEarned`, the player keeps buying levels
+-- after every machine is owned and the cycle ends once it has earned that much; without, it ends when every machine is
+-- owned.
+export type PlayOptions = { effects: Perks.Effects?, untilEarned: number? }
+
 --[[
-	Plays a fresh factory until every machine is owned or `Economy.pacing.maxTotalMinutes` doubles.
+	Plays one cycle from an empty factory.
 	@param config the config, or a test copy with the same fields
+	@param options the perk effects in force, and the earnings that end the cycle (nil: owning every machine ends it)
 	@return what was bought when, and how it ended
 ]]
-function Balance.run(config: Inputs): Report
+function Balance.play(config: Inputs, options: PlayOptions): Report
 	local buildables = config.Buildables
 	local ids = Purchase.sortedIds(buildables)
 	local rate = config.Tuning.Timing.simRate
 	local length = FactoryLayout.length(config.Factory)
 	local limitSteps = config.Economy.pacing.maxTotalMinutes * 60 * 2 * rate -- const: minutes to seconds, run to twice the target
+	local effects = options.effects or Perks.effects({}, {})
+	local rules = Levels.withDiscount(config.Economy.levels, effects.discount)
+	local untilEarned = options.untilEarned
 	local owned: { [string]: boolean } = {}
 	local levels: { [string]: number } = {}
 	local ownedIds: { string } = {}
-	local sim = FactorySim.new({}, { length = length, rate = rate, tick = 0, starts = nil })
-	local cash = 0
-	local peak = 0
+	local function build(tick: number, starts: { [string]: number }?): FactorySim.Sim
+		local defs: { any } = Levels.defs(buildables, ownedIds, levels)
+		return FactorySim.new(defs, {
+			length = length,
+			rate = rate,
+			tick = tick,
+			starts = starts,
+			golden = config.Economy.golden,
+			income = effects.income,
+			dropperSpeed = effects.dropperSpeed,
+		})
+	end
+	local sim = build(0, nil)
+	local cash = effects.startCash
+	local earned = 0
+	local peak = cash
 	local lastBuy = 0
 	local buys: { Buy } = {}
+	local function done(): boolean
+		if untilEarned then
+			return earned >= untilEarned
+		end
+		return allOwned(owned, ids)
+	end
 
-	while sim.tick <= limitSteps and not allOwned(owned, ids) do
+	while sim.tick <= limitSteps and not done() do
 		-- Buy everything affordable on this step before the next one runs, as standing on the pads would.
-		local offer = nextBuy(owned, levels, config, ids)
+		local offer = nextBuy(owned, levels, rules, config, ids)
 		while offer and cash >= offer.price do
 			cash -= offer.price
 			if offer.upgrade then
@@ -117,14 +151,7 @@ function Balance.run(config: Inputs): Report
 				owned[offer.id] = true
 				table.insert(ownedIds, offer.id)
 			end
-			local defs: { any } = Levels.defs(buildables, ownedIds, levels)
-			sim = FactorySim.new(defs, {
-				length = length,
-				rate = rate,
-				tick = sim.tick,
-				starts = FactorySim.starts(sim),
-				golden = config.Economy.golden,
-			})
+			sim = build(sim.tick, FactorySim.starts(sim))
 			local now = sim.tick / rate
 			table.insert(buys, {
 				id = offer.id,
@@ -136,15 +163,17 @@ function Balance.run(config: Inputs): Report
 				rate = FactorySim.incomeRate(sim),
 			})
 			lastBuy = now
-			if allOwned(owned, ids) then
+			if untilEarned == nil and allOwned(owned, ids) then
 				break
 			end
-			offer = nextBuy(owned, levels, config, ids)
+			offer = nextBuy(owned, levels, rules, config, ids)
 		end
-		if offer == nil or allOwned(owned, ids) then
+		if untilEarned == nil and (offer == nil or allOwned(owned, ids)) then
 			break
 		end
-		cash = math.min(config.Economy.maxCash, cash + FactorySim.step(sim))
+		local step = FactorySim.step(sim)
+		earned += step
+		cash = math.min(config.Economy.maxCash, cash + step)
 		peak = math.max(peak, cash)
 	end
 
@@ -154,13 +183,24 @@ function Balance.run(config: Inputs): Report
 			table.insert(unbought, id)
 		end
 	end
+	local finished = if untilEarned then earned >= untilEarned else #unbought == 0
 	return {
 		buys = buys,
-		finished = #unbought == 0,
-		seconds = if #unbought == 0 then lastBuy else sim.tick / rate,
+		finished = finished,
+		seconds = if untilEarned then sim.tick / rate elseif finished then lastBuy else sim.tick / rate,
 		peakCash = peak,
 		unbought = unbought,
+		earned = earned,
 	}
+end
+
+--[[
+	Plays a fresh factory, with no perks, until every machine is owned or `Economy.pacing.maxTotalMinutes` doubles.
+	@param config the config, or a test copy with the same fields
+	@return what was bought when, and how it ended
+]]
+function Balance.run(config: Inputs): Report
+	return Balance.play(config, {})
 end
 
 --[[

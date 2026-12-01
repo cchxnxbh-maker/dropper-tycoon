@@ -41,6 +41,9 @@ function StateSync.init()
 	ClientNet.on(Remotes.LeaderboardState, function(payload: ClientStore.Leaderboard)
 		ClientStore.write("leaderboard", payload)
 	end)
+	ClientNet.on(Remotes.PrestigeState, function(payload: ClientStore.Prestige)
+		ClientStore.write("prestige", payload)
+	end)
 end
 
 return StateSync

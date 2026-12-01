@@ -37,7 +37,7 @@ Between client and server there is exactly one door: the remotes listed in `src/
                     └──▶  Config · Logic · Network · Types · Util  ◀──────────────┘
 ```
 
-Planned services (Prestige, Offline, Leaderboard, Analytics, Monetization) take their places in the order as they are
+Planned services (Offline, Analytics, Monetization) take their places in the order as they are
 built. The full order is in the next section.
 
 ## Where code lives (ADR 0004)
@@ -60,8 +60,8 @@ Both entry points stay thin: they apply log settings from config, init every mod
 order, then drive the Scheduler from `RunService`.
 
 **Server order (ADR 0020, ADR 0024, ADR 0025):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour,
-Goals, Daily, Offline, Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy, Plot, Factory, Purchase,
-Bonus, Parkour, Goals, Daily, Leaderboard, Dev. A service may call only services earlier in the order, and there
+Goals, Daily, Offline, Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy, Prestige, Plot, Factory,
+Purchase, Bonus, Parkour, Goals, Daily, Leaderboard, Dev. A service may call only services earlier in the order, and there
 are no circular requires. Dev is last because dev commands may call anything.
 
 After the services, `ServerNet` starts with the handler table and a session gate (`DataService.isPlaying`), and in
@@ -83,7 +83,7 @@ signals. Nobody reads another module's tables.
 | Plots and plot models | `PlotService` | `getPlot(player)`, `getPlotIndex(player)` | Assigned on load, freed on leave | Built (ADR 0020) |
 | Dev panel access, `dev` save section | `DevService` | `isAllowed(player)` | `run(player, command)` | Built (ADR 0020) |
 | Remote instances, rate buckets, strikes | `ServerNet` | none | none | Built (ADR 0018) |
-| Cash, income boost | `EconomyService` | `getCash`, `cashChanged`, `getBoost` | `add`, `trySpend`, `setBoost` | Built (ADR 0021, ADR 0024) |
+| Cash, cash earned this cycle and in all, income boost | `EconomyService` | `getCash`, `getEarned`, `getLifetime`, `cashChanged`, `getBoost` | `add`, `trySpend`, `setBoost`, `startCycle` (rebirth) | Built (ADR 0021, ADR 0024, ADR 0028) |
 | Cash drops, boost meter | `BonusService` | none | `collectDrop`, `click` | Built (ADR 0024) |
 | Parkour course, `bonus` save section, climb timers, server record | `ParkourService` | `getBest`, `getRecord` | `claim` | Built (ADR 0024, ADR 0025) |
 | `goals` save section | `GoalService` | none | `reset` (dev) | Built (ADR 0025) |
@@ -91,8 +91,8 @@ signals. Nobody reads another module's tables.
 | The leaderboard board | `LeaderboardService` | none | none | Built (ADR 0025) |
 | Running factory simulation | `FactoryService` | `getIncomeRate` | `rebuild` | Built (ADR 0021) |
 | Owned buildables and their levels | `PurchaseService` | `owns` | `tryPurchase` | Built (ADR 0021, ADR 0023) |
-| Multipliers, prestige points, perks, tiers | `PrestigeService` | `getPoints`, `hasPerk` | `rebirth`, `tryBuyPerk` | Phase 2 |
-| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, seven entries (ADR 0021, ADR 0024, ADR 0025) |
+| `prestige` save section: points, rebirths, perk levels | `PrestigeService` | `effects(player)`, `reborn`, `perksChanged` | `tryRebirth`, `tryBuyPerk`, `reset` (dev) | Built (ADR 0028). Perk-unlocked tiers join with tier 3 |
+| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, eight entries (ADR 0021, ADR 0024, ADR 0025, ADR 0028) |
 | Client copy of the factory sim | `Net/FactoryMirror` | `sim()`, `tickAt(serverTime)` | Rebuilt from each `FactoryState` | Built (ADR 0022) |
 
 Only `DataService` requires ProfileStore (ADR 0003). Saves store IDs, never prices or rates, so rebalancing never
@@ -215,7 +215,7 @@ tagged models when they stream in and never assumes an instance exists.
 
 `lune run check` runs, in order and stopping at the first failure: index regeneration, StyLua, Selene, Rojo sourcemap
 plus luau-lsp analyze, `check-literals`, `validate-config`, `balance` (a fresh factory played from config against the
-pacing targets, ADR 0022), then the unit tests. The pre-commit hook and GitHub Actions
+pacing targets, ADR 0022, then ten rebirth cycles in a row against the rebirth targets, ADR 0028), then the unit tests. The pre-commit hook and GitHub Actions
 run the same command. Details: `docs/modules/check.md`.
 
 ## Differences from the plan
@@ -230,5 +230,7 @@ run the same command. Details: `docs/modules/check.md`.
 | Buildables name a model in ServerStorage | Buildables give a pad position; models built by code from parts, coloured by the theme file | Nobody on the project models; the look stays data (ADR 0021, ADR 0027) |
 | A map built in the place file | The valley built by code from `Config/Art.luau` | Same reason; one seed gives the same valley everywhere (ADR 0027) |
 | Items move along conveyor paths | Item positions come from a formula, no item list | No allocation per step, exact income rate (ADR 0021) |
-| ClientStore with path patches | Four entries: cash, factory, bonus, parkour | Enough for Phase 1 (backlog B-3) |
+| ClientStore with path patches | Eight entries, one per state message | Enough so far (backlog B-3) |
+| Rebirth unlocks at about 45 minutes; 8 perks | Unlocks at about 15 to 20 minutes; 5 perks now, offline and tier 3 perks join with their systems | Daniel asked for rebirth sooner (ADR 0028) |
+| Perk multipliers in a pipeline in EconomyService | Income and dropper speed enter the factory sim; the clicker boost stays in EconomyService | The client's mirror and the balance tool then pay exactly what the server pays (ADR 0028) |
 | Twelve tier 1 machines, a straight belt | 24 machines with levels on a 420-stud winding belt | The first fun gate found the waits too long (ADR 0023) |

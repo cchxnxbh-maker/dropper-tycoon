@@ -4,8 +4,10 @@
 
 local index: { [string]: any } = {
 	AddTestCounter = require("@self/AddTestCounter"),
+	FillRebirth = require("@self/FillRebirth"),
 	GiveCash = require("@self/GiveCash"),
 	ResetFactory = require("@self/ResetFactory"),
+	ResetPrestige = require("@self/ResetPrestige"),
 }
 
 return index

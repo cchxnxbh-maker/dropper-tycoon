@@ -7,7 +7,8 @@
 -- the numbers it needs to run the same simulation and draw the items (`FactoryState`); no item is ever sent.
 --
 -- It does not decide what a player owns. PurchaseService, later in the start order, passes the owned list to
--- `rebuild`.
+-- `rebuild`. The sim runs with the player's perk effects from PrestigeService (ADR 0028), and is rebuilt with the same
+-- machines whenever their perks change.
 --
 -- State owned: the running simulation of each player.
 --
@@ -26,6 +27,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
 local FactorySim = require(ReplicatedStorage.Shared.Logic.FactorySim)
 local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
+local PrestigeService = require(script.Parent.PrestigeService)
 local Remotes = require(ReplicatedStorage.Shared.Network.Remotes)
 local Scheduler = require(ReplicatedStorage.Shared.Util.Scheduler)
 local ServerNet = require(script.Parent.Parent.Net.ServerNet)
@@ -36,6 +38,9 @@ type Running = {
 	sim: FactorySim.Sim,
 	owned: { [string]: boolean },
 	levels: { [string]: number },
+	-- The perk effects the sim was built with.
+	income: number,
+	dropperSpeed: number,
 }
 
 local STEP_NAME = "FactorySim"
@@ -81,6 +86,8 @@ local function sendState(entry: Running)
 		tick = entry.sim.tick,
 		serverTime = Workspace:GetServerTimeNow(),
 		incomeRate = FactorySim.incomeRate(entry.sim),
+		income = entry.income,
+		dropperSpeed = entry.dropperSpeed,
 	})
 end
 
@@ -100,6 +107,18 @@ function FactoryService.start()
 	trove:Connect(Players.PlayerRemoving, function(player: Player)
 		FactoryService.remove(player)
 	end)
+	trove:Add(PrestigeService.perksChanged:Connect(function(player: Player)
+		local _, entry = find(player)
+		if entry then
+			local ids: { string } = {}
+			for id in entry.owned do
+				table.insert(ids, id)
+			end
+			table.sort(ids)
+			local levels: { [string]: number } = table.clone(entry.levels)
+			FactoryService.rebuild(player, ids, levels)
+		end
+	end))
 end
 
 --[[
@@ -120,12 +139,15 @@ function FactoryService.rebuild(player: Player, ownedIds: { string }, levels: { 
 		end
 	end
 	local _, previous = find(player)
+	local effects = PrestigeService.effects(player)
 	local options: FactorySim.Options = {
 		length = FactoryLayout.length(Config.Factory),
 		rate = Config.Tuning.Timing.simRate,
 		tick = if previous then previous.sim.tick else 0,
 		starts = if previous then FactorySim.starts(previous.sim) else nil,
 		golden = Config.Economy.golden,
+		income = effects.income,
+		dropperSpeed = effects.dropperSpeed,
 	}
 	local sim = FactorySim.new(defs, options)
 	local entry: Running
@@ -133,9 +155,18 @@ function FactoryService.rebuild(player: Player, ownedIds: { string }, levels: { 
 		previous.sim = sim
 		previous.owned = owned
 		previous.levels = shownLevels
+		previous.income = effects.income
+		previous.dropperSpeed = effects.dropperSpeed
 		entry = previous
 	else
-		entry = { player = player, sim = sim, owned = owned, levels = shownLevels }
+		entry = {
+			player = player,
+			sim = sim,
+			owned = owned,
+			levels = shownLevels,
+			income = effects.income,
+			dropperSpeed = effects.dropperSpeed,
+		}
 		table.insert(running, entry)
 	end
 	sendState(entry)

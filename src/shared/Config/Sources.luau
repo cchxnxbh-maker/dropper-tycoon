@@ -22,6 +22,7 @@ local Sources: Types.Config = {
 	Assets = require("./Assets"),
 	Strings = require("./Strings"),
 	Buildables = require("./Buildables"),
+	Perks = require("./Perks"),
 }
 
 return Sources
