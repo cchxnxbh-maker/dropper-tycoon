@@ -13,12 +13,15 @@ Files: `src/server/Services/EconomyService.luau`, `src/server/Services/PurchaseS
 EconomyService.getCash(player)                   -- 0 while the save is not loaded
 EconomyService.add(player, amount, reason)       -- up to Economy.maxCash
 EconomyService.trySpend(player, cost, reason)    -- saves at once
+EconomyService.getEarned(player)                 -- cash earned this rebirth cycle (ADR 0028)
+EconomyService.getLifetime(player)               -- cash earned since the first join
+EconomyService.startCycle(player, startCash)     -- rebirth only: cash = startCash, earned = 0
 EconomyService.reset(player)                     -- dev panel only
 EconomyService.cashChanged                       -- signal: (player, cash)
 
 PurchaseService.tryPurchase(player, id)          -- nil when bought, else the reason
 PurchaseService.owns(player, id)
-PurchaseService.reset(player)                    -- dev panel only
+PurchaseService.clear(player, reason)            -- rebirth and dev panel: every machine taken away
 
 Purchase.available(owned, buildables, ids)       -- which pads show
 Purchase.check(request)                          -- nil, or "unknown" | "owned" | "locked" | "tooFar" | "notEnoughCash"
@@ -31,6 +34,10 @@ EconomyService holds each player's cash in memory while they play and writes it 
 `Tuning.Sync.cashSaveSeconds`, at once on every spend, and when the session stops. ProfileStore saves to Roblox on its
 own schedule. The client gets `CashSync` at most `Tuning.Sync.cashPerSecond` times a second, only when cash changed.
 Cash is never negative and never above `Economy.maxCash` (1e15, ADR 0009).
+
+It also counts cash earned in the current rebirth cycle and since the first join: every amount added except a refund
+(ADR 0028). Both are saved and synced with the cash, and PrestigeService reads them for rebirth (see
+`docs/modules/Prestige.md`).
 
 ## Buying a machine or a level
 
@@ -47,7 +54,8 @@ Cash is never negative and never above `Economy.maxCash` (1e15, ADR 0009).
    placed, the pads change and the factory is rebuilt. If saving fails, the cash is refunded.
 
 Level prices: level 2 costs the machine's `levelPrice`, each next level `Economy.levels.priceGrowth` times the one
-before, rounded (`Logic/Levels.luau`).
+before, rounded (`Logic/Levels.luau`). The Bargain Builder perk multiplies machine and level prices
+(`Levels.withDiscount`); the server, the pads and the balance tool all price through it.
 
 ## The client copy
 

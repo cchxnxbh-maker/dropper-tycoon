@@ -142,6 +142,8 @@ export type Economy = {
 	},
 	-- Golden items (ADR 0025): one drop in every `every` from each dropper is worth `multiplier` times as much.
 	golden: { every: number, multiplier: number },
+	-- Rebirth (ADR 0010, ADR 0028): trade the factory for prestige points once this cycle has earned `unlockCash`.
+	rebirth: Rebirth,
 	-- What `lune run balance` holds a fresh factory to. Buying is simulated with no walking time.
 	pacing: {
 		-- Longest wait allowed between two purchases, machines and levels alike.
@@ -150,6 +152,44 @@ export type Economy = {
 		minTotalMinutes: number,
 		maxTotalMinutes: number,
 	},
+}
+
+-- Rebirth rules (ADR 0010, ADR 0028). Every number is a starting value for the balance pass.
+export type Rebirth = {
+	-- Cash this cycle must earn before a rebirth is allowed.
+	unlockCash: number,
+	-- Prestige points in all: floor(pointScale * sqrt(lifetime cash / pointUnit)). A rebirth pays the difference from
+	-- the points already awarded.
+	pointScale: number,
+	pointUnit: number,
+	-- The balance tool's targets: the first rebirth unlocks between these, in simulated minutes with no walking, and
+	-- `cycles` cycles in a row, buying the cheapest perks first, never reach `Economy.maxCash`.
+	firstMinutes: { min: number, max: number },
+	cycles: number,
+}
+
+-- What a perk does (ADR 0028). Each level's value replaces the last one's; perks with the same effect multiply, except
+-- "startCash", which adds.
+--   income: factory income is multiplied by the value.
+--   dropperSpeed: dropper intervals are multiplied by the value (0.9 is 10% shorter).
+--   startCash: each cycle starts with this much cash.
+--   discount: machine and level prices are multiplied by the value.
+--   points: prestige points from a rebirth are multiplied by the value.
+export type PerkEffect = "income" | "dropperSpeed" | "startCash" | "discount" | "points"
+
+-- One perk in the shop (ADR 0010, ADR 0028). Its ID is its file name and is saved with its level, so it never changes.
+-- Its name is `Strings.Perks[<id with a lowercase first letter>]`, and what it does is the same key plus "Info".
+export type PerkDef = {
+	id: string,
+	-- Place in the shop, lowest first.
+	order: number,
+	effect: PerkEffect,
+	-- The effect's value at each level, level 1 first. The perk has as many levels as values.
+	values: { number },
+	-- Prestige points for each level, level 1 first; as many as `values`.
+	costs: { number },
+	-- Another perk that must reach a level before this one can be bought.
+	requires: { perk: string, level: number }?,
 }
 
 -- Active bonuses (ADR 0024): cash drops on the plot, the clicker boost and the parkour course. Every number is a
@@ -383,6 +423,7 @@ export type Config = {
 	Assets: Assets,
 	Strings: Strings,
 	Buildables: { [string]: BuildableDef },
+	Perks: { [string]: PerkDef },
 }
 
 return {}

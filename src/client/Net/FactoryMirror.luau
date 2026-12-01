@@ -41,6 +41,8 @@ local function onFactory(state: ClientStore.Factory)
 		tick = state.tick,
 		starts = state.starts,
 		golden = Config.Economy.golden,
+		income = state.income,
+		dropperSpeed = state.dropperSpeed,
 	})
 	syncTick = state.tick
 	syncTime = state.serverTime

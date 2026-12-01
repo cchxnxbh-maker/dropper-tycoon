@@ -15,7 +15,7 @@ new record that supersedes it.
 | [0007](0007-plain-view-modules-for-ui.md) | UI from plain view modules over a small kit | Accepted | Build plan |
 | [0008](0008-lune-tests-with-in-repo-runner.md) | Lune unit tests with an in-repo runner | Accepted | Build plan |
 | [0009](0009-v1-game-rules.md) | Version 1 game rules | Accepted | Daniel |
-| [0010](0010-prestige-rules.md) | Prestige and rebirth rules | Accepted | Claude's recommendations, accepted by Daniel |
+| [0010](0010-prestige-rules.md) | Prestige and rebirth rules | Accepted; unlock and perk count updated by 0028 | Claude's recommendations, accepted by Daniel |
 | [0011](0011-thin-remote-wrapper.md) | Thin remote wrapper, one definitions file | Accepted | Build plan |
 | [0012](0012-flags-in-code.md) | Flags and tuning in code for v1 | Accepted | Build plan |
 | [0013](0013-private-repo-and-single-place.md) | Private repository and a single place | Accepted | Build plan assumptions |
@@ -33,9 +33,10 @@ new record that supersedes it.
 | [0025](0025-engagement-goals-daily-leaderboard.md) | Golden items, purchase effects, goals, a daily streak, parkour times and a leaderboard, with three new services | Accepted | Daniel picked these from Claude's suggestions; details are Claude's recommendation, accepted by Daniel |
 | [0026](0026-theme.md) | The theme: an ore and gem foundry | Accepted | Daniel, picking Claude's recommendation |
 | [0027](0027-art-built-by-code.md) | Art pass 1: models built by code from config, lighting in the Rojo project | Accepted | Claude's recommendation, accepted by Daniel 2026-12-01 |
+| [0028](0028-rebirth-sooner-and-perk-shop.md) | Rebirth sooner (about 16 minutes), a five-perk shop, perks applied inside the factory sim | Accepted | Daniel asked for rebirth sooner; details are Claude's recommendation, accepted by Daniel |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 
 ## Still open
 
-- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0028 today).
+- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0029 today).

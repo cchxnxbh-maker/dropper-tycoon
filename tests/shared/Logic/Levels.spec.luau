@@ -31,6 +31,17 @@ local buildables = {
 }
 
 describe("Levels", function()
+	it("applies a perk discount to machine and level prices, rounded", function()
+		local discounted = Levels.withDiscount(rules, 0.9)
+		expect(discounted.maxLevel).toBe(rules.maxLevel)
+		expect(Levels.price(buildables.Coal, 1, discounted)).toBe(9)
+		expect(Levels.price(buildables.Coal, 2, discounted)).toBe(14)
+		local priced = table.clone(buildables.Coal)
+		priced.price = 1000
+		expect(Levels.machinePrice(priced, discounted)).toBe(900)
+		expect(Levels.machinePrice(priced, rules)).toBe(1000)
+	end)
+
 	it("treats a machine with no saved level as level 1", function()
 		expect(Levels.of({}, "Coal")).toBe(1)
 		expect(Levels.of({ Coal = 3 }, "Coal")).toBe(3)

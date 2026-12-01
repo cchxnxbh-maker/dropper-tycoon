@@ -4,10 +4,12 @@
 
 local index: { [string]: any } = {
 	RequestBoostClick = require("@self/RequestBoostClick"),
+	RequestBuyPerk = require("@self/RequestBuyPerk"),
 	RequestCollectDrop = require("@self/RequestCollectDrop"),
 	RequestDevCommand = require("@self/RequestDevCommand"),
 	RequestParkourReward = require("@self/RequestParkourReward"),
 	RequestPurchase = require("@self/RequestPurchase"),
+	RequestRebirth = require("@self/RequestRebirth"),
 	RequestTestPing = require("@self/RequestTestPing"),
 }
 

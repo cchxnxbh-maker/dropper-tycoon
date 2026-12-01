@@ -5,7 +5,7 @@
 -- `Config.Factory.padRetrySeconds`, so a machine is bought as soon as the cash is there, and staying on a level pad
 -- keeps buying levels. A pad whose price is more than the player's cash turns grey on their screen until they can pay,
 -- and a green arrow bobs over the cheapest pad they can pay for now (`Purchase.cheapest`).
--- The server decides; this only asks. Pads on other players' plots are hidden for this player.
+-- Prices include the player's Bargain Builder perk (ADR 0028). The server decides; this only asks. Pads on other players' plots are hidden for this player.
 --
 -- Streaming-safe: pads are bound when a part tagged `PurchasePad` streams in and dropped when it leaves.
 --
@@ -25,7 +25,9 @@ local CheapestArrow = require(script.Parent.Parent.Views.CheapestArrow)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ClientStore = require(script.Parent.Parent.Net.ClientStore)
 local Config = require(Shared:WaitForChild("Config"))
+local Levels = require(Shared:WaitForChild("Logic"):WaitForChild("Levels"))
 local NumberFormat = require(Shared:WaitForChild("Logic"):WaitForChild("NumberFormat"))
+local Perks = require(Shared:WaitForChild("Logic"):WaitForChild("Perks"))
 local Purchase = require(Shared:WaitForChild("Logic"):WaitForChild("Purchase"))
 local PurchasePad = require(script.Parent.Parent.Views.PurchasePad)
 local Remotes = require(Shared:WaitForChild("Network"):WaitForChild("Remotes"))
@@ -59,13 +61,20 @@ local function nameOf(id: string): string
 	return Config.Strings.Buildables[key] or id
 end
 
+-- The price rules the server uses for this player: the level rules with their perk discount.
+local function rules(): Levels.Rules
+	local prestige: ClientStore.Prestige? = ClientStore.get("prestige")
+	local discount = Perks.effects(if prestige then prestige.perks else {}, Config.Perks).discount
+	return Levels.withDiscount(Config.Economy.levels, discount)
+end
+
 -- What a pad's label says: the machine, or its next level, and the price, from the last factory state.
 local function labelOf(id: string): (string, string)
 	local strings = Config.Strings.Purchase
 	local state = ClientStore.get("factory") :: ClientStore.Factory?
 	local owned = if state then state.owned else {}
 	local levels = if state then state.levels else {}
-	local offer = Purchase.offer(id, owned, levels, Config.Buildables, Config.Economy.levels)
+	local offer = Purchase.offer(id, owned, levels, Config.Buildables, rules())
 	local name = nameOf(id)
 	if offer == nil then
 		return name, ""
@@ -89,8 +98,9 @@ local function recolor()
 	local levels = if state then state.levels else {}
 	local offers: { Purchase.Offer } = {}
 	local padOf: { [string]: BasePart } = {}
+	local priceRules = rules()
 	for pad, id in ownPads do
-		local offer = Purchase.offer(id, owned, levels, Config.Buildables, Config.Economy.levels)
+		local offer = Purchase.offer(id, owned, levels, Config.Buildables, priceRules)
 		local affordable = offer == nil or cash >= offer.price
 		if offer then
 			table.insert(offers, offer)
@@ -209,6 +219,7 @@ function PadController.start()
 		shown.bob(os.clock())
 	end)
 	trove:Add(ClientStore.changed("factory", relabel))
+	trove:Add(ClientStore.changed("prestige", relabel))
 	trove:Connect(CollectionService:GetInstanceAddedSignal(WorldKeys.Tags.PurchasePad), bind)
 	trove:Connect(CollectionService:GetInstanceRemovedSignal(WorldKeys.Tags.PurchasePad), unbind)
 	for _, pad in CollectionService:GetTagged(WorldKeys.Tags.PurchasePad) do

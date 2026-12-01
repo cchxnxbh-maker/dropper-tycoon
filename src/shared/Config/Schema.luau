@@ -4,7 +4,7 @@
 -- Type analysis already catches a missing or misspelled field. These rules catch what types cannot: numbers out of
 -- range, unknown log levels, a malformed version, registry entries whose ID does not match their file, plots that would
 -- overlap, machine params that break their kind's rule, requirements that are missing or loop, machines without a
--- name, and a factory that does not fit on the plot. The loader runs them at startup in Roblox, and
+-- name, a factory that does not fit on the plot, and perks whose levels, costs or requirement do not add up. The loader runs them at startup in Roblox, and
 -- `lune run validate-config` runs them in the check, so a bad value fails both places with the same message.
 --
 -- State owned: none. The ranges below are limits on what is sensible, not tuning values.
@@ -18,6 +18,7 @@ local KindTypes = require("../Logic/KindTypes")
 local Kinds = require("../Logic/Kinds")
 local Log = require("../Util/Log")
 local ParkourLayout = require("../Logic/ParkourLayout")
+local Perks = require("../Logic/Perks")
 local PlotArt = require("../Logic/PlotArt")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
@@ -289,6 +290,16 @@ local rules = Validate.record({
 			every = Validate.number({ integer = true, min = 2, max = 10000 }),
 			multiplier = Validate.number({ min = 1, max = 1000 }),
 		}),
+		rebirth = Validate.record({
+			unlockCash = Validate.number({ min = 1, max = 1e15 }),
+			pointScale = Validate.number({ min = 0.01, max = 1e6 }),
+			pointUnit = Validate.number({ min = 1, max = 1e15 }),
+			firstMinutes = Validate.record({
+				min = Validate.number({ min = 0, max = 10000 }),
+				max = Validate.number({ min = 1, max = 10000 }),
+			}),
+			cycles = Validate.number({ integer = true, min = 1, max = 100 }),
+		}),
 		pacing = Validate.record({
 			maxWaitSeconds = Validate.number({ min = 1, max = 86400 }),
 			minTotalMinutes = Validate.number({ min = 0, max = 10000 }),
@@ -388,6 +399,18 @@ local rules = Validate.record({
 		pad = Validate.optional(point),
 		levelPrice = Validate.optional(Validate.number({ min = 0, max = 1e15 })),
 	})),
+	-- Each perk's levels, costs and requirement are checked across fields by `Perks.problems`, after these pass.
+	Perks = Validate.registry(Validate.record({
+		id = Validate.string({ pattern = "^%u%w*$", hint = "like IncomeBoost (PascalCase)", maxLength = 40 }),
+		order = Validate.number({ integer = true, min = 1, max = 1000 }),
+		effect = Validate.string({ oneOf = Perks.EFFECTS :: { string } }),
+		values = Validate.list(Validate.number({ min = 0.01, max = 1e15 })),
+		costs = Validate.list(Validate.number({ integer = true, min = 1, max = 1e9 })),
+		requires = Validate.optional(Validate.record({
+			perk = Validate.string({ pattern = "^%u%w*$", hint = "a perk ID", maxLength = 40 }),
+			level = Validate.number({ integer = true, min = 1, max = 100 }),
+		})),
+	})),
 })
 
 local Schema = {}
@@ -410,6 +433,13 @@ function Schema.validate(sources: any): { string }
 		end
 		for _, problem in FactoryLayout.problems(sources.Factory, sources.Plots, sources.Buildables, ids) do
 			table.insert(problems, problem)
+		end
+		for _, problem in Perks.problems(sources.Perks, sources.Strings.Perks) do
+			table.insert(problems, problem)
+		end
+		local rebirth = sources.Economy.rebirth
+		if rebirth.firstMinutes.min > rebirth.firstMinutes.max then
+			table.insert(problems, "Economy.rebirth.firstMinutes: min is more than max")
 		end
 		for _, problem in ParkourLayout.problems(sources.Bonus, sources.Plots) do
 			table.insert(problems, problem)

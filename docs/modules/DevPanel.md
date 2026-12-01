@@ -28,5 +28,7 @@ checks access, runs it, logs `[Dev] command ran` and sends the new state. After 
 | `AddTestCounter` | Adds one to `dev.testCounter` in the save. The Phase 0 exit test checks it survives a rejoin |
 | `GiveCash` | Adds `Config.Economy.devCashGift` cash. Studio and the Dev place only |
 | `ResetFactory` | Takes every machine away and sets cash to 0, so the start can be played again. Studio and the Dev place only |
+| `FillRebirth` | Adds `Economy.rebirth.unlockCash` cash, which counts as earned, so a rebirth can be tested at once. Studio and the Dev place only (ADR 0028) |
+| `ResetPrestige` | Forgets every prestige point, perk and rebirth; cash and machines stay. Studio and the Dev place only (ADR 0028) |
 
 The owner sees the panel on Live too, so every command must be safe to run there, or check `game.PlaceId` itself.

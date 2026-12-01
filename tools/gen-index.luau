@@ -12,10 +12,11 @@ local fs = require("@lune/fs")
 local indexfile = require("./lib/indexfile")
 
 -- Every registry folder: config registries, one handler file per client request, one file per dev command, the save
--- migrations, one stored save fixture per past schema version, and one file per machine kind. Perks and Modifiers join
--- here when those systems arrive.
+-- migrations, one stored save fixture per past schema version, one file per machine kind, and the perks (ADR 0028).
+-- Modifiers join here when that system arrives.
 local FOLDERS = {
 	"src/shared/Config/Buildables",
+	"src/shared/Config/Perks",
 	"src/shared/Logic/Kinds",
 	"src/server/Net/Handlers",
 	"src/server/DevCommands",

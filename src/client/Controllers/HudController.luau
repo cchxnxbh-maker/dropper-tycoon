@@ -7,7 +7,8 @@
 --
 -- It also runs the HUD's bonus parts (ADR 0024): the Boost button sends each click to the server and shows the meter
 -- or the time the boost has left, a line says when the parkour reward is ready (or, mid-climb, the running timer), and
--- a message shows each bonus paid, goal done, daily reward and climb time (ADR 0025).
+-- a message shows each bonus paid, goal done, daily reward and climb time (ADR 0025), and each rebirth and perk bought
+-- (ADR 0028).
 --
 -- State owned: the HUD's ScreenGui and view.
 --
@@ -161,6 +162,20 @@ function HudController.startBonuses(view: Hud.View)
 	end))
 	trove:Add(ClientNet.on(Remotes.GoalDone, function(payload: { id: string, amount: number })
 		view.toast(Text.format(Config.Strings.Goals.done, { amount = NumberFormat.cash(payload.amount) }))
+	end))
+	local rebirth = Config.Strings.Rebirth
+	trove:Add(ClientNet.on(Remotes.Reborn, function(payload: { points: number })
+		view.toast(Text.format(rebirth.reborn, { points = payload.points }))
+	end))
+	trove:Add(ClientNet.on(Remotes.PerkBought, function(payload: { perkId: string, level: number })
+		local key = string.lower(string.sub(payload.perkId, 1, 1)) .. string.sub(payload.perkId, 2)
+		local name = Config.Strings.Perks[key] or payload.perkId
+		view.toast(Text.format(rebirth.perkBought, { name = name, level = payload.level }))
+	end))
+	trove:Add(ClientNet.on(Remotes.PerkRefused, function(payload: { perkId: string, reason: string })
+		if payload.reason == "notEnoughPoints" then
+			view.toast(rebirth.notEnoughPoints)
+		end
 	end))
 	trove:Add(ClientNet.on(Remotes.DailyPaid, function(payload: { day: number, amount: number })
 		view.toast(

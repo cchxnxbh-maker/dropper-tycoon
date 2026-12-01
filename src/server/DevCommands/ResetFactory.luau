@@ -22,7 +22,7 @@ return {
 		if not RunService:IsStudio() and game.PlaceId ~= Config.Build.devPlaceId then
 			return false
 		end
-		local machines = PurchaseService.reset(player)
+		local machines = PurchaseService.clear(player, "devReset")
 		local cash = EconomyService.reset(player)
 		local goals = GoalService.reset(player)
 		local daily = DailyService.reset(player)

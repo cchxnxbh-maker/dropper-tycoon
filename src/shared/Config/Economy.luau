@@ -1,5 +1,5 @@
 --!strict
--- Economy: cash rules (plan section 5.1, ADR 0009). Rebirth, prestige points and offline earnings join in Phase 2.
+-- Economy: cash rules (plan section 5.1, ADR 0009) and rebirth (ADR 0010, ADR 0028). Offline earnings join in Phase 2.
 -- Every number here is a starting value for the balance pass.
 -- Ranges are checked by `Config/Schema.luau`. Read it through `Config`, which validates and freezes it.
 --
@@ -27,6 +27,20 @@ local Economy: Types.Economy = {
 	golden = {
 		every = 25,
 		multiplier = 10,
+	},
+	-- Rebirth (ADR 0010, ADR 0028): Claude's recommendations, accepted by Daniel, with the unlock moved earlier at his
+	-- request. A rebirth is allowed once this cycle has earned `unlockCash`. Income grows fast once tier 1 is complete,
+	-- so this lands the first rebirth a couple of minutes after the last machine: 16.5 minutes in the balance tool.
+	-- Points in all are floor(pointScale * sqrt(lifetime cash / pointUnit)); the unit is a fifth of the unlock, so the
+	-- first rebirth pays about 22 points, enough for two or three perk levels.
+	rebirth = {
+		unlockCash = 2000000000,
+		pointScale = 10,
+		pointUnit = 400000000,
+		-- `lune run balance` fails when the first rebirth unlocks outside these minutes, or when any of `cycles` cycles
+		-- in a row reaches `maxCash`.
+		firstMinutes = { min = 15, max = 20 },
+		cycles = 10,
 	},
 	-- Pacing targets the balance tool checks on every run of the check (plan section 5.2, ADR 0022). Starting values.
 	pacing = {

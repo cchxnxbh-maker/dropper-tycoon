@@ -15,11 +15,13 @@
 --     ServerNet.send(player, Remotes.TestPong, { label = "hello", serverTime = os.time() })
 
 local Net = require("./Net")
+local Perks = require("../Logic/Perks")
 local Purchase = require("../Logic/Purchase")
 local Validate = require("../Logic/Validate")
 
 local buildableId = Validate.string({ pattern = "^%u%w*$", hint = "like CoalDropper (PascalCase)", maxLength = 40 })
 local goalId = Validate.string({ pattern = "^%u%w*$", hint = "like FirstLevel (PascalCase)", maxLength = 40 })
+local perkId = Validate.string({ pattern = "^%u%w*$", hint = "like IncomeBoost (PascalCase)", maxLength = 40 })
 local idMap = function(valueRule: Validate.Rule): Validate.Rule
 	return Validate.map(buildableId, valueRule)
 end
@@ -181,6 +183,9 @@ local Remotes = Net.define({
 	CashSync = Net.toClient({
 		payload = Validate.record({
 			cash = Validate.number({ min = 0 }),
+			-- Cash earned this rebirth cycle and since the first join (ADR 0028), for the rebirth button.
+			earned = Validate.number({ min = 0 }),
+			lifetime = Validate.number({ min = 0 }),
 			-- `workspace:GetServerTimeNow()` when it was sent, so the client predicts from the right moment.
 			serverTime = Validate.number({ min = 0 }),
 		}),
@@ -196,6 +201,52 @@ local Remotes = Net.define({
 			tick = Validate.number({ integer = true, min = 0 }),
 			serverTime = Validate.number({ min = 0 }),
 			incomeRate = Validate.number({ min = 0 }),
+			-- The perk effects the server sim runs with (ADR 0028), so the client's copy runs the same.
+			income = Validate.number({ min = 0 }),
+			dropperSpeed = Validate.number({ min = 0 }),
+		}),
+	}),
+	-- The player pressed Rebirth on the rebirth screen (ADR 0028). The server checks the cycle has earned enough.
+	RequestRebirth = Net.toServer({
+		payload = Validate.record({}),
+		rate = { burst = 2, perSecond = 0.5 },
+		example = {},
+	}),
+	-- The player pressed a perk's buy button in the perk shop. The server checks the perk, its requirement and the
+	-- points; the client never says a cost.
+	RequestBuyPerk = Net.toServer({
+		payload = Validate.record({ perkId = perkId }),
+		rate = { burst = 4, perSecond = 2 },
+		example = { perkId = "IncomeBoost" },
+	}),
+	-- A perk purchase did not happen, and why (`Logic/Perks.luau`).
+	PerkRefused = Net.toClient({
+		payload = Validate.record({
+			perkId = perkId,
+			reason = Validate.string({ oneOf = Perks.REASONS :: { string } }),
+		}),
+	}),
+	-- The player's prestige (ADR 0028): unspent points, points awarded so far, rebirths and perk levels. Sent on join
+	-- and after every rebirth and perk purchase.
+	PrestigeState = Net.toClient({
+		payload = Validate.record({
+			points = Validate.number({ integer = true, min = 0 }),
+			awarded = Validate.number({ integer = true, min = 0 }),
+			rebirths = Validate.number({ integer = true, min = 0 }),
+			perks = Validate.map(perkId, Validate.number({ integer = true, min = 1 })),
+		}),
+	}),
+	-- The player just rebirthed and was paid `points`.
+	Reborn = Net.toClient({
+		payload = Validate.record({
+			points = Validate.number({ integer = true, min = 0 }),
+		}),
+	}),
+	-- The player just bought a perk level.
+	PerkBought = Net.toClient({
+		payload = Validate.record({
+			perkId = perkId,
+			level = Validate.number({ integer = true, min = 1 }),
 		}),
 	}),
 })

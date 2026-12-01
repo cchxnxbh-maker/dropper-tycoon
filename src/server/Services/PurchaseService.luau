@@ -7,6 +7,8 @@
 -- machine's next level. It goes ahead only when `Logic/Purchase` agrees: the machine exists, it or its next level is
 -- for sale, the character stands at its pad and the cash is there. Then the cash is spent, the machine or level is
 -- saved, the pads change and the factory is rebuilt. If saving fails after the cash was spent, the cash is given back.
+-- Prices include the player's Bargain Builder perk (ADR 0028). After a rebirth, every machine and level is taken away
+-- and the factory starts again from nothing.
 --
 -- State owned: the `factory.owned` and `factory.levels` sections of every save (through DataService.mutate).
 --
@@ -24,8 +26,10 @@ local DataService = require(script.Parent.DataService)
 local EconomyService = require(script.Parent.EconomyService)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
 local FactoryService = require(script.Parent.FactoryService)
+local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local PlotService = require(script.Parent.PlotService)
+local PrestigeService = require(script.Parent.PrestigeService)
 local Purchase = require(ReplicatedStorage.Shared.Logic.Purchase)
 local Remotes = require(ReplicatedStorage.Shared.Network.Remotes)
 local ServerNet = require(script.Parent.Parent.Net.ServerNet)
@@ -80,9 +84,14 @@ local function ownedList(owned: { [string]: boolean }): { string }
 	return list
 end
 
+-- The price rules for the player: the level rules with their perk discount.
+local function rulesOf(player: Player): Levels.Rules
+	return Levels.withDiscount(Config.Economy.levels, PrestigeService.effects(player).discount)
+end
+
 local function refreshPads(player: Player, owned: { [string]: boolean }, levels: { [string]: number })
 	local defs: { Types.BuildableDef } = {}
-	for _, offer in Purchase.offers(owned, levels, Config.Buildables, ids, Config.Economy.levels) do
+	for _, offer in Purchase.offers(owned, levels, Config.Buildables, ids, rulesOf(player)) do
 		table.insert(defs, Config.Buildables[offer.id])
 	end
 	PlotService.showPads(player, defs)
@@ -126,6 +135,11 @@ function PurchaseService.init() end
 ]]
 function PurchaseService.start()
 	trove:Add(PlotService.plotAssigned:Connect(setUp))
+	trove:Add(PrestigeService.reborn:Connect(function(player: Player)
+		if not PurchaseService.clear(player, "rebirth") then
+			Log.error(TAG, "rebirth could not clear the factory", { userId = player.UserId })
+		end
+	end))
 	for _, player in Players:GetPlayers() do
 		if PlotService.getPlot(player) then
 			setUp(player)
@@ -159,13 +173,14 @@ function PurchaseService.tryPurchase(player: Player, id: string): string?
 		return "failed"
 	end
 	local levels = levelsOf(player)
+	local rules = rulesOf(player)
 	local reason = Purchase.check({
 		id = id,
 		owned = owned,
 		levels = levels,
 		cash = EconomyService.getCash(player),
 		buildables = Config.Buildables,
-		rules = Config.Economy.levels,
+		rules = rules,
 		distance = if def then distanceToPad(player, def) else 0,
 		radius = FactoryLayout.padRadius(Config.Factory),
 	})
@@ -177,7 +192,7 @@ function PurchaseService.tryPurchase(player: Player, id: string): string?
 		ServerNet.send(player, Remotes.PurchaseRefused, { buildableId = id, reason = reason })
 		return reason
 	end
-	local offer = Purchase.offer(id, owned, levels, Config.Buildables, Config.Economy.levels) :: Purchase.Offer
+	local offer = Purchase.offer(id, owned, levels, Config.Buildables, rules) :: Purchase.Offer
 	if not EconomyService.trySpend(player, offer.price, if offer.upgrade then "level" else "purchase") then
 		return "failed"
 	end
@@ -206,13 +221,14 @@ function PurchaseService.tryPurchase(player: Player, id: string): string?
 end
 
 --[[
-	Takes every machine away and starts the factory from nothing. For the dev panel's reset only; cash is reset by
-	EconomyService.
+	Takes every machine away and starts the factory from nothing. For a rebirth and the dev panel's reset; cash is
+	reset by EconomyService.
 	@param player whose factory
+	@param reason a short word for the log, such as "rebirth"
 	@return true when done; false when the save could not take the change
 ]]
-function PurchaseService.reset(player: Player): boolean
-	local ok = DataService.mutate(player, "devReset", function(data)
+function PurchaseService.clear(player: Player, reason: string): boolean
+	local ok = DataService.mutate(player, reason, function(data)
 		data.factory.owned = {}
 		data.factory.levels = {}
 	end)

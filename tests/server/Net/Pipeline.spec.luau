@@ -107,10 +107,12 @@ describe("Pipeline", function()
 		})
 		expect(pipeline.unhandled()).toEqual({
 			"RequestBoostClick",
+			"RequestBuyPerk",
 			"RequestCollectDrop",
 			"RequestDevCommand",
 			"RequestParkourReward",
 			"RequestPurchase",
+			"RequestRebirth",
 			"RequestTestPing",
 		})
 		pipeline.handle("RequestTestPing", function()
@@ -121,10 +123,12 @@ describe("Pipeline", function()
 		expect(result.strikes).toBe(0)
 		expect(pipeline.unhandled()).toEqual({
 			"RequestBoostClick",
+			"RequestBuyPerk",
 			"RequestCollectDrop",
 			"RequestDevCommand",
 			"RequestParkourReward",
 			"RequestPurchase",
+			"RequestRebirth",
 		})
 	end)
 
@@ -228,6 +232,8 @@ describe("Abuse suite (generated from Remotes.luau)", function()
 			`RequestDevCommand: {cases[first].name}: expected a payload rejection, got accepted`,
 			"RequestBoostClick: spam let 100 through, the limit allows 11",
 			"RequestBoostClick: spam was never rate limited",
+			"RequestBuyPerk: spam let 100 through, the limit allows 3",
+			"RequestBuyPerk: spam was never rate limited",
 			"RequestCollectDrop: spam let 100 through, the limit allows 3",
 			"RequestCollectDrop: spam was never rate limited",
 			"RequestDevCommand: spam let 100 through, the limit allows 4",
@@ -236,6 +242,8 @@ describe("Abuse suite (generated from Remotes.luau)", function()
 			"RequestParkourReward: spam was never rate limited",
 			"RequestPurchase: spam let 100 through, the limit allows 5",
 			"RequestPurchase: spam was never rate limited",
+			"RequestRebirth: spam let 100 through, the limit allows 1",
+			"RequestRebirth: spam was never rate limited",
 			"RequestTestPing: spam let 100 through, the limit allows 4",
 			"RequestTestPing: spam was never rate limited",
 		})

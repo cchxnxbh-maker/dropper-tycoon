@@ -35,10 +35,11 @@ function DevPanel.mount(parent: Instance, actions: Actions): View
 	local strings = Config.Strings.DevPanel
 	local trove = Trove.new()
 
-	-- Each row is about a twentieth of the screen high, so the panel grows with the number of buttons.
+	-- Each row is about a thirteenth of the screen high, so the panel grows with the number of buttons and the text
+	-- has room.
 	local rows = 2 + #actions.buttons
 	local panel = trove:Add(Widgets.panel({
-		size = UDim2.fromScale(0.16, 0.065 * rows),
+		size = UDim2.fromScale(0.16, 0.078 * rows),
 		position = UDim2.fromScale(0.01, 0.5),
 		anchor = Vector2.new(0, 0.5),
 	}))
