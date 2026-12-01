@@ -1,6 +1,6 @@
 # 0010. Prestige and rebirth rules
 
-- **Status:** Accepted
+- **Status:** Accepted; the unlock target, `pointUnit` and the perks built first are updated by ADR 0028
 - **Date:** 2026-11-27
 - **Decided by:** Claude's recommendations, accepted by Daniel. These are not Daniel's own design, and every number is a
   starting value for the first balance pass.

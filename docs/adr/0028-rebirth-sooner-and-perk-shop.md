@@ -1,9 +1,9 @@
 # 0028. Rebirth sooner, a five-perk shop, and how perks reach the game
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 - **Decided by:** Daniel asked for rebirth sooner, at about 15 to 20 minutes (2026-11-28 engagement notes, confirmed
-  2026-12-01). The details are Claude's recommendation, waiting for Daniel's playtest.
+  2026-12-01). The details are Claude's recommendation, accepted by Daniel after his playtest (2026-12-01).
 
 ## Context
 
