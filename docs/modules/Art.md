@@ -10,6 +10,7 @@ ADR 0027 (how the art is built).
 ```luau
 MachineArt.pieces(def, Config.Factory, Config.Art)   -- the named parts of one machine, in plot studs
 Scenery.pieces(Config.Art, Config.Plots)             -- every part of the valley, in world studs
+PlotArt.pieces(Config.Art, Config.Plots)             -- every part of one plot's floor, in plot studs
 Scenery.problems(Config.Art)                         -- art values that cannot work together (run by validate-config)
 Builder.box(piece, pivot, parent)                    -- one part from a piece: shape, material, turn, light, solidity
 ```
@@ -32,6 +33,14 @@ Items are tilted cubes in their dropper's colour that turn as they ride (`Art.it
 of `Art.items.materials` (slate, raw ore) until they have passed `refinedAfter` upgraders, then the second (metal),
 then the third (foil) after `polishedAfter`. Golden items
 stay gold neon with sparkles.
+
+## The plot floor
+
+`PlotArt.pieces` lays a factory floor on each plot's slab: `platesPerSide` squared steel tread plates
+(`plateMaterial`, a checker of `plateColors`) with `plateGap` seams where the dark slab (`Plots.colors.base`) shows
+through, inside a band `trimWidth` wide of dark metal (`hazardDark`) striped yellow (`colors.trim`) every
+`stripeLength`, and a yellow bollard with a dark cap on each corner. `PlotArt.problems` fails the check when the band
+leaves no room for plates or the seams are wider than a plate.
 
 ## The valley
 

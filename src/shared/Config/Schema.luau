@@ -18,6 +18,7 @@ local KindTypes = require("../Logic/KindTypes")
 local Kinds = require("../Logic/Kinds")
 local Log = require("../Util/Log")
 local ParkourLayout = require("../Logic/ParkourLayout")
+local PlotArt = require("../Logic/PlotArt")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
 local Scenery = require("../Logic/Scenery")
@@ -182,7 +183,18 @@ local rules = Validate.record({
 			lightRange = studs,
 			lightBrightness = Validate.number({ min = 0, max = 10 }),
 		}),
-		plot = Validate.record({ trimWidth = small }),
+		plot = Validate.record({
+			trimWidth = small,
+			stripeLength = small,
+			hazardDark = color,
+			platesPerSide = Validate.number({ integer = true, min = 1, max = 40 }),
+			plateThickness = small,
+			plateGap = small,
+			plateColors = Validate.list(color),
+			plateMaterial = material,
+			bollardSize = small,
+			bollardHeight = small,
+		}),
 		items = Validate.record({
 			materials = Validate.list(material),
 			refinedAfter = Validate.number({ integer = true, min = 1, max = 50 }),
@@ -386,6 +398,9 @@ function Schema.validate(sources: any): { string }
 			table.insert(problems, problem)
 		end
 		for _, problem in ParkourLayout.problems(sources.Bonus, sources.Plots) do
+			table.insert(problems, problem)
+		end
+		for _, problem in PlotArt.problems(sources.Art, sources.Plots) do
 			table.insert(problems, problem)
 		end
 		for _, problem in Scenery.problems(sources.Art) do

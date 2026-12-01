@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
+local PlotArt = require(ReplicatedStorage.Shared.Logic.PlotArt)
 local PlotLayout = require(ReplicatedStorage.Shared.Logic.PlotLayout)
 local Scenery = require(ReplicatedStorage.Shared.Logic.Scenery)
 local WorldKeys = require(ReplicatedStorage.Shared.Util.WorldKeys)
@@ -70,22 +71,9 @@ function Builder.plot(slot: PlotLayout.Slot, folder: Folder): Plot
 	)
 	base.Material = Enum.Material.Concrete
 	model.PrimaryPart = base
-	-- Yellow trim round the floor's edge (ADR 0027): one strip along each side, lying on the floor.
-	local trim = Config.Art.plot.trimWidth
-	local edge = shape.baseSize / 2 - trim / 2
-	for side = 1, 4 do -- const: a square floor has four sides
-		local along = side <= 2
-		local offset = if side % 2 == 1 then edge else -edge
-		local strip = part(
-			`Trim{side}`,
-			if along
-				then Vector3.new(shape.baseSize, shape.padThickness, trim)
-				else Vector3.new(trim, shape.padThickness, shape.baseSize - 2 * trim),
-			pivot * CFrame.new(if along then 0 else offset, shape.padThickness / 2, if along then offset else 0),
-			Config.Art.colors.trim,
-			model
-		)
-		strip.Material = Enum.Material.Metal
+	-- The factory floor on the slab (ADR 0027): steel plates inside a hazard-striped band.
+	for _, piece in PlotArt.pieces(Config.Art, shape) do
+		Builder.box(piece, pivot, model)
 	end
 
 	local spawnCFrame = pivot * CFrame.new(0, 0, front + shape.spawnInset)

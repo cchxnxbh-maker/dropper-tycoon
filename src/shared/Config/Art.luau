@@ -26,7 +26,7 @@ local Art: Types.Art = {
 		steel = "#6E7681",
 		-- The collector's furnace.
 		brick = "#8A4E3B",
-		-- The yellow trim round each plot's concrete floor (the floor's own colour is `Plots.colors.base`).
+		-- The yellow of the hazard stripes round each plot's floor (the seams between its plates show `Plots.colors.base`).
 		trim = "#E8B023",
 		-- The valley the plots stand in.
 		ground = "#5A8A3C",
@@ -101,9 +101,22 @@ local Art: Types.Art = {
 		lightRange = 14,
 		lightBrightness = 2,
 	},
+	-- Each plot's floor (`Logic/PlotArt`): a factory floor of steel tread plates in a checker of two greys, with dark
+	-- seams between them, inside a band of yellow and black hazard stripes, with a striped bollard at each corner.
 	plot = {
-		-- Width of the yellow trim round the plot's edge.
-		trimWidth = 1,
+		-- Width of the hazard band round the plot's edge, and the length of each stripe along it.
+		trimWidth = 2.5,
+		stripeLength = 4,
+		hazardDark = "#202226",
+		-- The plates: how many along each side, how thick, the seam between two, and their two colours.
+		platesPerSide = 8,
+		plateThickness = 0.2,
+		plateGap = 0.4,
+		plateColors = { "#646B73", "#575E66" },
+		plateMaterial = "DiamondPlate",
+		-- The bollards at the corners: how wide and how tall.
+		bollardSize = 1.4,
+		bollardHeight = 3,
 	},
 	items = {
 		-- The material of an item at each stage: raw ore, refined, polished. Roblox material names.

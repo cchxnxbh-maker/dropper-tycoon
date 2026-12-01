@@ -18,7 +18,7 @@ empty: plots, machines and the parkour course are all built by code from config 
    dropper is a steel hopper on an arm with a glowing band and a lump of ore; a conveyor is a frame, a rubber belt and
    two rails that leave room at the bends; an upgrader is an arch with a glowing curtain; a collector is a brick
    furnace with lava and a chimney. `Logic/Scenery.luau` builds the valley: grass ground over the baseplate, a paved
-   plaza, a path with lamps to each plot, trees and rocks from a fixed seed, and (`Logic/Horizon.luau`) green hills and snowy mountains beyond. Both are pure
+   plaza, a path with lamps to each plot, trees and rocks from a fixed seed, and (`Logic/Horizon.luau`) green hills and snowy mountains beyond. `Logic/PlotArt.luau` lays each plot's floor: steel tread plates inside a hazard-striped band. All are pure
    Luau, so Lune tests positions, names and materials.
 2. **Every look value is in the new `Config/Art.luau`**, the theme file: shared colours, sizes, lights, scenery counts,
    item materials, the UI's colours and fonts, and each machine's colour in `accents` by ID. The check fails when a
