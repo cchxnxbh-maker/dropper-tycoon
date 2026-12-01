@@ -303,6 +303,64 @@ function Scenery.pieces(art: Types.Art, plots: Types.Plots): { Box }
 	return boxes
 end
 
+export type Terrain = { grass: Box, clearings: { Box } }
+
+--[[
+	Where the terrain grass goes (ADR 0027): one slab of it over the whole valley, and the places to clear it from again,
+	so no blade pokes through a plot, a path or the plaza. A clearing is a block, or for the plaza an upright cylinder
+	(`shape` "Cylinder", its axis along its own x and stood up by `rz`). All are in world studs.
+	@param art the art config
+	@param plots the plot config, for where the plots are
+	@return the grass slab and the clearings
+]]
+function Scenery.terrain(art: Types.Art, plots: Types.Plots): Terrain
+	local scenery = art.scenery
+	local top = scenery.groundLift + scenery.terrainLift
+	local depth = scenery.terrainDepth
+	local margin = scenery.terrainMargin
+	-- Clearings reach well above the grass's top and below its bottom, so they take every voxel in their footprint.
+	local tall = 4 * depth -- const: a clearing's height as a multiple of the grass's depth; anything over 2 works
+	local slots = PlotLayout.ring(plots.count, plots.ringRadius)
+	local clearings: { Box } = {}
+	for _, slot in slots do
+		local plot = piece(
+			`Plot{slot.index}`,
+			slot.x,
+			top,
+			slot.z,
+			plots.baseSize + 2 * margin,
+			tall,
+			plots.baseSize + 2 * margin,
+			art.colors.ground
+		)
+		plot.ry = math.deg(slot.yaw)
+		table.insert(clearings, plot)
+	end
+	for index, path in paths(art, plots, slots) do
+		local dx, dz = path.bx - path.ax, path.bz - path.az
+		local made = piece(
+			`Path{index}`,
+			(path.ax + path.bx) / 2,
+			top,
+			(path.az + path.bz) / 2,
+			scenery.pathWidth + 2 * margin,
+			tall,
+			math.sqrt(dx * dx + dz * dz),
+			art.colors.ground
+		)
+		made.ry = math.deg(math.atan2(dx, dz))
+		table.insert(clearings, made)
+	end
+	table.insert(
+		clearings,
+		column("Plaza", 0, top - tall / 2, 0, 2 * (scenery.plazaRadius + margin), tall, art.colors.ground)
+	)
+	local grass =
+		piece("Grass", 0, top - depth / 2, 0, scenery.groundSize, depth, scenery.groundSize, art.colors.ground)
+	grass.material = "Grass"
+	return { grass = grass, clearings = clearings }
+end
+
 --[[
 	Checks the scenery rules that span several fields, which a per-field range cannot.
 	@param art the art config

@@ -2,7 +2,7 @@
 -- Art: how the world, the plots and the machines look (Phase 2 art pass, ADR 0027). The theme is an ore and gem
 -- foundry (ADR 0026): dark steel machines with a glowing band in each machine's own colour (`accents`), rubber belts
 -- between hazard-yellow rails, brick furnaces full of lava, on concrete plots in a grassy valley ringed by green hills
--- under snowy low-poly mountains and a cloudy sky.
+-- under snowy mountains and a cloudy sky.
 -- Every model is built by code from these numbers (`Logic/MachineArt.luau`, `Logic/Scenery.luau`), and the UI takes
 -- its colours and fonts from `ui`. This file is the theme: nothing here changes how the game plays, and no gameplay
 -- file holds a look, so a new theme is a new copy of this file plus new model code (ADR 0027). Distances are in studs. Colours are hex strings so the file stays plain data that Lune can read.
@@ -128,27 +128,20 @@ local Art: Types.Art = {
 		-- How far an item turns as it travels, in degrees per stud, so the belt looks alive.
 		spinPerStud = 12,
 	},
-	-- What grows on the valley's grass (`Logic/Meadow`), so it is a meadow rather than one flat green: patches of other
-	-- greens lying on it, tufts of taller grass, and clusters of small flowers, from `spread.min` to `.max` from the
-	-- middle of the map. Tufts and flowers keep clear of the plots, paths and plaza; patches lie under them.
+	-- Flowers on the valley's grass (`Logic/Meadow`): clusters of small flowers on stems, from `spread.min` to `.max`
+	-- from the middle of the map, kept clear of the plots, paths and plaza.
 	meadow = {
 		seed = 11,
 		spread = { min = 70, max = 620 },
-		patches = 90,
-		patchSize = { min = 14, max = 40 },
-		patchColors = { "#6A9E45", "#4E8236", "#77A852", "#5C8F3A" },
-		patchMaterials = { "Grass", "LeafyGrass" },
-		tufts = 220,
-		tuftHeight = { min = 1.4, max = 2.6 },
-		tuftColors = { "#3F7A2C", "#4D8B35", "#5C9A40" },
-		flowerClusters = 60,
+		flowerClusters = 70,
 		flowersPerCluster = 5,
 		clusterRadius = 2.5,
-		flowerSize = 0.6,
-		flowerHeight = 1.2,
+		flowerSize = 0.7,
+		flowerHeight = 2,
+		stemColor = "#3F7A2C",
 		flowerColors = { "#FFFFFF", "#FFE066", "#FF9EC0", "#B8A2FF", "#FF8A4C" },
 	},
-	-- What lies beyond the valley (`Logic/Horizon`): green hills round its rim and snowy low-poly mountains on the
+	-- What lies beyond the valley (`Logic/Horizon`): green hills round its rim and snowy mountains on the
 	-- horizon, so the view never ends in empty haze. All of it always streams in, so it shows from any plot.
 	horizon = {
 		seed = 7,
@@ -158,11 +151,11 @@ local Art: Types.Art = {
 		hillSize = { min = 70, max = 160 },
 		hillRadius = { min = 470, max = 600 },
 		hillSink = 0.7,
-		-- Mountains: ridges with a snowy top, between `mountainRadius.min` and `.max` from the middle.
+		-- Mountains: rounded domes with a snow cap, between `mountainRadius.min` and `.max` from the middle.
 		mountains = 22,
 		mountainSize = { min = 180, max = 340 },
 		mountainRadius = { min = 760, max = 940 },
-		-- How tall a ridge is and how long, as shares of its size (its depth across the ridge).
+		-- How tall a mountain is and how long along the range, as shares of its size (its depth across the range).
 		mountainHeight = 0.65,
 		mountainLength = { min = 1, max = 1.8 },
 		-- The share of a mountain's height under snow.
@@ -205,8 +198,14 @@ local Art: Types.Art = {
 		textSizeMax = 32,
 	},
 	scenery = {
-		-- The grass valley under everything. It covers the place's baseplate.
+		-- The grass valley under everything. It covers the place's baseplate. The grass itself is Roblox terrain, whose
+		-- blades sway (the place's Terrain.Decoration is on), over a plain slab that shows only where terrain has not
+		-- streamed in. The terrain's top stands `terrainLift` above the slab's and it is `terrainDepth` thick; it is
+		-- cleared from under the plots, paths and plaza with `terrainMargin` to spare, so no blade pokes through them.
 		groundSize = 2048,
+		terrainLift = 0.3,
+		terrainDepth = 4,
+		terrainMargin = 2,
 		-- How far the valley's top stands above the baseplate's, so the two never flicker.
 		groundLift = 0.05,
 		-- Thickness of the plaza's paving; the paths are half as thick, so the plaza covers where they meet.

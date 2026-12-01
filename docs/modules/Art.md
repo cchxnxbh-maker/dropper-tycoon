@@ -51,20 +51,24 @@ plot's front edge with lamps alternating sides, trees (a trunk and two crowns) a
 placed from `scenery.seed` through `Rng.new`, so every server and test gets the same valley. A thing that finds no clear
 spot in 30 tries is left out.
 
-## The meadow
+## The grass and the meadow
 
-`Logic/Meadow.luau` (appended to the scenery) grows the grass from `Art.meadow` and its own seed, between
-`spread.min` and `.max` from the middle: `patches` lumpy patches of other greens (three overlapping flat discs each, in
-`patchColors` and `patchMaterials`) lying just above the grass and under every path, so they go anywhere; `tufts`
-clumps of three leaning blades; and `flowerClusters` clusters of `flowersPerCluster` flowers on stems in one of
-`flowerColors`. Tufts and flowers stand only where Scenery's clearance check allows. None of it is solid.
+The grass is Roblox terrain (`Scenery.terrain`): one slab of Grass `terrainDepth` thick whose top stands `terrainLift`
+above the plain Ground part, coloured `colors.ground`, then cleared to Air under every plot, path and the plaza with
+`terrainMargin` to spare, so no blade pokes through them. The blades come from the place's `Terrain.Decoration`, which
+must stay on. A Grass part tiles into a visible checker from afar; terrain does not. The Ground part stays underneath
+for wherever terrain has not streamed in.
+
+`Logic/Meadow.luau` (appended to the scenery) dots the grass with `flowerClusters` clusters of `flowersPerCluster`
+flowers on stems, in one of `flowerColors`, between `spread.min` and `.max` from the middle, only where Scenery's
+clearance check allows. None of it is solid.
 
 ## The horizon
 
 `Logic/Horizon.luau` (appended to the scenery) builds what lies beyond the valley from `Art.horizon` and its own seed:
 `hills` grassy domes (balls mostly buried, `hillSink`) between `hillRadius.min` and `.max`, which must start beyond
-`scenery.outerRadius`, and `mountains` low-poly ridges between `mountainRadius.min` and `.max`. A ridge is two wedges
-back to back; each has a smaller snow ridge on its crest (`snowShare` of its height) and a lower shoulder beside it.
+`scenery.outerRadius`, and `mountains` rounded mountains between `mountainRadius.min` and `.max`. A mountain is a half-buried ellipsoid
+(Builder stretches a sphere mesh to the box), with a snow cap over its top `snowShare` and a lower shoulder beside it.
 The Scenery model streams as `Persistent`, so the mountains show from every plot even past the streaming radius.
 Clouds come from Roblox's own `Clouds` under `Workspace.Terrain`, set from `Art.sky` (no images needed).
 

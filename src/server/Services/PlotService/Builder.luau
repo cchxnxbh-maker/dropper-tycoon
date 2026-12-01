@@ -124,6 +124,32 @@ function Builder.scenery(folder: Instance)
 	for _, piece in Scenery.pieces(Config.Art, Config.Plots) do
 		Builder.box(piece, CFrame.identity, folder)
 	end
+	-- The grass is terrain, whose swaying blades look like grass close up and never tile into a checker from afar.
+	local terrain = Workspace.Terrain
+	local plan = Scenery.terrain(Config.Art, Config.Plots)
+	local grass = plan.grass
+	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromHex(grass.color))
+	terrain:FillBlock(
+		CFrame.new(grass.x, grass.y, grass.z),
+		Vector3.new(grass.sx, grass.sy, grass.sz),
+		Enum.Material.Grass
+	)
+	for _, clearing in plan.clearings do
+		if clearing.shape == "Cylinder" then
+			terrain:FillCylinder(
+				CFrame.new(clearing.x, clearing.y, clearing.z),
+				clearing.sx,
+				clearing.sy / 2,
+				Enum.Material.Air
+			)
+		else
+			terrain:FillBlock(
+				CFrame.new(clearing.x, clearing.y, clearing.z) * CFrame.Angles(0, math.rad(clearing.ry or 0), 0),
+				Vector3.new(clearing.sx, clearing.sy, clearing.sz),
+				Enum.Material.Air
+			)
+		end
+	end
 	-- Roblox's own clouds need no images. They belong to Terrain, so one set serves the whole sky.
 	local sky = Config.Art.sky
 	local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
@@ -142,6 +168,7 @@ function Builder.clearFactory(plot: Plot)
 	plot.pads:ClearAllChildren()
 end
 
+local ELLIPSOID = "Ellipsoid"
 local SHAPES: { [string]: Enum.PartType } = {
 	Block = Enum.PartType.Block,
 	Cylinder = Enum.PartType.Cylinder,
@@ -163,7 +190,12 @@ function Builder.box(box: FactoryLayout.Box, pivot: CFrame, parent: Instance): P
 		* CFrame.new(box.x, box.y, box.z)
 		* CFrame.Angles(math.rad(box.rx or 0), math.rad(box.ry or 0), math.rad(box.rz or 0))
 	local made = part(box.name, Vector3.new(box.sx, box.sy, box.sz), cframe, box.color, parent)
-	if box.shape then
+	if box.shape == ELLIPSOID then
+		-- Roblox balls are always round; a sphere mesh stretches to the part's size, so it can be squashed.
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = made
+	elseif box.shape then
 		made.Shape = assert(SHAPES[box.shape], `Builder: unknown shape {box.shape}`)
 	end
 	if box.material then

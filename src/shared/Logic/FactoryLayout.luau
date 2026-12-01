@@ -30,7 +30,8 @@ export type Box = {
 	-- Hex colour, like "#3A3F44".
 	color: string,
 	-- The look added by the art pass (ADR 0027). Each is optional, so a plain box is still a whole box.
-	-- "Block" (the default), "Cylinder" or "Ball". A cylinder's axis is its own x, as in Roblox.
+	-- "Block" (the default), "Cylinder", "Ball", "Wedge" or "Ellipsoid" (a ball stretched to the box). A cylinder's
+	-- axis is its own x, as in Roblox.
 	shape: string?,
 	-- A Roblox material's name, like "Metal". The default is "SmoothPlastic".
 	material: string?,

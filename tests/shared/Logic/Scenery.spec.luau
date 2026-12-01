@@ -92,26 +92,42 @@ describe("Scenery", function()
 		})
 	end)
 
-	it("rings the valley with hills, and mountains with snow on their ridges beyond them", function()
+	it("rings the valley with hills, and rounded mountains with snow caps beyond them", function()
 		local pieces = Scenery.pieces(art, plots)
-		local hill, rock, snow = named(pieces, "Hill1"), named(pieces, "Mountain1A"), named(pieces, "Snow1A")
+		local hill, rock, snow = named(pieces, "Hill1"), named(pieces, "Mountain1"), named(pieces, "Snow1")
 		local function out(piece: any): number
 			return math.sqrt(piece.x * piece.x + piece.z * piece.z)
 		end
 		expect(out(hill) >= art.horizon.hillRadius.min and out(hill) <= art.horizon.hillRadius.max).toBe(true)
 		expect(out(rock) > art.horizon.hillRadius.max).toBe(true)
-		-- The snow's crest stands just above the rock's.
-		expect(snow.y + snow.sy / 2 > rock.y + rock.sy / 2).toBe(true)
-		expect(snow.y + snow.sy / 2 - (rock.y + rock.sy / 2) < rock.sy / 10).toBe(true)
-		-- The two wedges of a ridge face each other.
-		local other = named(pieces, "Mountain1B")
-		expect(math.abs((other.ry - rock.ry) % 360 - 180) < 1e-9).toBe(true)
+		expect(rock.shape).toBe("Ellipsoid")
+		-- The cap's top stands just above the dome's, and it covers less of the dome than the whole.
+		local rockTop, snowTop = rock.y + rock.sy / 2, snow.y + snow.sy / 2
+		expect(snowTop > rockTop).toBe(true)
+		expect(snowTop - rockTop < rock.sy / 20).toBe(true)
+		expect(snow.sx < rock.sx and snow.sz < rock.sz).toBe(true)
 		local mountains = 0
 		for _, piece in pieces do
-			if string.match(piece.name, "^Mountain%d+A$") then
+			if string.match(piece.name, "^Mountain%d+$") then
 				mountains += 1
 			end
 		end
 		expect(mountains).toBe(art.horizon.mountains)
+	end)
+
+	it("lays terrain grass over the valley and clears it from every plot, path and the plaza", function()
+		local terrain = Scenery.terrain(art, plots)
+		local top = art.scenery.groundLift + art.scenery.terrainLift
+		expect(terrain.grass.y + terrain.grass.sy / 2).toBeCloseTo(top, 1e-9)
+		expect(terrain.grass.sx).toBe(art.scenery.groundSize)
+		expect(#terrain.clearings).toBe(2 * plots.count + 1)
+		for _, clearing in terrain.clearings do
+			-- Each clearing reaches above the grass's top and below its bottom.
+			local height = if clearing.shape == "Cylinder" then clearing.sx else clearing.sy
+			expect(clearing.y + height / 2 > top).toBe(true)
+			expect(clearing.y - height / 2 < top - art.scenery.terrainDepth).toBe(true)
+		end
+		local plot = terrain.clearings[1]
+		expect(plot.sx > plots.baseSize).toBe(true)
 	end)
 end)
