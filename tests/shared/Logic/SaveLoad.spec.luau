@@ -78,6 +78,7 @@ describe("Save fixtures", function()
 				goals = { done = {} },
 				daily = { lastDay = 0, streak = 0 },
 				prestige = { points = 0, awarded = 0, rebirths = 0, perks = {} },
+				offline = { lastSeen = 0 },
 			})
 		end
 	end)
@@ -94,7 +95,7 @@ describe("Save fixtures", function()
 	end)
 
 	it("refuses negative cash, owned entries that are not true or false, and levels below 2", function()
-		local data = table.clone(Fixtures.v007) :: any
+		local data = table.clone(Fixtures.v008) :: any
 		data.economy = { cash = -1, earned = 0, lifetime = 0 }
 		data.factory = { owned = { CoalDropper = 1 }, levels = { CoalDropper = 1, CopperDropper = 2.5 } }
 		expect(#SaveSchema.validate(data)).toBe(4)
@@ -148,18 +149,36 @@ describe("Save fixtures", function()
 	)
 
 	it("refuses negative earnings, part points and perk levels below 1", function()
-		local data = table.clone(Fixtures.v007) :: any
+		local data = table.clone(Fixtures.v008) :: any
 		data.economy = { cash = 0, earned = -1, lifetime = 0 }
 		data.prestige = { points = 1.5, awarded = 0, rebirths = 0, perks = { IncomeBoost = 0 } }
 		expect(#SaveSchema.validate(data)).toBe(3)
 	end)
 
 	it("refuses a negative parkour time, a goal marked with a number and a part-day streak", function()
-		local data = table.clone(Fixtures.v007) :: any
+		local data = table.clone(Fixtures.v008) :: any
 		data.bonus = { parkourClaimedAt = 0, parkourBest = -1 }
 		data.goals = { done = { FirstLevel = 1 } }
 		data.daily = { lastDay = 1, streak = 1.5 }
 		expect(#SaveSchema.validate(data)).toBe(3)
+	end)
+
+	it("starts a version 7 save with no last-seen time, so its first return pays nothing", function()
+		local result = SaveLoad.prepare(Fixtures.v007, Migrations, SaveSchema)
+		expect(result.kind).toBe("ready")
+		if result.kind == "ready" then
+			expect(result.data.offline).toEqual({ lastSeen = 0 })
+			expect(result.data.prestige).toEqual(Fixtures.v007.prestige)
+			expect(result.data.economy).toEqual(Fixtures.v007.economy)
+		end
+	end)
+
+	it("refuses a negative or part-second last-seen time", function()
+		local data = table.clone(Fixtures.v008) :: any
+		data.offline = { lastSeen = -5 }
+		expect(#SaveSchema.validate(data)).toBe(1)
+		data.offline = { lastSeen = 1.5 }
+		expect(#SaveSchema.validate(data)).toBe(1)
 	end)
 
 	it("keeps a version 1 save's values and starts its test counter at 0", function()

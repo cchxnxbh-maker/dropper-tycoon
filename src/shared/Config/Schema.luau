@@ -253,6 +253,7 @@ local rules = Validate.record({
 			textStrokeThickness = pixels,
 			textSizeMin = pixels,
 			textSizeMax = pixels,
+			textSizeBig = pixels,
 		}),
 		scenery = Validate.record({
 			groundSize = Validate.number({ min = 1, max = 2048 }),
@@ -299,6 +300,13 @@ local rules = Validate.record({
 				max = Validate.number({ min = 1, max = 10000 }),
 			}),
 			cycles = Validate.number({ integer = true, min = 1, max = 100 }),
+		}),
+		offline = Validate.record({
+			capHours = Validate.number({ min = 0.1, max = 168 }),
+			rate = Validate.number({ min = 0, max = 1 }),
+			minSeconds = Validate.number({ min = 0, max = 86400 }),
+			stampSeconds = Validate.number({ min = 1, max = 600 }),
+			devAwaySeconds = Validate.number({ min = 1, max = 604800 }),
 		}),
 		pacing = Validate.record({
 			maxWaitSeconds = Validate.number({ min = 1, max = 86400 }),

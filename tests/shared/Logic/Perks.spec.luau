@@ -21,6 +21,8 @@ local perks: any = {
 		requires = { perk = "Income", level = 2 },
 	},
 	Boost = { id = "Boost", order = 0, effect = "points", values = { 1.1 }, costs = { 50 } },
+	Longer = { id = "Longer", order = 6, effect = "offlineCap", values = { 2, 3 }, costs = { 10, 40 } },
+	Rate = { id = "Rate", order = 7, effect = "offlineRate", values = { 1.3, 1.6 }, costs = { 20, 80 } },
 }
 
 describe("Perks", function()
@@ -31,12 +33,25 @@ describe("Perks", function()
 			startCash = 0,
 			discount = 1,
 			points = 1,
+			offlineCap = 1,
+			offlineRate = 1,
 		})
 	end)
 
 	it("uses each owned perk's value at its level, and ignores unknown perks", function()
-		local effects = Perks.effects({ Income = 2, Speed = 1, Start = 1, Cheap = 1, Boost = 1, Gone = 3 }, perks)
-		expect(effects).toEqual({ income = 2, dropperSpeed = 0.9, startCash = 1000, discount = 0.9, points = 1.1 })
+		local effects = Perks.effects(
+			{ Income = 2, Speed = 1, Start = 1, Cheap = 1, Boost = 1, Longer = 2, Rate = 1, Gone = 3 },
+			perks
+		)
+		expect(effects).toEqual({
+			income = 2,
+			dropperSpeed = 0.9,
+			startCash = 1000,
+			discount = 0.9,
+			points = 1.1,
+			offlineCap = 3,
+			offlineRate = 1.3,
+		})
 	end)
 
 	it("counts a saved level above the top as the top", function()
@@ -66,8 +81,17 @@ describe("Perks", function()
 		expect(Perks.shown(perks.Boost, 1)).toBe(10)
 	end)
 
+	it("shows the offline perks as the hours and the rate the player gets, given the base", function()
+		local base: any = { capHours = 2, rate = 0.5, minSeconds = 60, stampSeconds = 30, devAwaySeconds = 10800 }
+		expect(Perks.shown(perks.Longer, 1, base)).toBe(4)
+		expect(Perks.shown(perks.Longer, 2, base)).toBe(6)
+		expect(Perks.shown(perks.Rate, 1, base)).toBe(65)
+		expect(Perks.shown(perks.Rate, 2, base)).toBe(80)
+		expect(Perks.shown(perks.Longer, 1)).toBe(2)
+	end)
+
 	it("lists the shop by order, then by ID", function()
-		expect(Perks.shopOrder(perks)).toEqual({ "Boost", "Income", "Speed", "Start", "Cheap" })
+		expect(Perks.shopOrder(perks)).toEqual({ "Boost", "Income", "Speed", "Start", "Cheap", "Longer", "Rate" })
 	end)
 
 	it("reports perks whose costs, requirement or names do not add up", function()

@@ -11,6 +11,7 @@ local index: { [string]: any } = {
 	v005 = require("@self/v005"),
 	v006 = require("@self/v006"),
 	v007 = require("@self/v007"),
+	v008 = require("@self/v008"),
 }
 
 return index

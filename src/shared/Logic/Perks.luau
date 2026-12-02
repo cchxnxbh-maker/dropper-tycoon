@@ -27,6 +27,9 @@ export type Effects = {
 	discount: number,
 	-- Points from a rebirth are multiplied by this.
 	points: number,
+	-- The offline cap and the offline rate are multiplied by these (ADR 0029).
+	offlineCap: number,
+	offlineRate: number,
 }
 
 -- Why a perk purchase was refused. "notEnoughPoints" and "locked" can happen to an honest player who clicks fast; the
@@ -39,7 +42,8 @@ export type Offer = { id: string, level: number, cost: number }
 local Perks = {}
 
 Perks.REASONS = table.freeze({ "unknown", "maxLevel", "locked", "notEnoughPoints" })
-Perks.EFFECTS = table.freeze({ "income", "dropperSpeed", "startCash", "discount", "points" })
+Perks.EFFECTS =
+	table.freeze({ "income", "dropperSpeed", "startCash", "discount", "points", "offlineCap", "offlineRate" })
 
 --[[
 	@param levels saved perk levels by ID; a perk not listed is at level 0
@@ -57,7 +61,15 @@ end
 	@return the effects; a perk ID with no definition is ignored, and a level past the top counts as the top
 ]]
 function Perks.effects(levels: { [string]: number }, perks: { [string]: Types.PerkDef }): Effects
-	local effects: Effects = { income = 1, dropperSpeed = 1, startCash = 0, discount = 1, points = 1 }
+	local effects: Effects = {
+		income = 1,
+		dropperSpeed = 1,
+		startCash = 0,
+		discount = 1,
+		points = 1,
+		offlineCap = 1,
+		offlineRate = 1,
+	}
 	for _, id in Perks.sortedIds(perks) do
 		local def = perks[id]
 		local level = math.min(Perks.level(levels, id), #def.values)
@@ -77,16 +89,23 @@ end
 
 --[[
 	A perk level's value as a player reads it in the shop: a multiplier for income, a percentage for dropper speed,
-	discount and points, and cash for start cash.
+	discount and points, cash for start cash, and for the offline perks the hours or the rate the player gets.
 	@param def the perk
 	@param level the level, 1 to the top
+	@param offline `Economy.offline`, the base the offline perks multiply; without it they show their multiplier
 	@return the number for `{value}` in the perk's info line; income 2 stays 2, a dropper speed of 0.8 becomes 20
-	(faster), a discount of 0.9 becomes 10 (lower), points of 1.2 become 20 (more)
+	(faster), a discount of 0.9 becomes 10 (lower), points of 1.2 become 20 (more), an offline cap of 2 on a 2-hour
+	base becomes 4 (hours), an offline rate of 1.3 on a 0.5 base becomes 65 (percent)
 ]]
-function Perks.shown(def: Types.PerkDef, level: number): number
+function Perks.shown(def: Types.PerkDef, level: number, offline: Types.Offline?): number
 	local value = def.values[math.clamp(level, 1, #def.values)]
 	local percent = 100 -- const: a share to a percentage
-	if def.effect == "dropperSpeed" or def.effect == "discount" then
+	local tenths = 10 -- const: hours are shown to one decimal place
+	if offline and def.effect == "offlineCap" then
+		return math.round(offline.capHours * value * tenths) / tenths
+	elseif offline and def.effect == "offlineRate" then
+		return math.round(math.min(1, offline.rate * value) * percent)
+	elseif def.effect == "dropperSpeed" or def.effect == "discount" then
 		return math.round((1 - value) * percent)
 	elseif def.effect == "points" then
 		return math.round((value - 1) * percent)

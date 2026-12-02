@@ -1,5 +1,5 @@
 --!strict
--- Economy: cash rules (plan section 5.1, ADR 0009) and rebirth (ADR 0010, ADR 0028). Offline earnings join in Phase 2.
+-- Economy: cash rules (plan section 5.1, ADR 0009), rebirth (ADR 0010, ADR 0028) and offline earnings (ADR 0029).
 -- Every number here is a starting value for the balance pass.
 -- Ranges are checked by `Config/Schema.luau`. Read it through `Config`, which validates and freezes it.
 --
@@ -41,6 +41,19 @@ local Economy: Types.Economy = {
 		-- in a row reaches `maxCash`.
 		firstMinutes = { min = 15, max = 20 },
 		cycles = 10,
+	},
+	-- Offline earnings (ADR 0009, ADR 0029): when a player comes back, their factory pays for the time they were away,
+	-- up to `capHours`, at `rate` of its normal income. The Longer Offline and Better Offline Rate perks multiply both.
+	-- Paid once, on joining, when the player was away at least `minSeconds`.
+	offline = {
+		capHours = 2,
+		rate = 0.5,
+		minSeconds = 60,
+		-- How often a playing player's "last seen" time is saved, so a server crash costs at most this much away time.
+		stampSeconds = 30,
+		-- The dev panel's test button pays as if the player had been away this long, to show the screen without
+		-- leaving. Longer than the cap, so the cap shows too.
+		devAwaySeconds = 10800,
 	},
 	-- Pacing targets the balance tool checks on every run of the check (plan section 5.2, ADR 0022). Starting values.
 	pacing = {

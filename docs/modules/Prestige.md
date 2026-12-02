@@ -51,13 +51,17 @@ checks the costs match the values, the requirement exists and is reachable, and 
 | `startCash` | Cash each new cycle starts with | `EconomyService.startCycle` |
 | `discount` | Multiplies machine and level prices | `Levels.withDiscount`, in PurchaseService, the pads and the balance tool |
 | `points` | Multiplies the points a rebirth pays | `Prestige.gain` |
+| `offlineCap` | Multiplies the offline cap in hours | `Offline.limits`, in OfflineService (ADR 0029) |
+| `offlineRate` | Multiplies the offline rate (never above 100%) | Same |
 
 Perks with the same effect multiply, except `startCash`, which adds. Buying a perk sends `RequestBuyPerk { perkId }`;
 PrestigeService checks `Perks.check`, spends the points, saves the level and fires `perksChanged`, on which
 FactoryService rebuilds the sim with the new income and speed.
 
-Today's five: Income Boost, Faster Droppers, Head Start, Bargain Builder (needs Income Boost 2), Point Booster (needs
-Income Boost 2). Longer Offline and Better Offline Rate join with offline earnings, Unlock Tier 3 with tier 3.
+Today's seven: Income Boost, Faster Droppers, Head Start, Bargain Builder (needs Income Boost 2), Point Booster (needs
+Income Boost 2), Longer Offline and Better Offline Rate (needs Longer Offline 1, ADR 0029). Unlock Tier 3 joins with
+tier 3. The shop shows the offline perks as the hours and the rate the player gets (`Perks.shown` with
+`Economy.offline`).
 
 ## The guard
 

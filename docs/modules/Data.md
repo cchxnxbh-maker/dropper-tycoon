@@ -62,6 +62,7 @@ Saves hold IDs and counts, never prices or rates, so a rebalance never needs a m
 | 5 | `v005_bonuses` | `bonus.parkourClaimedAt` (Unix seconds of the last parkour reward, 0) | ParkourService (ADR 0024) |
 | 6 | `v006_engagement` | `bonus.parkourBest` (fastest climb in seconds, 0), `goals.done` (goal ID to true, empty), `daily` (`lastDay` UTC day number and `streak`, both 0) | ParkourService, GoalService, DailyService (ADR 0025) |
 | 7 | `v007_rebirth` | `economy.earned` and `economy.lifetime` (cash earned this cycle and in all, both started at the cash held), `prestige` (`points`, `awarded`, `rebirths` 0, `perks` empty) | EconomyService, PrestigeService (ADR 0028) |
+| 8 | `v008_offline` | `offline.lastSeen` (server Unix seconds the player was last seen playing, 0: pays nothing on the first return) | OfflineService (ADR 0029) |
 
 ## Which store
 
