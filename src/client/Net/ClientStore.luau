@@ -3,9 +3,9 @@
 -- for changes; only the network layer (`Net/StateSync.luau`) writes it, from what the server sends. Nothing here is
 -- trusted by the server.
 --
--- It holds eight entries: `cash` (from CashSync), `factory` (from FactoryState), `bonus` (from BonusState),
+-- It holds nine entries: `cash` (from CashSync), `factory` (from FactoryState), `bonus` (from BonusState),
 -- `parkour` (from ParkourState), `parkourTimer` (from ParkourTimer), `goals` (from GoalState), `leaderboard` (from
--- LeaderboardState) and `prestige` (from PrestigeState). Path-based patches for the
+-- LeaderboardState), `prestige` (from PrestigeState) and `tutorial` (from TutorialState). Path-based patches for the
 -- whole save arrive when more state needs mirroring (ADR 0021).
 --
 -- State owned: the latest copy of each entry.
@@ -51,7 +51,19 @@ export type Goals = { done: { [string]: boolean } }
 export type LeaderboardRow = { name: string, income: number, best: number }
 export type Leaderboard = { rows: { LeaderboardRow }, recordName: string, recordTime: number }
 
-export type Key = "cash" | "factory" | "bonus" | "parkour" | "parkourTimer" | "goals" | "leaderboard" | "prestige"
+-- The new-player tutorial, from TutorialState (ADR 0030): the step the player is on, from 1, and whether it is over.
+export type Tutorial = { step: number, done: boolean }
+
+export type Key =
+	"cash"
+	| "factory"
+	| "bonus"
+	| "parkour"
+	| "parkourTimer"
+	| "goals"
+	| "leaderboard"
+	| "prestige"
+	| "tutorial"
 
 local ClientStore = {}
 
@@ -61,8 +73,8 @@ local listeners: { [string]: { (value: any) -> () } } = {}
 --[[
 	The latest value of an entry.
 	@param key "cash" (a `Cash`), "factory" (a `Factory`), "bonus" (a `Bonus`), "parkour" (a `Parkour`),
-	"parkourTimer" (a `ParkourTimer`), "goals" (a `Goals`), "leaderboard" (a `Leaderboard`) or "prestige" (a
-	`Prestige`)
+	"parkourTimer" (a `ParkourTimer`), "goals" (a `Goals`), "leaderboard" (a `Leaderboard`), "prestige" (a
+	`Prestige`) or "tutorial" (a `Tutorial`)
 	@return the value; nil until the server has sent it
 ]]
 function ClientStore.get(key: Key): any

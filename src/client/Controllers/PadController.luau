@@ -4,7 +4,8 @@
 -- the server sent. Stepping on it asks the server to buy. Standing on a pad asks again every
 -- `Config.Factory.padRetrySeconds`, so a machine is bought as soon as the cash is there, and staying on a level pad
 -- keeps buying levels. A pad whose price is more than the player's cash turns grey on their screen until they can pay,
--- and a green arrow bobs over the cheapest pad they can pay for now (`Purchase.cheapest`).
+-- and a green arrow bobs over the cheapest pad they can pay for now (`Purchase.cheapest`), except while the tutorial
+-- points the way (ADR 0030).
 -- Prices include the player's Bargain Builder perk (ADR 0028). The server decides; this only asks. Pads on other players' plots are hidden for this player.
 --
 -- Streaming-safe: pads are bound when a part tagged `PurchasePad` streams in and dropped when it leaves.
@@ -113,7 +114,10 @@ local function recolor()
 		end
 	end
 	if arrow then
-		local best = Purchase.cheapest(offers, cash)
+		-- While the tutorial runs, its own arrow shows the way and this one stays hidden (ADR 0030).
+		local tutorial: ClientStore.Tutorial? = ClientStore.get("tutorial")
+		local guided = tutorial ~= nil and not tutorial.done
+		local best = if guided then nil else Purchase.cheapest(offers, cash)
 		arrow.show(if best then padOf[best.id] else nil)
 	end
 end

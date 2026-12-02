@@ -44,6 +44,9 @@ function StateSync.init()
 	ClientNet.on(Remotes.PrestigeState, function(payload: ClientStore.Prestige)
 		ClientStore.write("prestige", payload)
 	end)
+	ClientNet.on(Remotes.TutorialState, function(payload: ClientStore.Tutorial)
+		ClientStore.write("tutorial", payload)
+	end)
 end
 
 return StateSync

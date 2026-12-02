@@ -70,6 +70,7 @@ functions or listen to its signals.
 | Cash drops and the boost meter | `BonusService` |
 | The parkour course, its reward cooldown, climb timers and best times | `ParkourService` |
 | Goals done | `GoalService` |
+| Whether the tutorial is over | `TutorialService` |
 | The daily login streak | `DailyService` |
 | The leaderboard board | `LeaderboardService` |
 | Prestige points, perks, unlocked tiers | `PrestigeService` |
@@ -82,7 +83,7 @@ functions or listen to its signals.
 **Dependencies and communication.**
 
 - Server services start in this order: Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Goals, Daily,
-  Offline, Leaderboard, Analytics, Monetization, Dev (ADR 0020, ADR 0024, ADR 0025). A service may call only services
+  Offline, Tutorial, Leaderboard, Analytics, Monetization, Dev (ADR 0020, ADR 0024, ADR 0025, ADR 0030). A service may call only services
   earlier in the order. No circular requires.
 - Need a result: call a public function. Something happened: fire a signal on the owner. Signals carry facts, never
   requests.
