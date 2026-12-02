@@ -142,6 +142,8 @@ local Strings: Types.Strings = {
 		boostButton = "Boost {clicks}/{needed}",
 		-- The Boost button while the boost runs. {seconds} left.
 		boostActive = "x{multiplier} for {seconds}s",
+		-- The Boost button while it cools down after a boost (ADR 0031). {time} like 1:05.
+		boostCooldown = "Boost in {time}",
 		boostStarted = "Boost! Income x{multiplier}",
 		dropPaid = "Cash drop! +${amount}",
 		parkourPaid = "Parkour reward! +${amount}",

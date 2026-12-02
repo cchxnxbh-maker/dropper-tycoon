@@ -150,6 +150,8 @@ export type Economy = {
 	pacing: {
 		-- Longest wait allowed between two purchases, machines and levels alike.
 		maxWaitSeconds: number,
+		-- The average seconds between purchases must be at least this, so the player saves up between them (ADR 0031).
+		minAverageWaitSeconds: number,
 		-- Buying every machine (not every level) must take between these. The fun gate asks for 20 minutes of play.
 		minTotalMinutes: number,
 		maxTotalMinutes: number,
@@ -237,6 +239,8 @@ export type Bonus = {
 		-- The factory pays this many times as much while the boost lasts.
 		multiplier: number,
 		seconds: number,
+		-- After a boost ends, the meter takes no clicks for this long (ADR 0031).
+		cooldownSeconds: number,
 	},
 	parkour: {
 		-- Where the course stands, in world studs from the origin: the middle of the ring of plots.

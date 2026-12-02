@@ -65,6 +65,12 @@ describe("Levels", function()
 		expect(defs[2].level).toBe(3)
 	end)
 
+	it("counts a saved level above the top level as the top level", function()
+		local defs = Levels.defs(buildables, { "Coal" }, { Coal = 9 }, 4)
+		expect(defs[1].level).toBe(4)
+		expect(Levels.defs(buildables, { "Coal" }, { Coal = 3 }, 4)[1].level).toBe(3)
+	end)
+
 	it("raises dropper value, upgrader and collector multipliers by perLevel for each level above 1", function()
 		local ids = { "Belt", "Bin", "Coal", "Wash" }
 		local function rate(levels: { [string]: number }): number

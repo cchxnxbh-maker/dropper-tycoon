@@ -9,11 +9,11 @@ local Plater: Types.BuildableDef = {
 	id = "Plater",
 	kind = "Upgrader",
 	tier = 1,
-	price = 740000,
+	price = 10000000,
 	requires = { "SapphireDropper" },
 	line = "Main",
-	params = { multiplier = 1.6, at = 60, perLevel = 0.1 },
-	levelPrice = 220000,
+	params = { multiplier = 1.6, at = 60, perLevel = 0.2 },
+	levelPrice = 6100000,
 }
 
 return Plater

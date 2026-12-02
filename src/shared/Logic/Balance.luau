@@ -6,8 +6,10 @@
 -- any pad sells the moment they can afford it: a new machine or a machine's next level (ADR 0023; ties go to new
 -- machines, then the lower ID). Walking takes no time, so real waits are a little longer. Every step runs the real
 -- `FactorySim`, rebuilt after each purchase exactly as the server does, so the numbers are the game's numbers. The run
--- ends when every machine is owned; levels left unbought then do not count. `problems` compares the result with the
--- pacing targets in `Economy.pacing`.
+-- ends when every machine is owned; levels left unbought then do not count. The player is an active one (ADR 0031):
+-- they take every cash drop and keep the boost going, so income is multiplied by `Logic/Bonus.activeIncome` of the
+-- `Bonus` config when the inputs carry one. `problems` compares the result with the pacing targets in
+-- `Economy.pacing`.
 -- `play` runs one cycle with perks, for `Logic/RebirthBalance` (ADR 0028).
 --
 -- Pure Luau. State owned: none.
@@ -16,6 +18,7 @@
 --     local report = Balance.run(Config)
 --     for _, problem in Balance.problems(report, Config.Economy) do print(problem) end
 
+local Bonus = require("./Bonus")
 local FactoryLayout = require("./FactoryLayout")
 local FactorySim = require("./FactorySim")
 local Levels = require("./Levels")
@@ -58,6 +61,8 @@ export type Inputs = {
 	Economy: Types.Economy,
 	Tuning: Types.Tuning,
 	Perks: { [string]: Types.PerkDef },
+	-- The active bonuses; without them the player earns from the factory alone.
+	Bonus: Types.Bonus?,
 }
 
 local Balance = {}
@@ -112,6 +117,7 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 	local effects = options.effects or Perks.effects({}, {})
 	local rules = Levels.withDiscount(config.Economy.levels, effects.discount)
 	local untilEarned = options.untilEarned
+	local active = if config.Bonus then Bonus.activeIncome(config.Bonus.boost, config.Bonus.drops) else 1
 	local owned: { [string]: boolean } = {}
 	local levels: { [string]: number } = {}
 	local ownedIds: { string } = {}
@@ -123,7 +129,7 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 			tick = tick,
 			starts = starts,
 			golden = config.Economy.golden,
-			income = effects.income,
+			income = effects.income * active,
 			dropperSpeed = effects.dropperSpeed,
 		})
 	end
@@ -222,6 +228,13 @@ function Balance.problems(report: Report, economy: Types.Economy): { string }
 				`{buy.id}: waited {math.round(buy.waited)} s, more than Economy.pacing.maxWaitSeconds ({pacing.maxWaitSeconds} s)`
 			)
 		end
+	end
+	local average = report.seconds / math.max(#report.buys, 1)
+	if report.finished and average < pacing.minAverageWaitSeconds then
+		table.insert(
+			problems,
+			`a purchase every {string.format("%.1f", average)} s on average, less than Economy.pacing.minAverageWaitSeconds ({pacing.minAverageWaitSeconds} s): there is always something to buy`
+		)
 	end
 	local minutes = report.seconds / 60 -- const: seconds to minutes
 	if report.finished and minutes > pacing.maxTotalMinutes then

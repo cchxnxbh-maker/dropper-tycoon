@@ -59,7 +59,7 @@ local function tiny(price: number, levelPrice: number?): any
 			maxCash = 1e15,
 			devCashGift = 1,
 			levels = { maxLevel = 3, priceGrowth = 2 },
-			pacing = { maxWaitSeconds = 60, minTotalMinutes = 0, maxTotalMinutes = 10 },
+			pacing = { maxWaitSeconds = 60, minAverageWaitSeconds = 0, minTotalMinutes = 0, maxTotalMinutes = 10 },
 		},
 	}
 end
@@ -96,6 +96,26 @@ describe("Balance", function()
 		local problems = Balance.problems(Balance.run(config), config.Economy)
 		expect(#problems).toBe(1)
 		expect(string.find(problems[1], "Gold: waited", 1, true) ~= nil).toBe(true)
+	end)
+
+	it("reports purchases that come too fast on average", function()
+		local config = tiny(20)
+		config.Economy.pacing.minAverageWaitSeconds = 60
+		local problems = Balance.problems(Balance.run(config), config.Economy)
+		expect(#problems).toBe(1)
+		expect(string.find(problems[1], "minAverageWaitSeconds", 1, true) ~= nil).toBe(true)
+	end)
+
+	it("counts an active player's bonuses when the inputs carry them", function()
+		local plain = Balance.run(tiny(20))
+		local config = tiny(20)
+		config.Bonus = {
+			boost = { multiplier = 2, seconds = 30, cooldownSeconds = 90 },
+			drops = { worthSeconds = 15, minSeconds = 45, maxSeconds = 75 },
+		}
+		local active = Balance.run(config)
+		-- 1 + 0.25 + 0.25: Gold's 20 cash arrive in about two thirds of the time.
+		expect(active.buys[4].at < plain.buys[4].at * 0.75).toBe(true)
 	end)
 
 	it("reports a factory that never finishes", function()

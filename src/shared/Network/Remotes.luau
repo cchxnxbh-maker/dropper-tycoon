@@ -98,13 +98,15 @@ local Remotes = Net.define({
 		rate = { burst = 3, perSecond = 1 },
 		example = {},
 	}),
-	-- The boost for the HUD: clicks on the meter, the multiplier and when it ends, as a server time
-	-- (`workspace:GetServerTimeNow()`). Sent on join and whenever it changes.
+	-- The boost for the HUD: clicks on the meter, the multiplier, when it ends and when the meter takes clicks again
+	-- after its cooldown (ADR 0031), as server times (`workspace:GetServerTimeNow()`); 0 when not set. Sent on join and
+	-- whenever it changes.
 	BonusState = Net.toClient({
 		payload = Validate.record({
 			clicks = Validate.number({ integer = true, min = 0 }),
 			boost = Validate.number({ min = 1 }),
 			boostUntil = Validate.number({ min = 0 }),
+			readyAt = Validate.number({ min = 0 }),
 		}),
 	}),
 	-- When the parkour reward can next be claimed, as a server time; 0 when it is ready. Sent on join and after a

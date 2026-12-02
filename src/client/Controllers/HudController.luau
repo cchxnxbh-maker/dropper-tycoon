@@ -5,10 +5,10 @@
 -- eases small gaps and snaps big ones, so a server correction or a purchase shows at once. While a boost runs, the
 -- prediction is multiplied by it, as the server pays.
 --
--- It also runs the HUD's bonus parts (ADR 0024): the Boost button sends each click to the server and shows the meter
--- or the time the boost has left, a line says when the parkour reward is ready (or, mid-climb, the running timer), and
--- a message shows each bonus paid, goal done, daily reward and climb time (ADR 0025), and each rebirth and perk bought
--- (ADR 0028).
+-- It also runs the HUD's bonus parts (ADR 0024): the Boost button sends each click to the server and shows the meter,
+-- the time the boost has left or its cooldown (ADR 0031), a line says when the parkour reward is ready (or, mid-climb,
+-- the running timer), and a message shows each bonus paid, goal done, daily reward and climb time (ADR 0025), and each
+-- rebirth and perk bought (ADR 0028).
 --
 -- State owned: the HUD's ScreenGui and view.
 --
@@ -123,6 +123,12 @@ function HudController.startBonuses(view: Hud.View)
 					{ multiplier = bonus.boost, seconds = math.ceil(bonus.boostUntil - now) }
 				),
 				(bonus.boostUntil - now) / boost.seconds
+			)
+		elseif bonus and now < bonus.readyAt then
+			local cooldown = math.max(boost.cooldownSeconds, 1)
+			view.setBoost(
+				Text.format(strings.boostCooldown, { time = clock(bonus.readyAt - now) }),
+				1 - (bonus.readyAt - now) / cooldown
 			)
 		else
 			local clicks = if bonus then bonus.clicks else 0

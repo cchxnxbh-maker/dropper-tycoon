@@ -129,7 +129,7 @@ end
 	@param levels saved levels by machine ID; a machine not listed is level 1
 ]]
 function FactoryService.rebuild(player: Player, ownedIds: { string }, levels: { [string]: number })
-	local defs: { any } = Levels.defs(Config.Buildables, ownedIds, levels)
+	local defs: { any } = Levels.defs(Config.Buildables, ownedIds, levels, Config.Economy.levels.maxLevel)
 	local owned: { [string]: boolean } = {}
 	local shownLevels: { [string]: number } = {}
 	for _, def in defs do

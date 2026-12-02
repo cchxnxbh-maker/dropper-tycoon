@@ -8,7 +8,8 @@
 -- the truth.
 --
 -- Boost: each click on the HUD's Boost button counts one on the player's meter. When it is full, EconomyService
--- multiplies their factory income for `Bonus.boost.seconds`, and the meter waits empty until the boost ends.
+-- multiplies their factory income for `Bonus.boost.seconds`, and the meter waits empty until the boost ends and then
+-- for `cooldownSeconds` more (ADR 0031).
 --
 -- State owned: each player's current drop, the time of their next drop, and their boost meter. None is saved.
 --
@@ -38,7 +39,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local WorldKeys = require(ReplicatedStorage.Shared.Util.WorldKeys)
 
 type Drop = { id: number, part: Part, expiresAt: number }
-type Entry = { drop: Drop?, nextDropAt: number, clicks: number }
+type Entry = { drop: Drop?, nextDropAt: number, clicks: number, readyAt: number }
 
 local TAG = "Bonus"
 local FOLDER_NAME = "CashDrops"
@@ -60,7 +61,11 @@ end
 
 local function sendState(player: Player, entry: Entry)
 	local boost, boostUntil = EconomyService.getBoost(player)
-	ServerNet.send(player, Remotes.BonusState, { clicks = entry.clicks, boost = boost, boostUntil = boostUntil })
+	ServerNet.send(
+		player,
+		Remotes.BonusState,
+		{ clicks = entry.clicks, boost = boost, boostUntil = boostUntil, readyAt = entry.readyAt }
+	)
 end
 
 local function removeDrop(entry: Entry)
@@ -111,7 +116,7 @@ local function tick()
 end
 
 local function join(player: Player)
-	local entry = { drop = nil, nextDropAt = 0, clicks = 0 }
+	local entry = { drop = nil, nextDropAt = 0, clicks = 0, readyAt = 0 }
 	entries[player] = entry
 	entry.nextDropAt = now() + Bonus.dropDelay(rng:nextNumber(), Config.Bonus.drops)
 	sendState(player, entry)
@@ -184,7 +189,7 @@ end
 
 --[[
 	Counts one click on the player's boost meter, and starts the boost when the meter fills. Clicks while a boost runs
-	are ignored.
+	or cools down are ignored.
 	@param player who clicked
 	@return true when this click started the boost
 ]]
@@ -194,13 +199,14 @@ function BonusService.click(player: Player): boolean
 		return false
 	end
 	local _, boostUntil = EconomyService.getBoost(player)
-	if boostUntil > 0 then
+	if boostUntil > 0 or now() < entry.readyAt then
 		return false
 	end
 	local boost = Config.Bonus.boost
 	local clicks, full = Bonus.click(entry.clicks, boost)
 	entry.clicks = clicks
 	if full then
+		entry.readyAt = Bonus.boostReadyAt(now(), boost)
 		EconomyService.setBoost(player, boost.multiplier, boost.seconds)
 		ServerNet.send(player, Remotes.BonusPaid, { kind = "boost", amount = boost.multiplier })
 	end

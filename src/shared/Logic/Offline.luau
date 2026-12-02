@@ -107,14 +107,15 @@ function Offline.incomeRate(
 		end
 	end
 	table.sort(ids)
-	local sim = FactorySim.new(Levels.defs(config.Buildables, ids, factory.levels) :: { any }, {
-		length = FactoryLayout.length(config.Factory),
-		rate = config.Tuning.Timing.simRate,
-		tick = 0,
-		golden = config.Economy.golden,
-		income = effects.income,
-		dropperSpeed = effects.dropperSpeed,
-	})
+	local sim =
+		FactorySim.new(Levels.defs(config.Buildables, ids, factory.levels, config.Economy.levels.maxLevel) :: { any }, {
+			length = FactoryLayout.length(config.Factory),
+			rate = config.Tuning.Timing.simRate,
+			tick = 0,
+			golden = config.Economy.golden,
+			income = effects.income,
+			dropperSpeed = effects.dropperSpeed,
+		})
 	return FactorySim.incomeRate(sim)
 end
 

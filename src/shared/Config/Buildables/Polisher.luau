@@ -9,11 +9,11 @@ local Polisher: Types.BuildableDef = {
 	id = "Polisher",
 	kind = "Upgrader",
 	tier = 1,
-	price = 5700,
+	price = 17000,
 	requires = { "SilverDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 335, perLevel = 0.1 },
-	levelPrice = 1800,
+	params = { multiplier = 1.5, at = 335, perLevel = 0.2 },
+	levelPrice = 10000,
 }
 
 return Polisher

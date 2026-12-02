@@ -78,18 +78,25 @@ end
 	@param buildables the buildable registry
 	@param ids the owned machine IDs; an ID with no definition is skipped
 	@param levels saved levels by machine ID
+	@param maxLevel `Economy.levels.maxLevel`; a saved level above it counts as it, so a save from before the top level
+	was lowered (ADR 0031) pays as the top level does. Nil leaves levels as saved.
 	@return one definition per owned machine
 ]]
 function Levels.defs(
 	buildables: { [string]: Types.BuildableDef },
 	ids: { string },
-	levels: { [string]: number }
+	levels: { [string]: number },
+	maxLevel: number?
 ): { LeveledDef }
 	local defs: { LeveledDef } = {}
 	for _, id in ids do
 		local def = buildables[id]
 		if def then
-			table.insert(defs, { id = def.id, kind = def.kind, params = def.params, level = Levels.of(levels, id) })
+			local level = Levels.of(levels, id)
+			if maxLevel then
+				level = math.min(level, maxLevel)
+			end
+			table.insert(defs, { id = def.id, kind = def.kind, params = def.params, level = level })
 		end
 	end
 	return defs
