@@ -1,9 +1,9 @@
 # 0029. Offline earnings: paid on join, a welcome-back screen, two offline perks
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-01
 - **Decided by:** Daniel set the rule (ADR 0009: capped at 2 hours at half rate, paid once, raised by perks) and the
-  two perks' values (ADR 0010). How it is built is Claude's recommendation, waiting for Daniel's playtest.
+  two perks' values (ADR 0010). How it is built is Claude's recommendation, accepted by Daniel after his playtest (2026-12-02).
 
 ## Context
 
