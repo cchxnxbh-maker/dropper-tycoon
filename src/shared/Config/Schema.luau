@@ -316,6 +316,7 @@ local rules = Validate.record({
 		}),
 		pacing = Validate.record({
 			maxWaitSeconds = Validate.number({ min = 1, max = 86400 }),
+			minAverageWaitSeconds = Validate.number({ min = 0, max = 86400 }),
 			minTotalMinutes = Validate.number({ min = 0, max = 10000 }),
 			maxTotalMinutes = Validate.number({ min = 1, max = 10000 }),
 		}),
@@ -337,6 +338,7 @@ local rules = Validate.record({
 			clicks = Validate.number({ integer = true, min = 1, max = 1000 }),
 			multiplier = Validate.number({ min = 1, max = 100 }),
 			seconds = Validate.number({ min = 1, max = 3600 }),
+			cooldownSeconds = Validate.number({ min = 0, max = 3600 }),
 		}),
 		parkour = Validate.record({
 			centre = point,

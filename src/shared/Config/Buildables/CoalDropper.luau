@@ -12,7 +12,7 @@ local CoalDropper: Types.BuildableDef = {
 	price = 0,
 	requires = { "BasicCollector" },
 	line = "Main",
-	params = { itemValue = 1, interval = 2, at = 405, perLevel = 0.5 },
+	params = { itemValue = 1, interval = 2, at = 405, perLevel = 2 },
 	levelPrice = 7,
 }
 

@@ -142,6 +142,8 @@ local Strings: Types.Strings = {
 		boostButton = "Boost {clicks}/{needed}",
 		-- The Boost button while the boost runs. {seconds} left.
 		boostActive = "x{multiplier} for {seconds}s",
+		-- The Boost button while it cools down after a boost (ADR 0031). {time} like 1:05.
+		boostCooldown = "Boost in {time}",
 		boostStarted = "Boost! Income x{multiplier}",
 		dropPaid = "Cash drop! +${amount}",
 		parkourPaid = "Parkour reward! +${amount}",
@@ -231,6 +233,8 @@ local Strings: Types.Strings = {
 		cash = "${cash}",
 		-- Under the cash counter. {rate} is the formatted cash per second.
 		rate = "+${rate}/s",
+		-- The same while a boost runs: the rate already multiplied, and the multiplier, so the counter and the rate agree.
+		rateBoosted = "+${rate}/s (x{multiplier})",
 	},
 	DevPanel = {
 		-- Heading of the developer panel, seen only in Studio and by the allowed accounts.

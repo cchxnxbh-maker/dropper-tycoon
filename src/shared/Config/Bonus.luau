@@ -14,10 +14,11 @@ local Types = require("../Types/Config")
 
 local Bonus: Types.Bonus = {
 	drops = {
-		minSeconds = 15,
-		maxSeconds = 30,
-		-- About as much as one cheap purchase is worth waiting for.
-		worthSeconds = 20,
+		-- One drop about a minute, worth 15 seconds of income: a quarter more for a player who takes them all (ADR 0031).
+		-- Every 15 to 30 seconds, worth 20, nearly doubled income and left nothing to save up for.
+		minSeconds = 45,
+		maxSeconds = 75,
+		worthSeconds = 15,
 		minCash = 10,
 		lifeSeconds = 30,
 		-- Big enough to see across the plot, and high enough to float clear of the belt's top.
@@ -31,6 +32,9 @@ local Bonus: Types.Bonus = {
 		clicks = 20,
 		multiplier = 2,
 		seconds = 30,
+		-- A boost, then a minute and a half before the meter fills again: a quarter more income for a player who
+		-- always boosts (ADR 0031). With no wait, steady clicking kept income doubled all the time.
+		cooldownSeconds = 90,
 	},
 	parkour = {
 		centre = { x = 0, z = 0 },

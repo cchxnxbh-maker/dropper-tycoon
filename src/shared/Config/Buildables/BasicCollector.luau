@@ -12,7 +12,7 @@ local BasicCollector: Types.BuildableDef = {
 	price = 0,
 	requires = { "StarterConveyor" },
 	line = "Main",
-	params = { multiplier = 1, perLevel = 0.1 },
+	params = { multiplier = 1, perLevel = 0.4 },
 	pad = { x = -60, z = -18 },
 	levelPrice = 44,
 }

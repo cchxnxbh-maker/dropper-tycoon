@@ -9,11 +9,11 @@ local Painter: Types.BuildableDef = {
 	id = "Painter",
 	kind = "Upgrader",
 	tier = 1,
-	price = 75000,
+	price = 470000,
 	requires = { "EmeraldDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 185, perLevel = 0.1 },
-	levelPrice = 23000,
+	params = { multiplier = 1.5, at = 185, perLevel = 0.4 },
+	levelPrice = 470000,
 }
 
 return Painter

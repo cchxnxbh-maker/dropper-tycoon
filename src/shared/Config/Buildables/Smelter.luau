@@ -9,11 +9,11 @@ local Smelter: Types.BuildableDef = {
 	id = "Smelter",
 	kind = "Upgrader",
 	tier = 1,
-	price = 16000,
+	price = 56000,
 	requires = { "GoldDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 240, perLevel = 0.1 },
-	levelPrice = 5000,
+	params = { multiplier = 1.5, at = 240, perLevel = 0.4 },
+	levelPrice = 56000,
 }
 
 return Smelter

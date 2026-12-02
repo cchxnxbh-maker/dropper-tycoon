@@ -6,8 +6,11 @@
 -- any pad sells the moment they can afford it: a new machine or a machine's next level (ADR 0023; ties go to new
 -- machines, then the lower ID). Walking takes no time, so real waits are a little longer. Every step runs the real
 -- `FactorySim`, rebuilt after each purchase exactly as the server does, so the numbers are the game's numbers. The run
--- ends when every machine is owned; levels left unbought then do not count. `problems` compares the result with the
--- pacing targets in `Economy.pacing`.
+-- ends when every machine is owned; levels left unbought then do not count. The player is an active one (ADR 0031):
+-- they take every cash drop and keep the boost going, so income is multiplied by `Logic/Bonus.activeIncome` of the
+-- `Bonus` config when the inputs carry one, and goal rewards are paid once a second as GoalService pays them when the
+-- inputs carry `Engagement`. `problems` compares the result with the pacing targets in
+-- `Economy.pacing`.
 -- `play` runs one cycle with perks, for `Logic/RebirthBalance` (ADR 0028).
 --
 -- Pure Luau. State owned: none.
@@ -16,8 +19,10 @@
 --     local report = Balance.run(Config)
 --     for _, problem in Balance.problems(report, Config.Economy) do print(problem) end
 
+local Bonus = require("./Bonus")
 local FactoryLayout = require("./FactoryLayout")
 local FactorySim = require("./FactorySim")
+local Goals = require("./Goals")
 local Levels = require("./Levels")
 local Perks = require("./Perks")
 local Purchase = require("./Purchase")
@@ -58,6 +63,10 @@ export type Inputs = {
 	Economy: Types.Economy,
 	Tuning: Types.Tuning,
 	Perks: { [string]: Types.PerkDef },
+	-- The active bonuses; without them the player earns from the factory alone.
+	Bonus: Types.Bonus?,
+	-- The goals list; with it, the player is paid each goal's reward when they reach it, as GoalService pays.
+	Engagement: Types.Engagement?,
 }
 
 local Balance = {}
@@ -95,7 +104,9 @@ end
 -- One cycle's options: the perk effects in force, and when it ends. With `untilEarned`, the player keeps buying levels
 -- after every machine is owned and the cycle ends once it has earned that much; without, it ends when every machine is
 -- owned.
-export type PlayOptions = { effects: Perks.Effects?, untilEarned: number? }
+-- `goalsDone` carries the goals already done from earlier cycles (a rebirth keeps them); it is filled in as goals are
+-- reached.
+export type PlayOptions = { effects: Perks.Effects?, untilEarned: number?, goalsDone: { [string]: boolean }? }
 
 --[[
 	Plays one cycle from an empty factory.
@@ -112,6 +123,7 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 	local effects = options.effects or Perks.effects({}, {})
 	local rules = Levels.withDiscount(config.Economy.levels, effects.discount)
 	local untilEarned = options.untilEarned
+	local active = if config.Bonus then Bonus.activeIncome(config.Bonus.boost, config.Bonus.drops) else 1
 	local owned: { [string]: boolean } = {}
 	local levels: { [string]: number } = {}
 	local ownedIds: { string } = {}
@@ -123,7 +135,7 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 			tick = tick,
 			starts = starts,
 			golden = config.Economy.golden,
-			income = effects.income,
+			income = effects.income * active,
 			dropperSpeed = effects.dropperSpeed,
 		})
 	end
@@ -133,6 +145,22 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 	local peak = cash
 	local lastBuy = 0
 	local buys: { Buy } = {}
+	local goalsDone = options.goalsDone or {}
+	-- Goal rewards pay some seconds of the factory's own income, without the active bonuses, as GoalService does.
+	local function payGoals()
+		local engagement = config.Engagement
+		if engagement == nil then
+			return
+		end
+		local income = FactorySim.incomeRate(sim) / active
+		local stats = Goals.stats(owned, levels, income, cash, 0)
+		for _, goal in Goals.reached(engagement.goals, goalsDone, stats) do
+			goalsDone[goal.id] = true
+			local amount = Bonus.worth(income, goal.reward)
+			earned += amount
+			cash = math.min(config.Economy.maxCash, cash + amount)
+		end
+	end
 	local function done(): boolean
 		if untilEarned then
 			return earned >= untilEarned
@@ -174,6 +202,9 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 		local step = FactorySim.step(sim)
 		earned += step
 		cash = math.min(config.Economy.maxCash, cash + step)
+		if sim.tick % rate == 0 then
+			payGoals()
+		end
 		peak = math.max(peak, cash)
 	end
 
@@ -222,6 +253,13 @@ function Balance.problems(report: Report, economy: Types.Economy): { string }
 				`{buy.id}: waited {math.round(buy.waited)} s, more than Economy.pacing.maxWaitSeconds ({pacing.maxWaitSeconds} s)`
 			)
 		end
+	end
+	local average = report.seconds / math.max(#report.buys, 1)
+	if report.finished and average < pacing.minAverageWaitSeconds then
+		table.insert(
+			problems,
+			`a purchase every {string.format("%.1f", average)} s on average, less than Economy.pacing.minAverageWaitSeconds ({pacing.minAverageWaitSeconds} s): there is always something to buy`
+		)
 	end
 	local minutes = report.seconds / 60 -- const: seconds to minutes
 	if report.finished and minutes > pacing.maxTotalMinutes then

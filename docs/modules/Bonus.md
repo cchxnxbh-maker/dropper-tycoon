@@ -16,15 +16,21 @@ EconomyService.getBoost(player)            -- multiplier and server time it ends
 
 ## Cash drops
 
-One drop at a time per plot, at a random spot at least `drops.inset` from the edges, 15 to 30 seconds after the last
+One drop at a time per plot, at a random spot at least `drops.inset` from the edges, 45 to 75 seconds after the last
 was taken or vanished. The owner's client makes it glow through the machines (a Highlight) and takes it when the
-character walks within `drops.reach`, since a drop can land inside a machine where a touch cannot reach it. It pays `drops.worthSeconds` (20) of income, at least `drops.minCash`, and vanishes after
+character walks within `drops.reach`, since a drop can land inside a machine where a touch cannot reach it. It pays `drops.worthSeconds` (15) of income, at least `drops.minCash`, and vanishes after
 `lifeSeconds` (30). Other players' drops are hidden on each client. Randomness: `Rng.stream("CashDrops")`.
 
 ## Boost
 
-20 clicks fill the meter (`boost.clicks`), which starts a x2 boost for 30 seconds. Clicks during a boost are ignored.
-Only cash added as "factory" is multiplied. The HUD button shows the meter, then the seconds left.
+20 clicks fill the meter (`boost.clicks`), which starts a x2 boost for 30 seconds. After it ends the meter rests for
+`boost.cooldownSeconds` (90) before it takes clicks again (ADR 0031); without the rest, steady clicking kept income
+doubled all the time. Clicks during a boost or its cooldown are ignored. `BonusState` carries `readyAt`, the server
+time the meter takes clicks again (`Bonus.boostReadyAt`). Only cash added as "factory" is multiplied. The HUD button
+shows the meter, then the seconds left, then "Boost in 1:05" while it cools down.
+
+The balance tool counts the boost and drops as `Bonus.activeIncome`: 1 + (multiplier - 1) x the share of time a boost
+runs + `worthSeconds` / the average drop delay. Today 1.5.
 
 ## Parkour
 

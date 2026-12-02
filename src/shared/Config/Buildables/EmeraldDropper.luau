@@ -9,11 +9,11 @@ local EmeraldDropper: Types.BuildableDef = {
 	id = "EmeraldDropper",
 	kind = "Dropper",
 	tier = 1,
-	price = 46000,
+	price = 200000,
 	requires = { "BigCollector" },
 	line = "Main",
-	params = { itemValue = 180, interval = 3.5, at = 210, perLevel = 0.5 },
-	levelPrice = 14000,
+	params = { itemValue = 180, interval = 3.5, at = 210, perLevel = 2 },
+	levelPrice = 200000,
 }
 
 return EmeraldDropper

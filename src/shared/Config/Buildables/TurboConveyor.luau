@@ -9,7 +9,7 @@ local TurboConveyor: Types.BuildableDef = {
 	id = "TurboConveyor",
 	kind = "Conveyor",
 	tier = 1,
-	price = 310000,
+	price = 6900000,
 	requires = { "Engraver" },
 	line = "Main",
 	params = { speed = 22 },
