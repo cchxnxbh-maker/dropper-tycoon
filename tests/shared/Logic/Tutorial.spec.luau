@@ -66,6 +66,19 @@ describe("Tutorial", function()
 		expect(Tutorial.current(tutorial.steps, owned, levels)).toBe(#tutorial.steps + 1)
 	end)
 
+	it("reports a step whose pad would not show yet, such as a machine that needs one no earlier step buys", function()
+		local skipping: { any } = {
+			{ id = "Belt", kind = "owns", buildable = "StarterConveyor" },
+			{ id = "Furnace", kind = "owns", buildable = "BasicCollector" },
+			{ id = "Dropper", kind = "owns", buildable = "CoalDropper" },
+			{ id = "NextDropper", kind = "owns", buildable = "TinDropper" },
+		}
+		local strings = { belt = "a", furnace = "b", dropper = "c", nextDropper = "d" }
+		expect(Tutorial.problems({ steps = skipping }, Config.Buildables, strings)).toEqual({
+			'Engagement.tutorial.steps[4].buildable: "TinDropper" needs "Washer", which no earlier step buys, so its pad would not show',
+		})
+	end)
+
 	it("reports unknown machines, missing levels, stray levels, repeated IDs and missing text", function()
 		local bad: { any } = {
 			{ id = "Belt", kind = "owns", buildable = "NoSuchMachine" },
@@ -77,7 +90,9 @@ describe("Tutorial", function()
 			'Engagement.tutorial.steps[1].buildable: "NoSuchMachine" is not a buildable',
 			'Engagement.tutorial.steps[2].id: "Belt" is used twice',
 			"Engagement.tutorial.steps[2].level: a level step needs the level to reach",
+			'Engagement.tutorial.steps[2].buildable: no earlier step buys "CoalDropper", so it has no level to raise',
 			"Engagement.tutorial.steps[3].level: an owns step has no level; remove it",
+			'Engagement.tutorial.steps[3].buildable: "CoalDropper" needs "BasicCollector", which no earlier step buys, so its pad would not show',
 			"Strings.Tutorial.extra: missing; every tutorial step needs its text",
 		})
 	end)

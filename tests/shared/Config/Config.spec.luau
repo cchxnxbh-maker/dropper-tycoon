@@ -157,6 +157,8 @@ describe("Schema buildable rules", function()
 		expect(Schema.validate(config)).toEqual({
 			'Buildables.CoalDropper.requires: "OnyxDropper" is not a buildable',
 			"Strings.Buildables.washer: missing; every machine needs a name",
+			-- The tutorial's dropper step can no longer show its pad either.
+			'Engagement.tutorial.steps[3].buildable: "CoalDropper" needs "OnyxDropper", which no earlier step buys, so its pad would not show',
 		})
 	end)
 
@@ -169,6 +171,8 @@ describe("Schema buildable rules", function()
 			"Buildables.CopperDropper.requires: the requirements loop back to CopperDropper",
 			"Buildables.StarterConveyor.requires: the requirements loop back to StarterConveyor",
 			"Buildables.Washer.requires: the requirements loop back to Washer",
+			-- The tutorial's first pad can no longer show either.
+			'Engagement.tutorial.steps[1].buildable: "StarterConveyor" needs "Washer", which no earlier step buys, so its pad would not show',
 		})
 	end)
 end)

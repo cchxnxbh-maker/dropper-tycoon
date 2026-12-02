@@ -90,7 +90,7 @@ local Engagement: Types.Engagement = {
 			{ id = "Furnace", kind = "owns", buildable = "BasicCollector" },
 			{ id = "Dropper", kind = "owns", buildable = "CoalDropper" },
 			{ id = "Upgrade", kind = "level", buildable = "CoalDropper", level = 2 },
-			{ id = "NextDropper", kind = "owns", buildable = "TinDropper" },
+			{ id = "NextDropper", kind = "owns", buildable = "CopperDropper" },
 		},
 		-- How often the server checks each player's step.
 		checksPerSecond = 4,

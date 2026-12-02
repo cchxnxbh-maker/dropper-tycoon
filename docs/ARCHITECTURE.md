@@ -199,7 +199,7 @@ before it pays, so an absence is paid once. Details: `docs/modules/Offline.md`.
 
 ## The tutorial (ADR 0030)
 
-A new player is guided through five purchases: belt, furnace, Coal Dropper, its level 2, Tin Dropper. The step is
+A new player is guided through five purchases: belt, furnace, Coal Dropper, its level 2, Copper Dropper. The step is
 never saved: `Logic/Tutorial` works it out from the machines in the save (the first step not finished), and only
 `tutorial.done` is saved, at the end or on Skip. TutorialService sends `TutorialState` when the step changes. The client
 draws a cyan line from the character to the step's pad, an arrow over it (the green cheapest-pad arrow hides

@@ -16,8 +16,8 @@ among what a rebirth keeps.
 ## Decision
 
 1. **Five steps, each finished by a purchase.** Build the belt, build the furnace, build the Coal Dropper, upgrade it
-   to level 2, buy the Tin Dropper. Steps live in `Engagement.tutorial.steps` as data (`kind` "owns" or "level", the
-   machine, the level), checked by `validate-config` (`Tutorial.problems`). The first three pads are free, so a first
+   to level 2, buy the Copper Dropper. Steps live in `Engagement.tutorial.steps` as data (`kind` "owns" or "level", the
+   machine, the level), checked by `validate-config` (`Tutorial.problems`), which also fails when a step's pad could not show yet because no earlier step buys what it needs. The first three pads are free, so a first
    dropper takes seconds; the goal rewards for three machines and a first level pay for steps 4 and 5, so the whole
    tutorial takes about a minute and teaches the loop: buy, earn, upgrade, save up.
 2. **The step is worked out, not saved.** The current step is the first one whose machine or level the save does not

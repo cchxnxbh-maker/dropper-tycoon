@@ -20,11 +20,11 @@ local text = Config.Strings.Tutorial[Tutorial.textKey(steps[index].id)]
 | 2 | Furnace | Basic Collector owned (free) | its pad |
 | 3 | Dropper | Coal Dropper owned (free) | its pad |
 | 4 | Upgrade | Coal Dropper at level 2 ($7, paid by the Three Machines goal) | the Coal Dropper's pad |
-| 5 | NextDropper | Tin Dropper owned ($27) | its pad |
+| 5 | NextDropper | Copper Dropper owned ($27) | its pad |
 
 The current step is the first one not finished, so nothing about the step is saved. A step's text is
 `Strings.Tutorial[<id with a small first letter>]`; `validate-config` fails if a step names an unknown machine, a level
-step has no level, or a step has no text.
+step has no level, a step has no text, or a step's pad could not show yet because no earlier step buys what it needs.
 
 ## Server
 

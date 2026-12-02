@@ -66,7 +66,8 @@ end
 
 --[[
 	Checks what spans config files: each step's machine exists, a level step has a level and an owns step does not, IDs
-	are unique, and every step has its text.
+	are unique, every step has its text, and each step's pad can show once the earlier steps are done (what it needs is
+	bought by an earlier step; a level step's machine was bought by one).
 	@param tutorial `Engagement.tutorial`
 	@param buildables `Config.Buildables`
 	@param strings `Strings.Tutorial`, or nil when it is missing
@@ -79,6 +80,8 @@ function Tutorial.problems(
 ): { string }
 	local problems: { string } = {}
 	local seen: { [string]: boolean } = {}
+	-- What the earlier steps have bought, so a step whose pad cannot show yet is caught.
+	local bought: { [string]: boolean } = {}
 	for index, step in tutorial.steps do
 		local where = `Engagement.tutorial.steps[{index}]`
 		if seen[step.id] then
@@ -92,6 +95,25 @@ function Tutorial.problems(
 			table.insert(problems, `{where}.level: a level step needs the level to reach`)
 		elseif step.kind == "owns" and step.level ~= nil then
 			table.insert(problems, `{where}.level: an owns step has no level; remove it`)
+		end
+		local def = buildables[step.buildable]
+		if step.kind == "level" and not bought[step.buildable] then
+			table.insert(
+				problems,
+				`{where}.buildable: no earlier step buys "{step.buildable}", so it has no level to raise`
+			)
+		elseif step.kind == "owns" and def then
+			for _, required in def.requires do
+				if not bought[required] then
+					table.insert(
+						problems,
+						`{where}.buildable: "{step.buildable}" needs "{required}", which no earlier step buys, so its pad would not show`
+					)
+				end
+			end
+		end
+		if step.kind == "owns" then
+			bought[step.buildable] = true
 		end
 		local key = Tutorial.textKey(step.id)
 		if strings == nil or strings[key] == nil then

@@ -8,7 +8,7 @@ return {
 	dev = { testCounter = 0 },
 	economy = { cash = 140, earned = 260, lifetime = 260 },
 	factory = {
-		owned = { StarterConveyor = true, BasicCollector = true, CoalDropper = true, TinDropper = true },
+		owned = { StarterConveyor = true, BasicCollector = true, CoalDropper = true, CopperDropper = true },
 		levels = { CoalDropper = 2 },
 	},
 	bonus = { parkourClaimedAt = 0, parkourBest = 0 },
