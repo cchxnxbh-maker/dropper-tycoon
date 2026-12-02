@@ -35,7 +35,7 @@ new record that supersedes it.
 | [0027](0027-art-built-by-code.md) | Art pass 1: models built by code from config, lighting in the Rojo project | Accepted | Claude's recommendation, accepted by Daniel 2026-12-01 |
 | [0028](0028-rebirth-sooner-and-perk-shop.md) | Rebirth sooner (about 16 minutes), a five-perk shop, perks applied inside the factory sim | Accepted | Daniel asked for rebirth sooner; details are Claude's recommendation, accepted by Daniel |
 | [0029](0029-offline-earnings.md) | Offline earnings paid on join, a welcome-back screen, the two offline perks | Accepted | ADR 0009 and 0010 rules; details are Claude's recommendation, accepted by Daniel |
-| [0030](0030-new-player-tutorial.md) | The new-player tutorial: five steps worked out from the factory, a guide line, Skip | Proposed | Claude's recommendation, waiting for Daniel's playtest |
+| [0030](0030-new-player-tutorial.md) | The new-player tutorial: five steps worked out from the factory, a guide line, Skip | Accepted | Claude's recommendation, accepted by Daniel |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 

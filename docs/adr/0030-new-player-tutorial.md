@@ -1,10 +1,10 @@
 # 0030. The new-player tutorial: five steps worked out from the factory, a guide line, a skip button
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-02
 - **Decided by:** The plan asks for "a short tutorial" that gets a new player to a first dropper and cash within 60
   seconds (plan section 1), "guided without words where possible" (M2 feature 4). How it is built is Claude's
-  recommendation, waiting for Daniel's playtest.
+  recommendation, accepted by Daniel (2026-12-02).
 
 ## Context
 
