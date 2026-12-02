@@ -9,11 +9,11 @@ local RubyDropper: Types.BuildableDef = {
 	id = "RubyDropper",
 	kind = "Dropper",
 	tier = 1,
-	price = 310000,
+	price = 1000000,
 	requires = { "Painter" },
 	line = "Main",
-	params = { itemValue = 380, interval = 3.5, at = 160, perLevel = 1 },
-	levelPrice = 180000,
+	params = { itemValue = 380, interval = 3.5, at = 160, perLevel = 2 },
+	levelPrice = 1000000,
 }
 
 return RubyDropper

@@ -71,11 +71,11 @@ server time to now. `Logic/CashDisplay` eases a gap up to `Tuning.Sync.cashEaseS
 
 `Economy.pacing` holds the targets `lune run balance` checks on every run of the check: no wait over
 `maxWaitSeconds` (40) for any purchase, machine or level, a purchase no more often than every `minAverageWaitSeconds`
-(7) on average, so the player saves up between them, and every tier 1 machine bought in between `minTotalMinutes` and
+(14) on average, so the player saves up between them, and every tier 1 machine bought in between `minTotalMinutes` and
 `maxTotalMinutes` (walking not counted). The simulated player buys the cheapest thing any pad sells, and is an active
 player: income is multiplied by `Logic/Bonus.activeIncome` (1.5 today: the boost a quarter of the time, cash drops a
-quarter more), because the bonuses are part of real play (ADR 0031). Today: longest wait 32 s, 99 purchases (one every
-8.4 s), every machine in about 14 minutes, a new machine about every 45 seconds from start to end. Every value is a
+quarter more), because the bonuses are part of real play (ADR 0031). Today: longest wait 34 s, 64 purchases (one every
+16 s), every machine in about 17 minutes, a new machine about every 45 seconds from start to end. Every value is a
 starting value for playtests (ADR 0023, ADR 0031).
 
 ## Known traps

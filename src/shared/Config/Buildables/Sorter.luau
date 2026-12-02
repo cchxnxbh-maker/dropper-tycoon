@@ -9,11 +9,11 @@ local Sorter: Types.BuildableDef = {
 	id = "Sorter",
 	kind = "Upgrader",
 	tier = 1,
-	price = 4500,
+	price = 10000,
 	requires = { "FastConveyor" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 360, perLevel = 0.2 },
-	levelPrice = 2700,
+	params = { multiplier = 1.5, at = 360, perLevel = 0.4 },
+	levelPrice = 10000,
 }
 
 return Sorter

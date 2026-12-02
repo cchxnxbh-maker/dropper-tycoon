@@ -9,7 +9,7 @@ local FastConveyor: Types.BuildableDef = {
 	id = "FastConveyor",
 	kind = "Conveyor",
 	tier = 1,
-	price = 2000,
+	price = 5600,
 	requires = { "IronDropper" },
 	line = "Main",
 	params = { speed = 14 },

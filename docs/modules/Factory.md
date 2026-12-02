@@ -60,35 +60,35 @@ collide, touch or block. Only the player's own plot is drawn (backlog B-2).
 ## The machines (tier 1)
 
 24 machines, each needing the one above it, every number a starting value (`lune run balance` shows the pacing they
-give). Levels go up to `Economy.levels.maxLevel` (5), each costing `priceGrowth` (2.5) times the one before (ADR 0031). A
+give). Levels go up to `Economy.levels.maxLevel` (3), each costing `priceGrowth` (3) times the one before (ADR 0031). A
 saved level above the top counts as the top level (`Levels.defs`).
 
 | Machine | Kind | Price | Level 2 | What it does |
 | --- | --- | --- | --- | --- |
 | StarterConveyor | Conveyor | Free | None | Belt, 8 studs a second |
-| BasicCollector | Collector | Free | $44 | Pays items at 1x, +0.2 a level |
-| CoalDropper | Dropper | Free | $7 | $1 every 2 s at 405 studs, +100% a level |
-| CopperDropper | Dropper | $28 | $17 | $3 every 2.5 s at 390 studs, +100% a level |
-| Washer | Upgrader | $98 | $59 | 1.5x at 413 studs, +0.2 a level |
-| TinDropper | Dropper | $350 | $210 | $8 every 3 s at 370 studs, +100% a level |
-| IronDropper | Dropper | $810 | $490 | $16 every 3 s at 350 studs, +100% a level |
-| FastConveyor | Conveyor | $2,000 | None | Belt, 14 studs a second |
-| Sorter | Upgrader | $4,500 | $2,700 | 1.5x at 360 studs, +0.2 a level |
-| SilverDropper | Dropper | $8,600 | $5,100 | $35 every 3 s at 320 studs, +100% a level |
-| Polisher | Upgrader | $17,000 | $10,000 | 1.5x at 335 studs, +0.2 a level |
-| GoldDropper | Dropper | $20,000 | $12,000 | $70 every 3 s at 260 studs, +100% a level |
-| Smelter | Upgrader | $40,000 | $24,000 | 1.5x at 240 studs, +0.2 a level |
-| BigCollector | Collector | $70,000 | $42,000 | Pays items at 2x, +0.2 a level |
-| EmeraldDropper | Dropper | $84,000 | $51,000 | $180 every 3.5 s at 210 studs, +100% a level |
-| Painter | Upgrader | $170,000 | $100,000 | 1.5x at 185 studs, +0.2 a level |
-| RubyDropper | Dropper | $310,000 | $180,000 | $380 every 3.5 s at 160 studs, +100% a level |
-| Engraver | Upgrader | $1,100,000 | $650,000 | 1.5x at 110 studs, +0.2 a level |
-| TurboConveyor | Conveyor | $2,800,000 | None | Belt, 22 studs a second |
-| SapphireDropper | Dropper | $8,500,000 | $4,800,000 | $850 every 4 s at 90 studs, +100% a level |
-| Plater | Upgrader | $10,000,000 | $6,100,000 | 1.6x at 60 studs, +0.2 a level |
-| DiamondDropper | Dropper | $12,000,000 | $7,400,000 | $1900 every 4 s at 30 studs, +100% a level |
-| Crystallizer | Upgrader | $29,000,000 | $17,000,000 | 1.6x at 45 studs, +0.2 a level |
-| MegaCollector | Collector | $72,000,000 | $43,000,000 | Pays items at 3x, +0.2 a level |
+| BasicCollector | Collector | Free | $44 | Pays items at 1x, +0.4 a level |
+| CoalDropper | Dropper | Free | $7 | $1 every 2 s at 405 studs, +200% a level |
+| CopperDropper | Dropper | $110 | $110 | $3 every 2.5 s at 390 studs, +200% a level |
+| Washer | Upgrader | $530 | $530 | 1.5x at 413 studs, +0.4 a level |
+| TinDropper | Dropper | $1,000 | $1,000 | $8 every 3 s at 370 studs, +200% a level |
+| IronDropper | Dropper | $4,700 | $4,700 | $16 every 3 s at 350 studs, +200% a level |
+| FastConveyor | Conveyor | $5,600 | None | Belt, 14 studs a second |
+| Sorter | Upgrader | $10,000 | $10,000 | 1.5x at 360 studs, +0.4 a level |
+| SilverDropper | Dropper | $15,000 | $15,000 | $35 every 3 s at 320 studs, +200% a level |
+| Polisher | Upgrader | $32,000 | $32,000 | 1.5x at 335 studs, +0.4 a level |
+| GoldDropper | Dropper | $39,000 | $39,000 | $70 every 3 s at 260 studs, +200% a level |
+| Smelter | Upgrader | $51,000 | $51,000 | 1.5x at 240 studs, +0.4 a level |
+| BigCollector | Collector | $110,000 | $110,000 | Pays items at 2x, +0.4 a level |
+| EmeraldDropper | Dropper | $180,000 | $180,000 | $180 every 3.5 s at 210 studs, +200% a level |
+| Painter | Upgrader | $430,000 | $430,000 | 1.5x at 185 studs, +0.4 a level |
+| RubyDropper | Dropper | $1,000,000 | $1,000,000 | $380 every 3.5 s at 160 studs, +200% a level |
+| Engraver | Upgrader | $2,100,000 | $2,100,000 | 1.5x at 110 studs, +0.4 a level |
+| TurboConveyor | Conveyor | $6,300,000 | None | Belt, 22 studs a second |
+| SapphireDropper | Dropper | $7,600,000 | $7,600,000 | $850 every 4 s at 90 studs, +200% a level |
+| Plater | Upgrader | $12,000,000 | $12,000,000 | 1.6x at 60 studs, +0.4 a level |
+| DiamondDropper | Dropper | $24,000,000 | $24,000,000 | $1900 every 4 s at 30 studs, +200% a level |
+| Crystallizer | Upgrader | $38,000,000 | $38,000,000 | 1.6x at 45 studs, +0.4 a level |
+| MegaCollector | Collector | $180,000,000 | $180,000,000 | Pays items at 3x, +0.4 a level |
 
 A better conveyor or collector replaces the old one on the line, and only the best of each is shown
 (`FactoryLayout.rank`, `PlotService/Builder.showBestOfKind`).

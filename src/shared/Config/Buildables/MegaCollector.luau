@@ -9,12 +9,12 @@ local MegaCollector: Types.BuildableDef = {
 	id = "MegaCollector",
 	kind = "Collector",
 	tier = 1,
-	price = 72000000,
+	price = 180000000,
 	requires = { "Crystallizer" },
 	line = "Main",
-	params = { multiplier = 3, perLevel = 0.2 },
+	params = { multiplier = 3, perLevel = 0.4 },
 	pad = { x = -40, z = -18 },
-	levelPrice = 43000000,
+	levelPrice = 180000000,
 }
 
 return MegaCollector

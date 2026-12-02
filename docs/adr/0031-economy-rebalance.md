@@ -1,4 +1,4 @@
-# 0031. Economy rebalance: count the bonuses, cool down the boost, fewer and dearer levels
+# 0031. Economy rebalance: count the bonuses, cool down the boost, three dear levels, small early rewards
 
 - **Status:** Proposed
 - **Date:** 2026-12-02
@@ -25,18 +25,27 @@ faster than prices late on: the last eight machines came 10 to 20 seconds apart.
    90 seconds, so it runs a quarter of the time. `BonusState` gains `readyAt`; the HUD button says "Boost in 1:05".
 3. **Cash drops are rarer and smaller.** Every 45 to 75 seconds (was 15 to 30), worth 15 seconds of income (was 20):
    a quarter more income for a player who takes them all.
-4. **Fewer, dearer, stronger levels.** `Economy.levels.maxLevel` 5 (was 10), `priceGrowth` 2.5 (was 1.6). Each level
-   adds twice as much (droppers +100% of base value, upgraders and collectors +0.2), so a top-level machine pays about
-   what it did at level 10. Level 2 costs about 60% of the machine (was 30%). `Levels.defs` counts a saved level above
-   the top as the top, so old saves need no migration and lose nothing they could still see.
-5. **New machine prices.** Fitted with the balance tool so a new machine comes about every 30 seconds early and every
-   50 seconds late, instead of speeding up. The Mega Collector now costs $72M (was $3M).
-6. **A new pacing target.** `Economy.pacing.minAverageWaitSeconds` (7): `lune run balance` fails if purchases come
+4. **Fewer, dearer, stronger levels.** `Economy.levels.maxLevel` 3 (was 10), `priceGrowth` 3 (was 1.6). Each level
+   adds four times as much as before (droppers +200% of base value, upgraders and collectors +0.4), so a top-level
+   machine pays about what it did at level 10. Level 2 costs as much as the machine (was 30%). `Levels.defs` counts a
+   saved level above the top as the top, so old saves need no migration.
+5. **New machine prices.** Fitted with the balance tool so a new machine comes about every 45 seconds from the first
+   minute to the last, instead of speeding up. The Copper Dropper costs $110 (was $27), the Mega Collector $180M (was
+   $3M).
+6. **Small early reward floors.** Goal and daily rewards pay some seconds of income with a cash floor. The early floors
+   paid for several machines at once (day 1 of the streak paid $100 five seconds after joining, enough for a Washer).
+   They are now about a fifth: day 1 pays $20, early goals $10 to $100. The goals for three machines and a first level
+   keep $10, which pays for the tutorial's upgrade step.
+7. **A new pacing target.** `Economy.pacing.minAverageWaitSeconds` (14): `lune run balance` fails if purchases come
    more often than that on average, so the economy cannot drift back to "always something to buy". This adds a check;
    no check is weakened.
 
-Result in the balance tool: 99 purchases, one every 8.4 seconds, longest wait 32 seconds, every machine in 13:54, first
-rebirth at 16:09 with 22 points, later cycles about 10 minutes.
+**Second pass (same day).** A first version with 5 levels at 2.5x (a purchase every 8 seconds, early game barely
+slower) still had "always something to buy" in Daniel's playtest. This version has 3 levels, slower first minutes and
+the small reward floors.
+
+Result in the balance tool: 64 purchases, one every 16 seconds, longest wait 34 seconds, every machine in 17:05, first
+rebirth at 18:33 with 22 points, later cycles 11 to 12 minutes.
 
 ## Alternatives considered
 
@@ -50,5 +59,6 @@ rebirth at 16:09 with 22 points, later cycles about 10 minutes.
 
 - Real play should now take about as long as the tool says. Walking and missed drops make it a little slower.
 - Players see the green arrow far less: there is a reason to save up.
-- Goal rewards and HeadStart cash keep their numbers; they are now worth relatively less late in a cycle.
+- HeadStart cash keeps its numbers. The FortyLevels goal needs 40 of the 42 levels there now are.
+- The tutorial's last step (Copper Dropper) is now a real save-up of about 40 seconds.
 - `Levels.defs` takes an optional `maxLevel`; FactoryService, FactoryMirror and Offline pass it.

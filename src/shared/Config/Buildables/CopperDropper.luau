@@ -9,11 +9,11 @@ local CopperDropper: Types.BuildableDef = {
 	id = "CopperDropper",
 	kind = "Dropper",
 	tier = 1,
-	price = 28,
+	price = 110,
 	requires = { "CoalDropper" },
 	line = "Main",
-	params = { itemValue = 3, interval = 2.5, at = 390, perLevel = 1 },
-	levelPrice = 17,
+	params = { itemValue = 3, interval = 2.5, at = 390, perLevel = 2 },
+	levelPrice = 110,
 }
 
 return CopperDropper

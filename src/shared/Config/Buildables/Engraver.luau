@@ -9,11 +9,11 @@ local Engraver: Types.BuildableDef = {
 	id = "Engraver",
 	kind = "Upgrader",
 	tier = 1,
-	price = 1100000,
+	price = 2100000,
 	requires = { "RubyDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 110, perLevel = 0.2 },
-	levelPrice = 650000,
+	params = { multiplier = 1.5, at = 110, perLevel = 0.4 },
+	levelPrice = 2100000,
 }
 
 return Engraver

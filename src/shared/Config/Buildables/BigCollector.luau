@@ -9,12 +9,12 @@ local BigCollector: Types.BuildableDef = {
 	id = "BigCollector",
 	kind = "Collector",
 	tier = 1,
-	price = 70000,
+	price = 110000,
 	requires = { "Smelter" },
 	line = "Main",
-	params = { multiplier = 2, perLevel = 0.2 },
+	params = { multiplier = 2, perLevel = 0.4 },
 	pad = { x = -50, z = -18 },
-	levelPrice = 42000,
+	levelPrice = 110000,
 }
 
 return BigCollector
