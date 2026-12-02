@@ -32,7 +32,7 @@ local Economy: Types.Economy = {
 	},
 	-- Rebirth (ADR 0010, ADR 0028): Claude's recommendations, accepted by Daniel, with the unlock moved earlier at his
 	-- request. A rebirth is allowed once this cycle has earned `unlockCash`. Income grows fast once tier 1 is complete,
-	-- so this lands the first rebirth a couple of minutes after the last machine: 18.5 minutes in the balance tool.
+	-- so this lands the first rebirth a couple of minutes after the last machine: 17.5 minutes in the balance tool.
 	-- Points in all are floor(pointScale * sqrt(lifetime cash / pointUnit)); the unit is a fifth of the unlock, so the
 	-- first rebirth pays about 22 points, enough for two or three perk levels.
 	rebirth = {

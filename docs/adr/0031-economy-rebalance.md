@@ -30,7 +30,7 @@ faster than prices late on: the last eight machines came 10 to 20 seconds apart.
    machine pays about what it did at level 10. Level 2 costs as much as the machine (was 30%). `Levels.defs` counts a
    saved level above the top as the top, so old saves need no migration.
 5. **New machine prices.** Fitted with the balance tool so a new machine comes about every 45 seconds from the first
-   minute to the last, instead of speeding up. The Copper Dropper costs $110 (was $27), the Mega Collector $180M (was
+   minute to the last, instead of speeding up. The Copper Dropper costs $120 (was $27), the Mega Collector $200M (was
    $3M).
 6. **Small early reward floors.** Goal and daily rewards pay some seconds of income with a cash floor. The early floors
    paid for several machines at once (day 1 of the streak paid $100 five seconds after joining, enough for a Washer).
@@ -40,12 +40,20 @@ faster than prices late on: the last eight machines came 10 to 20 seconds apart.
    more often than that on average, so the economy cannot drift back to "always something to buy". This adds a check;
    no check is weakened.
 
+8. **The balance tool pays goal rewards, and they are smaller.** Daniel's third playtest: "the money received is way
+   more than the per second shown". The factory sim and the shown rate agree (checked over 5 minutes of play), but
+   19 goals each paid 20 to 90 seconds of income, which the tool never counted: with them, tier 1 took 11 minutes,
+   not 17. `Balance.play` now pays them as GoalService does (`Engagement` in its inputs; `goalsDone` carried across
+   rebirths), rewards are 5 to 20 seconds of income with floors cut to a fifth, and machine prices rose 10%.
+9. **The HUD rate shows the boost.** While a boost runs the line under the cash reads "+$1.2K/s (x2)", the rate
+   already doubled, so it matches how fast the counter climbs.
+
 **Second pass (same day).** A first version with 5 levels at 2.5x (a purchase every 8 seconds, early game barely
 slower) still had "always something to buy" in Daniel's playtest. This version has 3 levels, slower first minutes and
 the small reward floors.
 
-Result in the balance tool: 64 purchases, one every 16 seconds, longest wait 34 seconds, every machine in 17:05, first
-rebirth at 18:33 with 22 points, later cycles 11 to 12 minutes.
+Result in the balance tool, goals included: 64 purchases, one every 16 seconds, longest wait 36 seconds, every machine
+in 16:41, first rebirth at 17:21 with 23 points, later cycles 11.5 to 13 minutes.
 
 ## Alternatives considered
 

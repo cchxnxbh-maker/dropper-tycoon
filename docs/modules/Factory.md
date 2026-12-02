@@ -68,27 +68,27 @@ saved level above the top counts as the top level (`Levels.defs`).
 | StarterConveyor | Conveyor | Free | None | Belt, 8 studs a second |
 | BasicCollector | Collector | Free | $44 | Pays items at 1x, +0.4 a level |
 | CoalDropper | Dropper | Free | $7 | $1 every 2 s at 405 studs, +200% a level |
-| CopperDropper | Dropper | $110 | $110 | $3 every 2.5 s at 390 studs, +200% a level |
-| Washer | Upgrader | $530 | $530 | 1.5x at 413 studs, +0.4 a level |
-| TinDropper | Dropper | $1,000 | $1,000 | $8 every 3 s at 370 studs, +200% a level |
-| IronDropper | Dropper | $4,700 | $4,700 | $16 every 3 s at 350 studs, +200% a level |
-| FastConveyor | Conveyor | $5,600 | None | Belt, 14 studs a second |
-| Sorter | Upgrader | $10,000 | $10,000 | 1.5x at 360 studs, +0.4 a level |
-| SilverDropper | Dropper | $15,000 | $15,000 | $35 every 3 s at 320 studs, +200% a level |
-| Polisher | Upgrader | $32,000 | $32,000 | 1.5x at 335 studs, +0.4 a level |
-| GoldDropper | Dropper | $39,000 | $39,000 | $70 every 3 s at 260 studs, +200% a level |
-| Smelter | Upgrader | $51,000 | $51,000 | 1.5x at 240 studs, +0.4 a level |
-| BigCollector | Collector | $110,000 | $110,000 | Pays items at 2x, +0.4 a level |
-| EmeraldDropper | Dropper | $180,000 | $180,000 | $180 every 3.5 s at 210 studs, +200% a level |
-| Painter | Upgrader | $430,000 | $430,000 | 1.5x at 185 studs, +0.4 a level |
-| RubyDropper | Dropper | $1,000,000 | $1,000,000 | $380 every 3.5 s at 160 studs, +200% a level |
-| Engraver | Upgrader | $2,100,000 | $2,100,000 | 1.5x at 110 studs, +0.4 a level |
-| TurboConveyor | Conveyor | $6,300,000 | None | Belt, 22 studs a second |
-| SapphireDropper | Dropper | $7,600,000 | $7,600,000 | $850 every 4 s at 90 studs, +200% a level |
-| Plater | Upgrader | $12,000,000 | $12,000,000 | 1.6x at 60 studs, +0.4 a level |
-| DiamondDropper | Dropper | $24,000,000 | $24,000,000 | $1900 every 4 s at 30 studs, +200% a level |
-| Crystallizer | Upgrader | $38,000,000 | $38,000,000 | 1.6x at 45 studs, +0.4 a level |
-| MegaCollector | Collector | $180,000,000 | $180,000,000 | Pays items at 3x, +0.4 a level |
+| CopperDropper | Dropper | $120 | $120 | $3 every 2.5 s at 390 studs, +200% a level |
+| Washer | Upgrader | $580 | $580 | 1.5x at 413 studs, +0.4 a level |
+| TinDropper | Dropper | $1,100 | $1,100 | $8 every 3 s at 370 studs, +200% a level |
+| IronDropper | Dropper | $5,200 | $5,200 | $16 every 3 s at 350 studs, +200% a level |
+| FastConveyor | Conveyor | $6,200 | None | Belt, 14 studs a second |
+| Sorter | Upgrader | $11,000 | $11,000 | 1.5x at 360 studs, +0.4 a level |
+| SilverDropper | Dropper | $12,000 | $16,000 | $35 every 3 s at 320 studs, +200% a level |
+| Polisher | Upgrader | $35,000 | $35,000 | 1.5x at 335 studs, +0.4 a level |
+| GoldDropper | Dropper | $43,000 | $43,000 | $70 every 3 s at 260 studs, +200% a level |
+| Smelter | Upgrader | $56,000 | $56,000 | 1.5x at 240 studs, +0.4 a level |
+| BigCollector | Collector | $120,000 | $120,000 | Pays items at 2x, +0.4 a level |
+| EmeraldDropper | Dropper | $200,000 | $200,000 | $180 every 3.5 s at 210 studs, +200% a level |
+| Painter | Upgrader | $470,000 | $470,000 | 1.5x at 185 studs, +0.4 a level |
+| RubyDropper | Dropper | $1,100,000 | $1,100,000 | $380 every 3.5 s at 160 studs, +200% a level |
+| Engraver | Upgrader | $2,300,000 | $2,300,000 | 1.5x at 110 studs, +0.4 a level |
+| TurboConveyor | Conveyor | $6,900,000 | None | Belt, 22 studs a second |
+| SapphireDropper | Dropper | $6,900,000 | $8,400,000 | $850 every 4 s at 90 studs, +200% a level |
+| Plater | Upgrader | $13,000,000 | $13,000,000 | 1.6x at 60 studs, +0.4 a level |
+| DiamondDropper | Dropper | $26,000,000 | $26,000,000 | $1900 every 4 s at 30 studs, +200% a level |
+| Crystallizer | Upgrader | $42,000,000 | $42,000,000 | 1.6x at 45 studs, +0.4 a level |
+| MegaCollector | Collector | $200,000,000 | $200,000,000 | Pays items at 3x, +0.4 a level |
 
 A better conveyor or collector replaces the old one on the line, and only the best of each is shown
 (`FactoryLayout.rank`, `PlotService/Builder.showBestOfKind`).

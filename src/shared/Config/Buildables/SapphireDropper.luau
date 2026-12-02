@@ -9,11 +9,11 @@ local SapphireDropper: Types.BuildableDef = {
 	id = "SapphireDropper",
 	kind = "Dropper",
 	tier = 1,
-	price = 7600000,
+	price = 6900000,
 	requires = { "TurboConveyor" },
 	line = "Main",
 	params = { itemValue = 850, interval = 4, at = 90, perLevel = 2 },
-	levelPrice = 7600000,
+	levelPrice = 8400000,
 }
 
 return SapphireDropper

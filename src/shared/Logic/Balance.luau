@@ -8,7 +8,8 @@
 -- `FactorySim`, rebuilt after each purchase exactly as the server does, so the numbers are the game's numbers. The run
 -- ends when every machine is owned; levels left unbought then do not count. The player is an active one (ADR 0031):
 -- they take every cash drop and keep the boost going, so income is multiplied by `Logic/Bonus.activeIncome` of the
--- `Bonus` config when the inputs carry one. `problems` compares the result with the pacing targets in
+-- `Bonus` config when the inputs carry one, and goal rewards are paid once a second as GoalService pays them when the
+-- inputs carry `Engagement`. `problems` compares the result with the pacing targets in
 -- `Economy.pacing`.
 -- `play` runs one cycle with perks, for `Logic/RebirthBalance` (ADR 0028).
 --
@@ -21,6 +22,7 @@
 local Bonus = require("./Bonus")
 local FactoryLayout = require("./FactoryLayout")
 local FactorySim = require("./FactorySim")
+local Goals = require("./Goals")
 local Levels = require("./Levels")
 local Perks = require("./Perks")
 local Purchase = require("./Purchase")
@@ -63,6 +65,8 @@ export type Inputs = {
 	Perks: { [string]: Types.PerkDef },
 	-- The active bonuses; without them the player earns from the factory alone.
 	Bonus: Types.Bonus?,
+	-- The goals list; with it, the player is paid each goal's reward when they reach it, as GoalService pays.
+	Engagement: Types.Engagement?,
 }
 
 local Balance = {}
@@ -100,7 +104,9 @@ end
 -- One cycle's options: the perk effects in force, and when it ends. With `untilEarned`, the player keeps buying levels
 -- after every machine is owned and the cycle ends once it has earned that much; without, it ends when every machine is
 -- owned.
-export type PlayOptions = { effects: Perks.Effects?, untilEarned: number? }
+-- `goalsDone` carries the goals already done from earlier cycles (a rebirth keeps them); it is filled in as goals are
+-- reached.
+export type PlayOptions = { effects: Perks.Effects?, untilEarned: number?, goalsDone: { [string]: boolean }? }
 
 --[[
 	Plays one cycle from an empty factory.
@@ -139,6 +145,22 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 	local peak = cash
 	local lastBuy = 0
 	local buys: { Buy } = {}
+	local goalsDone = options.goalsDone or {}
+	-- Goal rewards pay some seconds of the factory's own income, without the active bonuses, as GoalService does.
+	local function payGoals()
+		local engagement = config.Engagement
+		if engagement == nil then
+			return
+		end
+		local income = FactorySim.incomeRate(sim) / active
+		local stats = Goals.stats(owned, levels, income, cash, 0)
+		for _, goal in Goals.reached(engagement.goals, goalsDone, stats) do
+			goalsDone[goal.id] = true
+			local amount = Bonus.worth(income, goal.reward)
+			earned += amount
+			cash = math.min(config.Economy.maxCash, cash + amount)
+		end
+	end
 	local function done(): boolean
 		if untilEarned then
 			return earned >= untilEarned
@@ -180,6 +202,9 @@ function Balance.play(config: Inputs, options: PlayOptions): Report
 		local step = FactorySim.step(sim)
 		earned += step
 		cash = math.min(config.Economy.maxCash, cash + step)
+		if sim.tick % rate == 0 then
+			payGoals()
+		end
 		peak = math.max(peak, cash)
 	end
 

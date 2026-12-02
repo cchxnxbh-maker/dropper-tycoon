@@ -9,11 +9,11 @@ local Crystallizer: Types.BuildableDef = {
 	id = "Crystallizer",
 	kind = "Upgrader",
 	tier = 1,
-	price = 38000000,
+	price = 42000000,
 	requires = { "DiamondDropper" },
 	line = "Main",
 	params = { multiplier = 1.6, at = 45, perLevel = 0.4 },
-	levelPrice = 38000000,
+	levelPrice = 42000000,
 }
 
 return Crystallizer

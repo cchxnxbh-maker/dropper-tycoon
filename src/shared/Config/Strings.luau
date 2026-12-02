@@ -233,6 +233,8 @@ local Strings: Types.Strings = {
 		cash = "${cash}",
 		-- Under the cash counter. {rate} is the formatted cash per second.
 		rate = "+${rate}/s",
+		-- The same while a boost runs: the rate already multiplied, and the multiplier, so the counter and the rate agree.
+		rateBoosted = "+${rate}/s (x{multiplier})",
 	},
 	DevPanel = {
 		-- Heading of the developer panel, seen only in Studio and by the allowed accounts.

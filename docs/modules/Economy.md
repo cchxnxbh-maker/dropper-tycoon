@@ -65,7 +65,8 @@ before, rounded (`Logic/Levels.luau`). The Bargain Builder perk multiplies machi
 The cash counter is predicted between server updates (ADR 0022): the last server cash plus
 `FactorySim.earnedBetween` on the client's mirror of the factory (`Net/FactoryMirror`), from the step at the sync's
 server time to now. `Logic/CashDisplay` eases a gap up to `Tuning.Sync.cashEaseShare` (1%) over `cashEaseSeconds`
-(0.3 s) and snaps anything bigger, such as a purchase. The label changes at most `cashPerSecond` times a second.
+(0.3 s) and snaps anything bigger, such as a purchase. The label changes at most `cashPerSecond` times a second. The
+rate under it includes a running boost ("+$1.2K/s (x2)"), so it matches how fast the counter climbs (ADR 0031).
 
 ## Pacing
 
@@ -74,8 +75,9 @@ server time to now. `Logic/CashDisplay` eases a gap up to `Tuning.Sync.cashEaseS
 (14) on average, so the player saves up between them, and every tier 1 machine bought in between `minTotalMinutes` and
 `maxTotalMinutes` (walking not counted). The simulated player buys the cheapest thing any pad sells, and is an active
 player: income is multiplied by `Logic/Bonus.activeIncome` (1.5 today: the boost a quarter of the time, cash drops a
-quarter more), because the bonuses are part of real play (ADR 0031). Today: longest wait 34 s, 64 purchases (one every
-16 s), every machine in about 17 minutes, a new machine about every 45 seconds from start to end. Every value is a
+quarter more), and goal rewards are paid as GoalService pays them, because the bonuses are part of real play (ADR
+0031). Today: longest wait 36 s, 64 purchases (one every
+16 s), every machine in about 17 minutes. Every value is a
 starting value for playtests (ADR 0023, ADR 0031).
 
 ## Known traps

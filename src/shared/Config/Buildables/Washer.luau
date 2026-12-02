@@ -9,11 +9,11 @@ local Washer: Types.BuildableDef = {
 	id = "Washer",
 	kind = "Upgrader",
 	tier = 1,
-	price = 530,
+	price = 580,
 	requires = { "CopperDropper" },
 	line = "Main",
 	params = { multiplier = 1.5, at = 413, perLevel = 0.4 },
-	levelPrice = 530,
+	levelPrice = 580,
 }
 
 return Washer

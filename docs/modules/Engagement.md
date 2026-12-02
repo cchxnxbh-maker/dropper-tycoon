@@ -31,7 +31,9 @@ came in. Sounds come from `Config/Assets.luau`: built-in `rbxasset://` sounds un
 `income` per second, `cash` held, or `parkour` (1 once the player has climbed it). The HUD shows the first
 `shownGoals` not done, with progress bars. GoalService checks every player `goalChecksPerSecond`, marks every reached
 goal done in `goals.done` (including ones not shown yet), and pays each one's `reward` (seconds of income, never less
-than `minCash`). Goal IDs are saved: add or reorder goals freely, never rename one.
+than `minCash`). Rewards are 5 to 20 seconds of income (ADR 0031); at 20 to 90 seconds the 19 goals paid about as
+much as the factory over a tier. The balance tool pays them too (`Balance.play` with `Engagement`), once each across
+rebirths. Goal IDs are saved: add or reorder goals freely, never rename one.
 
 ## Daily streak
 

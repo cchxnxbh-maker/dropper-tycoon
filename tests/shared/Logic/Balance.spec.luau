@@ -118,6 +118,24 @@ describe("Balance", function()
 		expect(active.buys[4].at < plain.buys[4].at * 0.75).toBe(true)
 	end)
 
+	it("pays goal rewards when the inputs carry goals, once each", function()
+		local plain = Balance.run(tiny(20))
+		local config = tiny(20)
+		config.Engagement = {
+			goals = {
+				{ id = "ThreeMachines", kind = "machines", target = 3, reward = { worthSeconds = 0, minCash = 10 } },
+			},
+		}
+		local done: { [string]: boolean } = {}
+		local report = Balance.play(config, { goalsDone = done })
+		expect(done.ThreeMachines).toBe(true)
+		-- The 10 cash reward arrives a second in, so Gold's 20 cash take about 10 seconds less.
+		expect(report.buys[4].at < plain.buys[4].at - 8).toBe(true)
+		-- Played again with the goal already done, it pays nothing.
+		local again = Balance.play(config, { goalsDone = done })
+		expect(again.buys[4].at).toBeCloseTo(plain.buys[4].at, 1e-9)
+	end)
+
 	it("reports a factory that never finishes", function()
 		local config = tiny(1e9)
 		local report = Balance.run(config)

@@ -26,7 +26,7 @@ Perks.check(id, levels, points, Config.Perks) -- nil, or "unknown" | "maxLevel" 
 ## A rebirth
 
 1. EconomyService counts every amount added to cash, except refunds, as earned this cycle and in all.
-2. Once this cycle has earned `Economy.rebirth.unlockCash` ($2B, about 18.5 minutes in the balance tool), the HUD's
+2. Once this cycle has earned `Economy.rebirth.unlockCash` ($2B, about 17.5 minutes in the balance tool), the HUD's
    Rebirth button says how many points a rebirth pays. Before that its meter fills on a log scale.
 3. The player opens the screen and presses Rebirth twice within four seconds. The client sends `RequestRebirth {}`.
 4. PrestigeService checks the unlock, works out the points (`Prestige.gain`: floor(10 * sqrt(lifetime / $400M)) in

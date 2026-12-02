@@ -67,22 +67,27 @@ function HudController.start()
 		end
 		local target = last.cash
 		local sim = FactoryMirror.sim()
+		local bonus: ClientStore.Bonus? = ClientStore.get("bonus")
+		local boost = if bonus and Workspace:GetServerTimeNow() < bonus.boostUntil then bonus.boost else 1
 		if sim then
 			local from = FactoryMirror.tickAt(last.serverTime)
 			local now = FactoryMirror.tickAt(Workspace:GetServerTimeNow())
-			local bonus: ClientStore.Bonus? = ClientStore.get("bonus")
-			local boost = if bonus and Workspace:GetServerTimeNow() < bonus.boostUntil then bonus.boost else 1
 			target += FactorySim.earnedBetween(sim, from, now) * boost
 		end
+		-- The rate shown includes a running boost, so it matches how fast the counter climbs (ADR 0031).
+		local factory: ClientStore.Factory? = ClientStore.get("factory")
+		local rate = if factory then factory.incomeRate else 0
+		view.setRate(
+			if boost > 1
+				then Text.format(strings.rateBoosted, { rate = NumberFormat.rate(rate * boost), multiplier = boost })
+				else Text.format(strings.rate, { rate = NumberFormat.rate(rate) })
+		)
 		local shown = CashDisplay.update(counter, target, dt, sync.cashEaseShare, sync.cashEaseSeconds)
 		view.setCash(Text.format(strings.cash, { cash = NumberFormat.cash(shown) }))
 	end)
 	trove:Add(function()
 		Scheduler.remove("CashCounter")
 	end)
-	trove:Add(ClientStore.changed("factory", function(factory: ClientStore.Factory)
-		view.setRate(Text.format(strings.rate, { rate = NumberFormat.rate(factory.incomeRate) }))
-	end))
 	trove:Add(ClientNet.on(Remotes.PurchaseRefused, function(payload: { buildableId: string, reason: string })
 		if payload.reason == "notEnoughCash" then
 			view.toast(Config.Strings.Purchase.notEnoughCash)
