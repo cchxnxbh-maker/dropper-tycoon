@@ -199,6 +199,13 @@ local Art: Types.Art = {
 		-- Headline text, such as the cash on the welcome-back screen, may grow up to this.
 		textSizeBig = 72,
 	},
+	-- The new-player tutorial's guide (ADR 0030): a glowing line from the player to the next pad, and a bobbing arrow
+	-- over that pad. Cyan, so it never reads as the green cheapest-pad arrow it replaces while the tutorial runs.
+	guide = {
+		color = "#3FD8FF",
+		beamWidth = 0.7,
+		beamTransparency = 0.2,
+	},
 	scenery = {
 		-- The grass valley under everything. It covers the place's baseplate. The grass itself is Roblox terrain, whose
 		-- blades sway (the place's Terrain.Decoration is on), over a plain slab that shows only where terrain has not

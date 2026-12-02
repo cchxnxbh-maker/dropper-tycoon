@@ -197,6 +197,20 @@ local Strings: Types.Strings = {
 		wholeHours = "{hours}h",
 		minutes = "{minutes}m",
 	},
+	Tutorial = {
+		-- Above the step's text. {index} and {count} are whole numbers.
+		progress = "Step {index} of {count}",
+		skip = "Skip",
+		-- One line per step, keyed by the step's ID with a small first letter (`Engagement.tutorial`). Short, because
+		-- the glowing line and arrow do most of the telling.
+		belt = "Walk onto the glowing pad to build a belt",
+		furnace = "Build the furnace. It turns ore into cash",
+		dropper = "Build a dropper. It drops ore onto the belt",
+		upgrade = "Cash! Step on the dropper's pad to upgrade it",
+		nextDropper = "Save up and buy a second dropper",
+		-- Shown for a few seconds after the last step.
+		finished = "You're a foundry boss! Keep building",
+	},
 	Leaderboard = {
 		title = "Top factories",
 		-- Column headings.
@@ -231,6 +245,8 @@ local Strings: Types.Strings = {
 		resetFactory = "Reset factory",
 		-- Adds the cash a rebirth needs, so rebirth can be tested at once (ADR 0028).
 		fillRebirth = "Unlock rebirth",
+		-- Resets the factory and cash and starts the new-player tutorial again (ADR 0030).
+		replayTutorial = "Replay tutorial",
 		-- Takes away every prestige point, perk and rebirth, to test the shop from the start.
 		resetPrestige = "Reset prestige",
 		-- Pays offline earnings as if the player had been away, to see the welcome-back screen (ADR 0029).

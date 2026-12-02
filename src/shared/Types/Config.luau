@@ -273,7 +273,14 @@ export type GoalKind = "machines" | "levels" | "income" | "cash" | "parkour"
 -- One goal on the HUD's list (ADR 0025). The ID is saved once the goal is done.
 export type Goal = { id: string, kind: GoalKind, target: number, reward: Reward }
 
--- Goals, the daily streak, the leaderboard and purchase effects (ADR 0025).
+-- What finishes a tutorial step (ADR 0030): owning the machine, or raising it to `level`.
+export type TutorialStepKind = "owns" | "level"
+
+-- One step of the new-player tutorial. The guide points at `buildable`'s pad. Its text is
+-- `Strings.Tutorial[<id with a small first letter>]`.
+export type TutorialStep = { id: string, kind: TutorialStepKind, buildable: string, level: number? }
+
+-- Goals, the daily streak, the leaderboard, purchase effects (ADR 0025) and the tutorial (ADR 0030).
 export type Engagement = {
 	shownGoals: number,
 	goals: { Goal },
@@ -295,6 +302,11 @@ export type Engagement = {
 		shakeSeconds: number,
 		popSeconds: number,
 		popRise: number,
+	},
+	tutorial: {
+		steps: { TutorialStep },
+		checksPerSecond: number,
+		finishSeconds: number,
 	},
 }
 
@@ -396,6 +408,12 @@ export type Art = {
 		textSizeMin: number,
 		textSizeMax: number,
 		textSizeBig: number,
+	},
+	-- The tutorial's guide (ADR 0030): the line from the player to the next pad, and the arrow over that pad.
+	guide: {
+		color: string,
+		beamWidth: number,
+		beamTransparency: number,
 	},
 	scenery: {
 		groundSize: number,

@@ -87,6 +87,13 @@ export type Offline = {
 	lastSeen: number,
 }
 
+-- The new-player tutorial, owned by `TutorialService` (ADR 0030). Version 9 adds it. `done` is true once the player
+-- finished or skipped it; which step they are on is worked out from the machines they own, so it is not saved. A
+-- rebirth keeps it (ADR 0010).
+export type Tutorial = {
+	done: boolean,
+}
+
 export type SaveData = {
 	schemaVersion: number,
 	meta: Meta,
@@ -98,12 +105,13 @@ export type SaveData = {
 	daily: Daily,
 	prestige: Prestige,
 	offline: Offline,
+	tutorial: Tutorial,
 }
 
 local SaveSchema = {}
 
 -- The version this build writes. A save with a higher number was written by a newer build and is refused.
-SaveSchema.CURRENT_VERSION = 8 -- const: the schema version, raised by hand with each migration
+SaveSchema.CURRENT_VERSION = 9 -- const: the schema version, raised by hand with each migration
 
 local count = Validate.number({ integer = true, min = 0 })
 local machineId = Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID", maxLength = 40 }) -- const: same limit as buildable IDs in config
@@ -159,6 +167,9 @@ SaveSchema.rule = Validate.record({
 	}),
 	offline = Validate.record({
 		lastSeen = count,
+	}),
+	tutorial = Validate.record({
+		done = Validate.boolean(),
 	}),
 })
 

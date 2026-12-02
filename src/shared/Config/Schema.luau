@@ -23,6 +23,7 @@ local PlotArt = require("../Logic/PlotArt")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
 local Scenery = require("../Logic/Scenery")
+local Tutorial = require("../Logic/Tutorial")
 local Validate = require("../Logic/Validate")
 
 -- A plain string list for the rule, copied from Log so the two can never disagree.
@@ -255,6 +256,11 @@ local rules = Validate.record({
 			textSizeMax = pixels,
 			textSizeBig = pixels,
 		}),
+		guide = Validate.record({
+			color = color,
+			beamWidth = Validate.number({ min = 0.05, max = 5 }),
+			beamTransparency = share,
+		}),
 		scenery = Validate.record({
 			groundSize = Validate.number({ min = 1, max = 2048 }),
 			terrainLift = small,
@@ -381,6 +387,16 @@ local rules = Validate.record({
 			popSeconds = Validate.number({ min = 0.2, max = 60 }),
 			popRise = Validate.number({ min = 0, max = 50 }),
 		}),
+		tutorial = Validate.record({
+			steps = Validate.list(Validate.record({
+				id = Validate.string({ pattern = "^%u%w*$", hint = "like FirstDropper (PascalCase)", maxLength = 40 }),
+				kind = Validate.string({ oneOf = Tutorial.KINDS }),
+				buildable = Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID", maxLength = 40 }),
+				level = Validate.optional(Validate.number({ integer = true, min = 2, max = 1000 })),
+			})),
+			checksPerSecond = Validate.number({ min = 0.5, max = 20 }),
+			finishSeconds = Validate.number({ min = 0, max = 60 }),
+		}),
 	}),
 	Assets = Validate.record({
 		Sounds = Validate.record({
@@ -456,6 +472,9 @@ function Schema.validate(sources: any): { string }
 			table.insert(problems, problem)
 		end
 		for _, problem in Scenery.problems(sources.Art) do
+			table.insert(problems, problem)
+		end
+		for _, problem in Tutorial.problems(sources.Engagement.tutorial, sources.Buildables, sources.Strings.Tutorial) do
 			table.insert(problems, problem)
 		end
 		-- The theme must colour every machine and nothing that is not one.

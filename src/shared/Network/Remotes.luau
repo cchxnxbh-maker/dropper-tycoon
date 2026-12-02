@@ -253,6 +253,20 @@ local Remotes = Net.define({
 			share = Validate.number({ min = 0, max = 1 }),
 		}),
 	}),
+	-- The new-player tutorial (ADR 0030): the step the player is on, counted from 1 in `Engagement.tutorial.steps`,
+	-- and whether it is over (finished or skipped). Sent on join and whenever either changes.
+	TutorialState = Net.toClient({
+		payload = Validate.record({
+			step = Validate.number({ integer = true, min = 1, max = 100 }),
+			done = Validate.boolean(),
+		}),
+	}),
+	-- The player pressed Skip on the tutorial card. Once is enough; the limit only stops a stuck key.
+	RequestSkipTutorial = Net.toServer({
+		payload = Validate.record({}),
+		rate = { burst = 2, perSecond = 0.5 },
+		example = {},
+	}),
 	-- The player just bought a perk level.
 	PerkBought = Net.toClient({
 		payload = Validate.record({

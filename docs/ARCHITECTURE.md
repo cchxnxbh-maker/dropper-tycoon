@@ -25,8 +25,9 @@ Between client and server there is exactly one door: the remotes listed in `src/
   │ Main.client.luau                     │      │ Main.server.luau                          │
   │   Controllers: Ping, PlotSign, Hud,  │      │   Services, in start order:               │
   │   Pad, FactoryView, Bonus, Effects,  │      │   Data → Economy → Plot → Factory →       │
-  │   Goals, Leaderboard, DevPanel       │      │   Purchase → Bonus → Parkour → Goals →    │
-  │   UI: Kit, Screens (Hud, Goals, Dev) │      │   Daily → Offline → Leaderboard → Dev     │
+  │   Goals, Tutorial, Leaderboard, Dev  │      │   Purchase → Bonus → Parkour → Goals →    │
+  │   UI: Kit, Screens (Hud, Goals, Dev) │      │   Daily → Offline → Tutorial →            │
+  │                                      │      │   Leaderboard → Dev                       │
   │   Views: PlotSign, PurchasePad, ...  │      │   Net: ServerNet → Pipeline → Handlers    │
   │   Net: ClientStore ◀ StateSync       │      │                                           │
   │   Net: ClientNet ────────────────────┼──────┼─▶ (every request checked before a handler)│
@@ -59,9 +60,9 @@ empty: UI is built by code (ADR 0007).
 Both entry points stay thin: they apply log settings from config, init every module, then start every module, in
 order, then drive the Scheduler from `RunService`.
 
-**Server order (ADR 0020, ADR 0024, ADR 0025):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour,
-Goals, Daily, Offline, Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy, Prestige, Plot, Factory,
-Purchase, Bonus, Parkour, Goals, Daily, Offline, Leaderboard, Dev. A service may call only services earlier in the order, and there
+**Server order (ADR 0020, ADR 0024, ADR 0025, ADR 0030):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus,
+Parkour, Goals, Daily, Offline, Tutorial, Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy,
+Prestige, Plot, Factory, Purchase, Bonus, Parkour, Goals, Daily, Offline, Tutorial, Leaderboard, Dev. A service may call only services earlier in the order, and there
 are no circular requires. Dev is last because dev commands may call anything.
 
 After the services, `ServerNet` starts with the handler table and a session gate (`DataService.isPlaying`), and in
@@ -89,11 +90,12 @@ signals. Nobody reads another module's tables.
 | `goals` save section | `GoalService` | none | `reset` (dev) | Built (ADR 0025) |
 | `daily` save section | `DailyService` | none | `reset` (dev) | Built (ADR 0025) |
 | `offline` save section: when each player was last seen | `OfflineService` | none | `test` (dev) | Built (ADR 0029) |
+| `tutorial` save section: whether the tutorial is over | `TutorialService` | none | `skip`, `reset` (dev) | Built (ADR 0030) |
 | The leaderboard board | `LeaderboardService` | none | none | Built (ADR 0025) |
 | Running factory simulation | `FactoryService` | `getIncomeRate` | `rebuild` | Built (ADR 0021) |
 | Owned buildables and their levels | `PurchaseService` | `owns` | `tryPurchase` | Built (ADR 0021, ADR 0023) |
 | `prestige` save section: points, rebirths, perk levels | `PrestigeService` | `effects(player)`, `reborn`, `perksChanged` | `tryRebirth`, `tryBuyPerk`, `reset` (dev) | Built (ADR 0028). Perk-unlocked tiers join with tier 3 |
-| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, eight entries (ADR 0021, ADR 0024, ADR 0025, ADR 0028) |
+| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, nine entries (ADR 0021, ADR 0024, ADR 0025, ADR 0028, ADR 0030) |
 | Client copy of the factory sim | `Net/FactoryMirror` | `sim()`, `tickAt(serverTime)` | Rebuilt from each `FactoryState` | Built (ADR 0022) |
 
 Only `DataService` requires ProfileStore (ADR 0003). Saves store IDs, never prices or rates, so rebalancing never
@@ -195,6 +197,14 @@ pays the time away, up to a 2-hour cap at half the income rate (raised by the Lo
 perks), worked out by `Logic/Offline` from the saved factory, and the client shows the welcome-back screen. It stamps
 before it pays, so an absence is paid once. Details: `docs/modules/Offline.md`.
 
+## The tutorial (ADR 0030)
+
+A new player is guided through five purchases: belt, furnace, Coal Dropper, its level 2, Copper Dropper. The step is
+never saved: `Logic/Tutorial` works it out from the machines in the save (the first step not finished), and only
+`tutorial.done` is saved, at the end or on Skip. TutorialService sends `TutorialState` when the step changes. The client
+draws a cyan line from the character to the step's pad, an arrow over it (the green cheapest-pad arrow hides
+meanwhile) and a card with one short line. Steps are data in `Engagement.tutorial`. Details: `docs/modules/Tutorial.md`.
+
 ## Timing (plan section 4.1)
 
 There is no global update loop. Each system registers with `Util/Scheduler.luau`: fixed steps at their own rate
@@ -238,7 +248,7 @@ run the same command. Details: `docs/modules/check.md`.
 | Buildables name a model in ServerStorage | Buildables give a pad position; models built by code from parts, coloured by the theme file | Nobody on the project models; the look stays data (ADR 0021, ADR 0027) |
 | A map built in the place file | The valley built by code from `Config/Art.luau` | Same reason; one seed gives the same valley everywhere (ADR 0027) |
 | Items move along conveyor paths | Item positions come from a formula, no item list | No allocation per step, exact income rate (ADR 0021) |
-| ClientStore with path patches | Eight entries, one per state message | Enough so far (backlog B-3) |
+| ClientStore with path patches | Nine entries, one per state message | Enough so far (backlog B-3) |
 | Rebirth unlocks at about 45 minutes; 8 perks | Unlocks at about 15 to 20 minutes; 5 perks now, offline and tier 3 perks join with their systems | Daniel asked for rebirth sooner (ADR 0028) |
 | Perk multipliers in a pipeline in EconomyService | Income and dropper speed enter the factory sim; the clicker boost stays in EconomyService | The client's mirror and the balance tool then pay exactly what the server pays (ADR 0028) |
 | Twelve tier 1 machines, a straight belt | 24 machines with levels on a 420-stud winding belt | The first fun gate found the waits too long (ADR 0023) |

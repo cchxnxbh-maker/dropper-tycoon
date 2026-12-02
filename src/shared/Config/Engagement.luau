@@ -1,5 +1,5 @@
 --!strict
--- Engagement: goals, the daily streak, the leaderboard and purchase effects (ADR 0025), the things that give a player
+-- Engagement: goals, the daily streak, the leaderboard, purchase effects (ADR 0025) and the tutorial (ADR 0030), the things that give a player
 -- a next step and a reason to come back. Every number is a starting value for the balance pass. Ranges are checked by
 -- `Config/Schema.luau`.
 --
@@ -79,6 +79,23 @@ local Engagement: Types.Engagement = {
 		-- Floating "+$" over the collector: one each `popSeconds`, rising `popRise` studs as it fades.
 		popSeconds = 1,
 		popRise = 6,
+	},
+	-- The new-player tutorial (ADR 0030). Steps in order; the current step is the first one not finished, so a step
+	-- done early is never asked for again. Each step points at its machine's pad. The first three pads are free, so a
+	-- new player owns a working dropper within seconds; the goal rewards for three machines and a first level pay for
+	-- steps 4 and 5. IDs name the step's text in `Strings.Tutorial`; they are not saved.
+	tutorial = {
+		steps = {
+			{ id = "Belt", kind = "owns", buildable = "StarterConveyor" },
+			{ id = "Furnace", kind = "owns", buildable = "BasicCollector" },
+			{ id = "Dropper", kind = "owns", buildable = "CoalDropper" },
+			{ id = "Upgrade", kind = "level", buildable = "CoalDropper", level = 2 },
+			{ id = "NextDropper", kind = "owns", buildable = "CopperDropper" },
+		},
+		-- How often the server checks each player's step.
+		checksPerSecond = 4,
+		-- How long the "well done" card stays after the last step.
+		finishSeconds = 5,
 	},
 }
 
