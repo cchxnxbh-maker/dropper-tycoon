@@ -20,27 +20,29 @@ local Engagement: Types.Engagement = {
 	-- In order: the HUD shows the first `shownGoals` the player has not done. Each kind counts something the server
 	-- knows: "machines" owned, "levels" bought above level 1, "income" in cash per second, "cash" held, "parkour"
 	-- climbs (1 once they have climbed it). IDs are saved; never rename one.
+	-- Rewards pay `worthSeconds` of income, at least `minCash`. Both are small (ADR 0031): at 20 to 90 seconds each,
+	-- the 19 goals paid as much as the factory and made a tier take 11 minutes, not 17. The balance tool pays them too.
 	shownGoals = 3,
 	goals = {
-		{ id = "ThreeMachines", kind = "machines", target = 3, reward = pay(20, 10) },
-		{ id = "FirstLevel", kind = "levels", target = 1, reward = pay(20, 10) },
-		{ id = "Income10", kind = "income", target = 10, reward = pay(30, 25) },
-		{ id = "FiveMachines", kind = "machines", target = 5, reward = pay(30, 50) },
-		{ id = "Cash500", kind = "cash", target = 500, reward = pay(30, 100) },
-		{ id = "FiveLevels", kind = "levels", target = 5, reward = pay(30, 100) },
-		{ id = "Income100", kind = "income", target = 100, reward = pay(40, 400) },
-		{ id = "EightMachines", kind = "machines", target = 8, reward = pay(40, 400) },
-		{ id = "ClimbParkour", kind = "parkour", target = 1, reward = pay(60, 500) },
-		{ id = "TwentyLevels", kind = "levels", target = 20, reward = pay(40, 1000) },
-		{ id = "Income1K", kind = "income", target = 1000, reward = pay(45, 5000) },
-		{ id = "TwelveMachines", kind = "machines", target = 12, reward = pay(45, 5000) },
-		{ id = "Income10K", kind = "income", target = 10000, reward = pay(60, 50000) },
-		{ id = "FortyLevels", kind = "levels", target = 40, reward = pay(60, 50000) },
-		{ id = "SixteenMachines", kind = "machines", target = 16, reward = pay(60, 100000) },
-		{ id = "Income100K", kind = "income", target = 100000, reward = pay(60, 500000) },
-		{ id = "TwentyMachines", kind = "machines", target = 20, reward = pay(60, 1000000) },
-		{ id = "Income1M", kind = "income", target = 1000000, reward = pay(60, 5000000) },
-		{ id = "AllMachines", kind = "machines", target = 24, reward = pay(90, 10000000) },
+		{ id = "ThreeMachines", kind = "machines", target = 3, reward = pay(5, 10) },
+		{ id = "FirstLevel", kind = "levels", target = 1, reward = pay(5, 10) },
+		{ id = "Income10", kind = "income", target = 10, reward = pay(5, 10) },
+		{ id = "FiveMachines", kind = "machines", target = 5, reward = pay(5, 20) },
+		{ id = "Cash500", kind = "cash", target = 500, reward = pay(5, 30) },
+		{ id = "FiveLevels", kind = "levels", target = 5, reward = pay(5, 50) },
+		{ id = "Income100", kind = "income", target = 100, reward = pay(10, 100) },
+		{ id = "EightMachines", kind = "machines", target = 8, reward = pay(10, 100) },
+		{ id = "ClimbParkour", kind = "parkour", target = 1, reward = pay(15, 100) },
+		{ id = "TwentyLevels", kind = "levels", target = 20, reward = pay(10, 200) },
+		{ id = "Income1K", kind = "income", target = 1000, reward = pay(10, 1000) },
+		{ id = "TwelveMachines", kind = "machines", target = 12, reward = pay(10, 1000) },
+		{ id = "Income10K", kind = "income", target = 10000, reward = pay(15, 10000) },
+		{ id = "FortyLevels", kind = "levels", target = 40, reward = pay(15, 10000) },
+		{ id = "SixteenMachines", kind = "machines", target = 16, reward = pay(15, 20000) },
+		{ id = "Income100K", kind = "income", target = 100000, reward = pay(15, 100000) },
+		{ id = "TwentyMachines", kind = "machines", target = 20, reward = pay(15, 200000) },
+		{ id = "Income1M", kind = "income", target = 1000000, reward = pay(15, 1000000) },
+		{ id = "AllMachines", kind = "machines", target = 24, reward = pay(20, 2000000) },
 	},
 	-- Goals are checked this often for each player.
 	goalChecksPerSecond = 1,
@@ -48,13 +50,13 @@ local Engagement: Types.Engagement = {
 		-- Day 1, 2, ... of a streak; a streak past the last day keeps paying the last. The same for everyone, never
 		-- random and never paid for.
 		rewards = {
-			pay(60, 100),
-			pay(90, 250),
-			pay(120, 500),
-			pay(180, 1000),
-			pay(240, 2500),
-			pay(300, 5000),
-			pay(420, 10000),
+			pay(60, 20),
+			pay(90, 50),
+			pay(120, 100),
+			pay(180, 200),
+			pay(240, 500),
+			pay(300, 1000),
+			pay(420, 2000),
 		},
 		-- Paid this long after joining, so the factory is built and the player sees it arrive.
 		delaySeconds = 5,
@@ -82,8 +84,8 @@ local Engagement: Types.Engagement = {
 	},
 	-- The new-player tutorial (ADR 0030). Steps in order; the current step is the first one not finished, so a step
 	-- done early is never asked for again. Each step points at its machine's pad. The first three pads are free, so a
-	-- new player owns a working dropper within seconds; the goal rewards for three machines and a first level pay for
-	-- steps 4 and 5. IDs name the step's text in `Strings.Tutorial`; they are not saved.
+	-- new player owns a working dropper within seconds; the reward for three machines pays for step 4, and step 5 is the
+	-- first save-up, about 40 seconds (ADR 0031). IDs name the step's text in `Strings.Tutorial`; they are not saved.
 	tutorial = {
 		steps = {
 			{ id = "Belt", kind = "owns", buildable = "StarterConveyor" },

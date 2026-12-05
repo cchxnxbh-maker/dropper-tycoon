@@ -29,13 +29,14 @@ export type Factory = {
 
 -- The last cash the server sent, the cash earned this rebirth cycle and in all (ADR 0028), and the server time it was
 -- sent at.
-export type Cash = { cash: number, earned: number, lifetime: number, serverTime: number }
+export type Cash = { cash: number, earned: number, lifetime: number, serverTime: number, tick: number }
 
 -- Rebirths and perks, from PrestigeState (ADR 0028): unspent points, points awarded so far, rebirths, perk levels.
 export type Prestige = { points: number, awarded: number, rebirths: number, perks: { [string]: number } }
 
--- The boost meter and boost, from BonusState (ADR 0024). `boostUntil` is a server time.
-export type Bonus = { clicks: number, boost: number, boostUntil: number }
+-- The boost meter and boost, from BonusState (ADR 0024). `boostUntil` and `readyAt` (when the meter takes clicks again
+-- after the cooldown, ADR 0031) are server times.
+export type Bonus = { clicks: number, boost: number, boostUntil: number, readyAt: number }
 
 -- When the parkour reward is ready, from ParkourState: a server time, 0 when ready now; and the player's best climb in
 -- seconds, 0 when none.

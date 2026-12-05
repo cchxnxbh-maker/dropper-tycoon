@@ -5,10 +5,10 @@
 -- eases small gaps and snaps big ones, so a server correction or a purchase shows at once. While a boost runs, the
 -- prediction is multiplied by it, as the server pays.
 --
--- It also runs the HUD's bonus parts (ADR 0024): the Boost button sends each click to the server and shows the meter
--- or the time the boost has left, a line says when the parkour reward is ready (or, mid-climb, the running timer), and
--- a message shows each bonus paid, goal done, daily reward and climb time (ADR 0025), and each rebirth and perk bought
--- (ADR 0028).
+-- It also runs the HUD's bonus parts (ADR 0024): the Boost button sends each click to the server and shows the meter,
+-- the time the boost has left or its cooldown (ADR 0031), a line says when the parkour reward is ready (or, mid-climb,
+-- the running timer), and a message shows each bonus paid, goal done, daily reward and climb time (ADR 0025), and each
+-- rebirth and perk bought (ADR 0028).
 --
 -- State owned: the HUD's ScreenGui and view.
 --
@@ -67,22 +67,29 @@ function HudController.start()
 		end
 		local target = last.cash
 		local sim = FactoryMirror.sim()
+		local bonus: ClientStore.Bonus? = ClientStore.get("bonus")
+		local boost = if bonus and Workspace:GetServerTimeNow() < bonus.boostUntil then bonus.boost else 1
 		if sim then
-			local from = FactoryMirror.tickAt(last.serverTime)
+			-- Predict from the exact step the server's cash counts up to. A step worked out from the time drifts from the
+			-- server's, so items were counted twice and the counter jumped back at the next sync (ADR 0031).
+			local from = if last.tick >= 0 then last.tick else FactoryMirror.tickAt(last.serverTime)
 			local now = FactoryMirror.tickAt(Workspace:GetServerTimeNow())
-			local bonus: ClientStore.Bonus? = ClientStore.get("bonus")
-			local boost = if bonus and Workspace:GetServerTimeNow() < bonus.boostUntil then bonus.boost else 1
 			target += FactorySim.earnedBetween(sim, from, now) * boost
 		end
+		-- The rate shown includes a running boost, so it matches how fast the counter climbs (ADR 0031).
+		local factory: ClientStore.Factory? = ClientStore.get("factory")
+		local rate = if factory then factory.incomeRate else 0
+		view.setRate(
+			if boost > 1
+				then Text.format(strings.rateBoosted, { rate = NumberFormat.rate(rate * boost), multiplier = boost })
+				else Text.format(strings.rate, { rate = NumberFormat.rate(rate) })
+		)
 		local shown = CashDisplay.update(counter, target, dt, sync.cashEaseShare, sync.cashEaseSeconds)
 		view.setCash(Text.format(strings.cash, { cash = NumberFormat.cash(shown) }))
 	end)
 	trove:Add(function()
 		Scheduler.remove("CashCounter")
 	end)
-	trove:Add(ClientStore.changed("factory", function(factory: ClientStore.Factory)
-		view.setRate(Text.format(strings.rate, { rate = NumberFormat.rate(factory.incomeRate) }))
-	end))
 	trove:Add(ClientNet.on(Remotes.PurchaseRefused, function(payload: { buildableId: string, reason: string })
 		if payload.reason == "notEnoughCash" then
 			view.toast(Config.Strings.Purchase.notEnoughCash)
@@ -123,6 +130,12 @@ function HudController.startBonuses(view: Hud.View)
 					{ multiplier = bonus.boost, seconds = math.ceil(bonus.boostUntil - now) }
 				),
 				(bonus.boostUntil - now) / boost.seconds
+			)
+		elseif bonus and now < bonus.readyAt then
+			local cooldown = math.max(boost.cooldownSeconds, 1)
+			view.setBoost(
+				Text.format(strings.boostCooldown, { time = clock(bonus.readyAt - now) }),
+				1 - (bonus.readyAt - now) / cooldown
 			)
 		else
 			local clicks = if bonus then bonus.clicks else 0

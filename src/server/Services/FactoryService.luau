@@ -66,6 +66,7 @@ local function step()
 		if earned > 0 then
 			EconomyService.add(entry.player, earned, "factory")
 		end
+		EconomyService.setFactoryTick(entry.player, entry.sim.tick)
 	end
 end
 
@@ -75,6 +76,7 @@ local function skipped(seconds: number)
 		if paid > 0 then
 			EconomyService.add(entry.player, paid, "factory")
 		end
+		EconomyService.setFactoryTick(entry.player, entry.sim.tick)
 	end
 end
 
@@ -129,7 +131,7 @@ end
 	@param levels saved levels by machine ID; a machine not listed is level 1
 ]]
 function FactoryService.rebuild(player: Player, ownedIds: { string }, levels: { [string]: number })
-	local defs: { any } = Levels.defs(Config.Buildables, ownedIds, levels)
+	local defs: { any } = Levels.defs(Config.Buildables, ownedIds, levels, Config.Economy.levels.maxLevel)
 	local owned: { [string]: boolean } = {}
 	local shownLevels: { [string]: number } = {}
 	for _, def in defs do

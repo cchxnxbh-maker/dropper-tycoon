@@ -43,9 +43,12 @@ function RebirthBalance.run(config: Balance.Inputs): { Cycle }
 	local awarded = 0
 	local lifetime = 0
 	local cycles: { Cycle } = {}
+	-- Goals stay done across rebirths, so each pays once.
+	local goalsDone: { [string]: boolean } = {}
 	for _ = 1, rules.cycles do
 		local effects = Perks.effects(perkLevels, config.Perks)
-		local report = Balance.play(config, { effects = effects, untilEarned = rules.unlockCash })
+		local report =
+			Balance.play(config, { effects = effects, untilEarned = rules.unlockCash, goalsDone = goalsDone })
 		lifetime += report.earned
 		local gain = if report.finished then Prestige.gain(lifetime, awarded, effects.points, rules) else 0
 		awarded = Prestige.totalPoints(lifetime, rules)

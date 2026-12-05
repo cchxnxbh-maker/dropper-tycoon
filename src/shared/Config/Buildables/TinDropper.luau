@@ -9,11 +9,11 @@ local TinDropper: Types.BuildableDef = {
 	id = "TinDropper",
 	kind = "Dropper",
 	tier = 1,
-	price = 240,
+	price = 1100,
 	requires = { "Washer" },
 	line = "Main",
-	params = { itemValue = 8, interval = 3, at = 370, perLevel = 0.5 },
-	levelPrice = 97,
+	params = { itemValue = 8, interval = 3, at = 370, perLevel = 2.4 },
+	levelPrice = 2200,
 }
 
 return TinDropper

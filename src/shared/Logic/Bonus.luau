@@ -39,6 +39,34 @@ function Bonus.click(clicks: number, boost: { clicks: number }): (number, boolea
 end
 
 --[[
+	When the boost meter takes clicks again (ADR 0031): the cooldown runs from the end of the boost.
+	@param startedAt server time the boost started
+	@param boost `Bonus.boost` from config
+	@return the server time from which clicks count
+]]
+function Bonus.boostReadyAt(startedAt: number, boost: { seconds: number, cooldownSeconds: number }): number
+	return startedAt + boost.seconds + boost.cooldownSeconds
+end
+
+--[[
+	How much an active player's bonuses add to their factory income on average (ADR 0031), as a multiplier for the
+	balance tool. The boost runs for `seconds` in every `seconds + cooldownSeconds`; a cash drop pays `worthSeconds` of
+	income on average every `(minSeconds + maxSeconds) / 2`. Clicking and walking time are not counted, so a real
+	player earns a little less. Parkour and goal rewards are left out: not every player climbs.
+	@param boost `Bonus.boost` from config
+	@param drops `Bonus.drops` from config
+	@return a multiplier of 1 or more
+]]
+function Bonus.activeIncome(
+	boost: { multiplier: number, seconds: number, cooldownSeconds: number },
+	drops: { worthSeconds: number, minSeconds: number, maxSeconds: number }
+): number
+	local uptime = boost.seconds / math.max(boost.seconds + boost.cooldownSeconds, 1)
+	local averageDelay = math.max((drops.minSeconds + drops.maxSeconds) / 2, 1) -- const: the middle of the range
+	return 1 + (boost.multiplier - 1) * uptime + drops.worthSeconds / averageDelay
+end
+
+--[[
 	Where the next cash drop appears on a plot.
 	@param u a random number in [0, 1) for x
 	@param v a random number in [0, 1) for z

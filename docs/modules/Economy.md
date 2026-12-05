@@ -59,21 +59,29 @@ before, rounded (`Logic/Levels.luau`). The Bargain Builder perk multiplies machi
 
 ## The client copy
 
-`ClientStore` holds `cash` (the last `CashSync`: cash and the server time it was sent) and `factory` (the last
+`ClientStore` holds `cash` (the last `CashSync`: cash, the server time it was sent and `tick`, the factory step the
+cash counts up to) and `factory` (the last
 `FactoryState`). Only `Net/StateSync.luau` writes it. The HUD shows cash and cash per second at the top of the screen.
 
 The cash counter is predicted between server updates (ADR 0022): the last server cash plus
-`FactorySim.earnedBetween` on the client's mirror of the factory (`Net/FactoryMirror`), from the step at the sync's
-server time to now. `Logic/CashDisplay` eases a gap up to `Tuning.Sync.cashEaseShare` (1%) over `cashEaseSeconds`
-(0.3 s) and snaps anything bigger, such as a purchase. The label changes at most `cashPerSecond` times a second.
+`FactorySim.earnedBetween` on the client's mirror of the factory (`Net/FactoryMirror`), from the sync's `tick` to the
+step at now. FactoryService tells EconomyService each step it runs (`setFactoryTick`). Predicting from a step worked
+out from the sync's time instead made the counter jump back now and then: the server's steps run unevenly, so some
+items were counted twice until the next sync (ADR 0031, spec in `FactorySim.spec.luau`). `Logic/CashDisplay` eases a gap up to `Tuning.Sync.cashEaseShare` (1%) over `cashEaseSeconds`
+(0.3 s) and snaps anything bigger, such as a purchase. The label changes at most `cashPerSecond` times a second. The
+rate under it includes a running boost ("+$1.2K/s (x2)"), so it matches how fast the counter climbs (ADR 0031).
 
 ## Pacing
 
 `Economy.pacing` holds the targets `lune run balance` checks on every run of the check: no wait over
-`maxWaitSeconds` (40) for any purchase, machine or level, and every tier 1 machine bought in between
-`minTotalMinutes` and `maxTotalMinutes` (walking not counted). The simulated player buys the cheapest thing any pad
-sells. Today: longest wait 22 s, about 190 purchases, every machine in about 18 minutes. Every value is a starting
-value for playtests (ADR 0023).
+`maxWaitSeconds` (40) for any purchase, machine or level, a purchase no more often than every `minAverageWaitSeconds`
+(14) on average, so the player saves up between them, and every tier 1 machine bought in between `minTotalMinutes` and
+`maxTotalMinutes` (walking not counted). The simulated player buys the cheapest thing any pad sells, and is an active
+player: income is multiplied by `Logic/Bonus.activeIncome` (1.5 today: the boost a quarter of the time, cash drops a
+quarter more), and goal rewards are paid as GoalService pays them, because the bonuses are part of real play (ADR
+0031). Today: longest wait 36 s, 64 purchases (one every
+16 s), every machine in about 17 minutes. Every value is a
+starting value for playtests (ADR 0023, ADR 0031).
 
 ## Known traps
 

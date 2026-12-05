@@ -9,11 +9,11 @@ local DiamondDropper: Types.BuildableDef = {
 	id = "DiamondDropper",
 	kind = "Dropper",
 	tier = 1,
-	price = 1200000,
+	price = 26000000,
 	requires = { "Plater" },
 	line = "Main",
-	params = { itemValue = 1900, interval = 4, at = 30, perLevel = 0.5 },
-	levelPrice = 360000,
+	params = { itemValue = 1900, interval = 4, at = 30, perLevel = 2.4 },
+	levelPrice = 52000000,
 }
 
 return DiamondDropper

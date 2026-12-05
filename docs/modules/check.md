@@ -24,10 +24,11 @@ Still to come (plan section 7.5): `check-boundaries` and `check-docs` beside ste
 ## `lune run balance`
 
 Plays a fresh factory from config (`src/shared/Logic/Balance.luau`): no cash, no machines, buying the cheapest
-available machine the moment it is affordable, with no walking time. It prints each purchase with its time, the wait
-before it and the income after, then fails if any wait is over `Economy.pacing.maxWaitSeconds`, buying everything
-takes less than `minTotalMinutes` or more than `maxTotalMinutes`, a machine is never bought, or cash reaches
-`Economy.maxCash`. Run it after changing any price or machine value.
+available machine or level the moment it is affordable, with no walking time, as an active player who takes the cash
+drops and the boost (`Bonus.activeIncome`) and collects every goal reward (ADR 0031). It prints each purchase with its time, the wait before it and the
+income after, then fails if any wait is over `Economy.pacing.maxWaitSeconds`, purchases come more often than
+`minAverageWaitSeconds` on average, buying everything takes less than `minTotalMinutes` or more than
+`maxTotalMinutes`, a machine is never bought, or cash reaches `Economy.maxCash`. Run it after changing any price or machine value.
 
 Exit code 0 means pass and 1 means fail, which is what the hook and CI read.
 

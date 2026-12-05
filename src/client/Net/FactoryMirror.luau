@@ -34,7 +34,7 @@ local function onFactory(state: ClientStore.Factory)
 			table.insert(ids, id)
 		end
 	end
-	local defs: { any } = Levels.defs(Config.Buildables, ids, state.levels)
+	local defs: { any } = Levels.defs(Config.Buildables, ids, state.levels, Config.Economy.levels.maxLevel)
 	current = FactorySim.new(defs, {
 		length = FactoryLayout.length(Config.Factory),
 		rate = Config.Tuning.Timing.simRate,
