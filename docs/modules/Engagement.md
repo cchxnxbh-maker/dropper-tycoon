@@ -19,11 +19,11 @@ Leaderboard.rank(entries, rows)                              -- income, then cli
 
 ## Purchase effects
 
-Client only. When `FactoryState` shows a new machine or a higher level, EffectsController plays the purchase sound,
+Client only. When `FactoryState` shows a new machine or a higher level, EffectsController plays the Purchase sound,
 throws `effects.particles` sparks at the player's feet and shakes the camera (`Humanoid.CameraOffset`) for
 `shakeSeconds`. Once each `popSeconds` it floats the cash that reached the collector since the last pop
 (`FactorySim.earnedBetween`, times the boost), gold when that is more than twice the average, meaning a golden item
-came in. Sounds come from `Config/Assets.luau`: built-in `rbxasset://` sounds until the art pass.
+came in, and plays the Golden sound there. Sounds play through SoundController (`docs/modules/Audio.md`, ADR 0032).
 
 ## Goals
 

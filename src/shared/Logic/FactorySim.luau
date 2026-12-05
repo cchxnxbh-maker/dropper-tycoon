@@ -301,6 +301,34 @@ function FactorySim.earnedBetween(sim: Sim, fromTick: number, toTick: number): n
 end
 
 --[[
+	Which droppers made an item between two moments, for sounds and effects. Visual only.
+	@param sim the sim
+	@param fromTick the earlier moment, in steps; items made at it are not counted
+	@param toTick the later moment, in steps; items made at it are counted
+	@param out filled from index 1 with the index in `sim.droppers` of each dropper that made at least one item, each
+	listed once, in dropper order; entries past the count are left as they were
+	@return how many entries of `out` are filled; 0 when the sim is stopped or `toTick` is not after `fromTick`
+]]
+function FactorySim.droppedBetween(sim: Sim, fromTick: number, toTick: number, out: { number }): number
+	if not sim.running or toTick <= fromTick then
+		return 0
+	end
+	local from = math.floor(fromTick)
+	local to = math.floor(toTick)
+	local count = 0
+	for index, dropper in sim.droppers do
+		-- Item k is made at step k * interval, from the dropper's start step on.
+		local interval = dropper.intervalTicks
+		local first = math.max(from + 1, dropper.startTick)
+		if to >= first and math.floor(to / interval) > math.floor((first - 1) / interval) then
+			count += 1
+			out[count] = index
+		end
+	end
+	return count
+end
+
+--[[
 	Where every item on the belt is at a moment between steps, for drawing them. Visual only.
 	@param sim the sim
 	@param tick the moment, in steps, which may have a fraction

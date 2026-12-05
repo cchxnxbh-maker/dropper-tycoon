@@ -20,6 +20,7 @@ local Sources: Types.Config = {
 	Bonus = require("./Bonus"),
 	Engagement = require("./Engagement"),
 	Assets = require("./Assets"),
+	Audio = require("./Audio"),
 	Strings = require("./Strings"),
 	Buildables = require("./Buildables"),
 	Perks = require("./Perks"),

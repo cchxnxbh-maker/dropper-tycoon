@@ -23,9 +23,9 @@ Between client and server there is exactly one door: the remotes listed in `src/
             CLIENT (one per player)                         SERVER (one per game server)
   ┌──────────────────────────────────────┐      ┌───────────────────────────────────────────┐
   │ Main.client.luau                     │      │ Main.server.luau                          │
-  │   Controllers: Ping, PlotSign, Hud,  │      │   Services, in start order:               │
-  │   Pad, FactoryView, Bonus, Effects,  │      │   Data → Economy → Plot → Factory →       │
-  │   Goals, Tutorial, Leaderboard, Dev  │      │   Purchase → Bonus → Parkour → Goals →    │
+  │   Controllers: Ping, Sound, PlotSign,│      │   Services, in start order:               │
+  │   Hud, Pad, FactoryView, Bonus, Eff- │      │   Data → Economy → Plot → Factory →       │
+  │   ects, Goals, Tutorial, Lead., Dev  │      │   Purchase → Bonus → Parkour → Goals →    │
   │   UI: Kit, Screens (Hud, Goals, Dev) │      │   Daily → Offline → Tutorial →            │
   │                                      │      │   Leaderboard → Dev                       │
   │   Views: PlotSign, PurchasePad, ...  │      │   Net: ServerNet → Pipeline → Handlers    │
@@ -221,6 +221,8 @@ readable line. Registries (such as `Buildables/`) are folders with a generated `
 
 Logic and services keep numbers out of code: `check-literals` fails on any number other than 0, 1, 2 or -1 without a
 `-- const:` reason. Player-facing text goes through `Config/Strings.luau`, asset IDs through `Config/Assets.luau`.
+How each sound plays (group, volume, caps) is a row in `Config/Audio.luau`; only `SoundController` plays sounds
+(ADR 0032, `docs/modules/Audio.md`).
 
 ## The world (ADR 0020)
 

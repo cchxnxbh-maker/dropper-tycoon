@@ -195,6 +195,29 @@ describe("FactorySim", function()
 		expect(FactorySim.earnedBetween(FactorySim.new({ coal }, options()), 0, 1000)).toBe(0)
 	end)
 
+	it("lists each dropper that made an item in a range once, from its start step on", function()
+		local copper = { id = "Copper", kind = "Dropper", params = { itemValue = 5, interval = 3, at = 30 } }
+		local sim = FactorySim.new({ conveyor, collector, coal, copper }, options(0, { Coal = 0, Copper = 35 }))
+		local out: { number } = {}
+		local index: { [string]: number } = {}
+		for at, dropper in sim.droppers do
+			index[dropper.id] = at
+		end
+		-- Coal drops at steps 20, 40, 60...; Copper every 30 steps from step 35, so at 60, 90...
+		expect(FactorySim.droppedBetween(sim, 15, 25, out)).toBe(1)
+		expect(out[1]).toBe(index.Coal)
+		expect(FactorySim.droppedBetween(sim, 20, 39, out)).toBe(0)
+		expect(FactorySim.droppedBetween(sim, 30, 59, out)).toBe(1)
+		expect(out[1]).toBe(index.Coal)
+		local count = FactorySim.droppedBetween(sim, 59.5, 60.2, out)
+		expect(count).toBe(2)
+		-- A long range lists each dropper once.
+		expect(FactorySim.droppedBetween(sim, 0, 1000, out)).toBe(2)
+		expect(FactorySim.droppedBetween(sim, 100, 100, out)).toBe(0)
+		expect(FactorySim.droppedBetween(sim, 200, 100, out)).toBe(0)
+		expect(FactorySim.droppedBetween(FactorySim.new({ coal }, options()), 0, 1000, out)).toBe(0)
+	end)
+
 	it("predicts cash that never goes down when each sync says the step its cash counts up to", function()
 		-- Repro for the counter jumping back (ADR 0031). The server's steps lag the clock unevenly (the Scheduler
 		-- catches up in bursts), so a step worked out from a sync's time is not the step its cash counts up to, and
