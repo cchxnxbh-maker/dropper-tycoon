@@ -1,9 +1,10 @@
 # 0032. Sound: free Roblox sounds as config rows, one client sound player with rate and concurrency caps
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-05
 - **Decided by:** The plan's audio design (plan section 4.6) and Daniel's rule that looks stay swappable (ADR 0027).
-  Which sounds, and how loud, are Claude's recommendation, waiting for Daniel's playtest.
+  Which sounds, and how loud, are Claude's recommendation, changed and accepted by Daniel after his playtests
+  (2026-12-05).
 
 ## Context
 
