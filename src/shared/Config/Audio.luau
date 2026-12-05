@@ -25,7 +25,7 @@ local Audio: Types.Audio = {
 		Purchase = { asset = "purchase", group = "SFX", volume = 0.7, speed = 1, jitter = 0, gap = 0.1, playing = 2 },
 		Perk = { asset = "perk", group = "SFX", volume = 0.7, speed = 1, jitter = 0, gap = 0.1, playing = 2 },
 		Reward = { asset = "reward", group = "SFX", volume = 0.8, speed = 1, jitter = 0, gap = 0.3, playing = 1 },
-		Goal = { asset = "goal", group = "SFX", volume = 0.9, speed = 1, jitter = 0, gap = 0.5, playing = 1 },
+		Goal = { asset = "goal", group = "SFX", volume = 0.7, speed = 1, jitter = 0, gap = 0.5, playing = 1 },
 		Rebirth = { asset = "rebirth", group = "SFX", volume = 0.9, speed = 1, jitter = 0, gap = 1, playing = 1 },
 		CashPickup = {
 			asset = "cashPickup",

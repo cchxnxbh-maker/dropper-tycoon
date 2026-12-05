@@ -4,7 +4,7 @@
 -- one plays.
 --
 -- Every sound here is free for any experience to use: uploaded by Roblox itself, or from the sound effects and music
--- libraries Roblox licensed for all creators (Pro Sound Effects, and production music such as KPM and Juice Music). A sound uploaded to someone else's account would be silent in this game, so a new
+-- libraries Roblox licensed for all creators (Pro Sound Effects, and production music such as Juice Music and Magnetic Records). A sound uploaded to someone else's account would be silent in this game, so a new
 -- one must come from the Creator Store (creator "Roblox", or the sound effects library) or be uploaded by Daniel.
 -- Built-in `rbxasset://sounds/` files are no longer shipped with the player, so none are used.
 --
@@ -23,8 +23,8 @@ local Assets: Types.Assets = {
 		perk = "rbxassetid://17208380755",
 		-- Roblox "Roblox UI Tonal Stinger": a daily reward, offline pay, the parkour prize, a new best climb.
 		reward = "rbxassetid://15675043410",
-		-- KPM "Cartoon Fanfare (c)", a two-second trumpet call: a goal done.
-		goal = "rbxassetid://1842335078",
+		-- Pro Sound Effects "Synth Sparkle Tone, High Pitch Bell Tone, Ding 4", a short bright ding: a goal done.
+		goal = "rbxassetid://9126073001",
 		-- Roblox "victory.wav": a rebirth.
 		rebirth = "rbxassetid://12222253",
 		-- Juice Music "Double Or Quits (e)", a sting with money effects: a cash drop picked up.
@@ -43,8 +43,8 @@ local Assets: Types.Assets = {
 		denied = "rbxassetid://9113085764",
 	},
 	Music = {
-		-- Spot On "You Should Do It (Alt 2, no piano)": funky retro pop with bright guitars and a bouncy beat, 2 minutes.
-		tier1 = "rbxassetid://9042545167",
+		-- Magnetic Records "Chillin' at Home (alternate without fx)": a relaxed lofi hip-hop beat, 2.5 minutes.
+		tier1 = "rbxassetid://9042666762",
 	},
 }
 

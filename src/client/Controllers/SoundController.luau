@@ -7,7 +7,7 @@
 -- `range` plays in the world from a pooled attachment; the rest play flat. All of it is local to this client.
 --
 -- It plays: ore landing near each dropper, purchases, perks, rewards (daily, offline pay, a new best climb, the
--- parkour prize), a goal done (a fanfare), a rebirth, cash drops picked up, the boost starting, a climb finished, every button click, and a
+-- parkour prize), a goal done (a ding), a rebirth, cash drops picked up, the boost starting, a climb finished, every button click, and a
 -- refusal for too little cash or points. EffectsController asks it for the purchase and golden-item sounds.
 --
 -- State owned: the sound groups, the pools, the gate, the playing track and the last factory step checked for drops.

@@ -19,7 +19,7 @@ Effects, APM), are open to every experience. A sound uploaded to some other acco
 
 1. **Sound IDs live only in `Config/Assets.luau`** (`Sounds` and `Music`, by camelCase key), as the code rules
    already say for every asset ID. Every ID is a Creator Store sound uploaded by Roblox or from a library Roblox
-   licensed for all creators (Pro Sound Effects, KPM, Juice Music, Spot On), each with its name in a comment. Swapping the game's sound is editing that one file.
+   licensed for all creators (Pro Sound Effects, Juice Music, Magnetic Records), each with its name in a comment. Swapping the game's sound is editing that one file.
 2. **Each sound is a row in the new `Config/Audio.luau`**, played by a PascalCase name: the asset key, a group (Music,
    SFX or UI, under Master), volume, speed, `jitter` (a random share of speed, so repeats do not drone), `gap` (the
    fewest seconds between two starts), `playing` (the most copies heard at once) and an optional `range` that makes it
@@ -32,9 +32,9 @@ Effects, APM), are open to every experience. A sound uploaded to some other acco
    cash or anything saved (ADR 0002).
 4. **What plays.** Ore landing near each dropper (OreDrop: found by the new `FactorySim.droppedBetween` 10 times a
    second from the client's factory mirror; quiet, jittered, four at most), a purchase, a perk, rewards (goals, daily
-   streak, offline pay, the parkour prize, a new best climb), a goal done (its own fanfare), a rebirth, a cash drop picked up, the boost starting, a
+   streak, offline pay, the parkour prize, a new best climb), a goal done (its own short ding), a rebirth, a cash drop picked up, the boost starting, a
    climb finished, a golden item reaching the furnace, every button (watched in PlayerGui, so the UI kit stays free
-   of sound) and a sharp buzzer for too little cash or points. Music: one funky retro pop instrumental for tier 1,
+   of sound) and a sharp buzzer for too little cash or points. Music: one relaxed lofi hip-hop beat for tier 1,
    at 30% volume. Every sound is preloaded on join, and one that fails to load is logged with its asset ID.
 5. **EffectsController keeps the visuals** and asks SoundController for the purchase and golden sounds; its own two
    Sound instances are gone.
@@ -53,7 +53,7 @@ Effects, APM), are open to every experience. A sound uploaded to some other acco
 ## Consequences
 
 - Every sound choice and volume is a starting value for Daniel's playtest. Changing one is a `data:` commit.
-- Sounds are picked from names and descriptions in the Creator Store. Daniel's first playtest changed the music, the
-  refusal buzz and the goal, cash drop and boost sounds.
+- Sounds are picked from names and descriptions in the Creator Store. Daniel's playtests changed the music twice, the
+  refusal buzz, and the goal, cash drop and boost sounds.
 - A sound Roblox later removes or makes private goes silent with a warning in the output, and nothing else breaks.
 - Settings (M2 feature 6) only has to call `SoundController.setVolume` and save the slider values.
