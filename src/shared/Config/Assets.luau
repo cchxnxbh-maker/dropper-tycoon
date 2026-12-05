@@ -3,9 +3,10 @@
 -- sound is editing this file: change an ID and nothing else moves. `Config/Audio.luau` says how loud and how often each
 -- one plays.
 --
--- Every sound here is free for any experience to use: uploaded by Roblox itself, or from the sound effects and music
--- libraries Roblox licensed for all creators (Pro Sound Effects, and production music such as Juice Music and Magnetic Records). A sound uploaded to someone else's account would be silent in this game, so a new
--- one must come from the Creator Store (creator "Roblox", or the sound effects library) or be uploaded by Daniel.
+-- Every sound here is listed in the Creator Store, so any experience may use it: uploaded by Roblox itself, from the
+-- libraries Roblox licensed for all creators (Pro Sound Effects, and production music such as Juice Music and Magnetic
+-- Records), or shared publicly by its creator. A private sound on someone else's account would be silent here, so a
+-- new one must come from the Creator Store or be uploaded by Daniel.
 -- Built-in `rbxasset://sounds/` files are no longer shipped with the player, so none are used.
 --
 -- State owned: none. Read-only data.
@@ -27,8 +28,8 @@ local Assets: Types.Assets = {
 		goal = "rbxassetid://9126073001",
 		-- Roblox "victory.wav": a rebirth.
 		rebirth = "rbxassetid://12222253",
-		-- Juice Music "Double Or Quits (e)", a sting with money effects: a cash drop picked up.
-		cashPickup = "rbxassetid://1839847256",
+		-- "Cash Register Kaching", a public Creator Store sound made for tycoon games: a cash drop picked up.
+		cashPickup = "rbxassetid://6658761720",
 		-- Pro Sound Effects "Drop Bronze Gear, Giant Coin, Dropped to Concrete": ore falling onto the belt.
 		oreDrop = "rbxassetid://9125509158",
 		-- Roblox "electronicpingshort.wav": a golden item reaching the collector.

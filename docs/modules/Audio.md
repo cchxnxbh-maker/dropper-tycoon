@@ -14,9 +14,10 @@ SoundController.setVolume("Music", 0.5)       -- 0 to 1 times the configured gro
 
 ## Swapping a sound
 
-1. Find a sound in the Creator Store (create.roblox.com/store/audio) that any experience may use: creator "Roblox",
-   or a library entry whose description names a library (Pro Sound Effects, Juice Music, Magnetic Records and the like). A sound uploaded by
-   anyone else is silent in this game unless they share it. Daniel's own uploads work too.
+1. Find a sound in the Creator Store (create.roblox.com/store/audio). Anything listed there may be used by any
+   experience: Roblox's own, the licensed libraries (Pro Sound Effects, Juice Music, Magnetic Records and the like)
+   and creators' public uploads. Library and Roblox sounds are the safest, since a creator can take theirs down.
+   Daniel's own uploads work too.
 2. Put its ID in `Config/Assets.luau` under the key the row uses, with its name in a comment.
 3. Tune `volume`, `speed` and the caps in its `Config/Audio.luau` row. `lune run validate-config` checks both files.
 
@@ -30,7 +31,7 @@ SoundController.setVolume("Music", 0.5)       -- 0 to 1 times the configured gro
 | Reward | SFX | daily paid, offline pay, parkour prize, new best climb | 0.3 s, 1 |
 | Goal | SFX | a goal done (a short bright ding) | 0.5 s, 1 |
 | Rebirth | SFX | the player rebirthed | 1 s, 1 |
-| CashPickup | SFX | a cash drop picked up (a money sting) | 0.5 s, 1 |
+| CashPickup | SFX | a cash drop picked up (a simple ka-ching) | 0.5 s, 1 |
 | Golden | SFX, in the world | a golden item reached the furnace | 0.5 s, 1, 120 studs |
 | Boost | SFX | the clicker boost started | 0.5 s, 1 |
 | Climb | SFX | a climb finished that was not a new best | 0.5 s, 1 |

@@ -18,8 +18,9 @@ Effects, APM), are open to every experience. A sound uploaded to some other acco
 ## Decision
 
 1. **Sound IDs live only in `Config/Assets.luau`** (`Sounds` and `Music`, by camelCase key), as the code rules
-   already say for every asset ID. Every ID is a Creator Store sound uploaded by Roblox or from a library Roblox
-   licensed for all creators (Pro Sound Effects, Juice Music, Magnetic Records), each with its name in a comment. Swapping the game's sound is editing that one file.
+   already say for every asset ID. Every ID is a Creator Store sound: uploaded by Roblox, from a library Roblox
+   licensed for all creators (Pro Sound Effects, Juice Music, Magnetic Records), or, for the cash drop's ka-ching, a
+   creator's public upload. Each has its name in a comment. Swapping the game's sound is editing that one file.
 2. **Each sound is a row in the new `Config/Audio.luau`**, played by a PascalCase name: the asset key, a group (Music,
    SFX or UI, under Master), volume, speed, `jitter` (a random share of speed, so repeats do not drone), `gap` (the
    fewest seconds between two starts), `playing` (the most copies heard at once) and an optional `range` that makes it
@@ -54,6 +55,6 @@ Effects, APM), are open to every experience. A sound uploaded to some other acco
 
 - Every sound choice and volume is a starting value for Daniel's playtest. Changing one is a `data:` commit.
 - Sounds are picked from names and descriptions in the Creator Store. Daniel's playtests changed the music twice, the
-  refusal buzz, and the goal, cash drop and boost sounds.
+  refusal buzz, and the goal, cash drop (now a ka-ching) and boost sounds.
 - A sound Roblox later removes or makes private goes silent with a warning in the output, and nothing else breaks.
 - Settings (M2 feature 6) only has to call `SoundController.setVolume` and save the slider values.
