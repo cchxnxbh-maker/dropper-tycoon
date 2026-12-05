@@ -3,7 +3,8 @@
 -- sound, throws a burst of particles at the player's feet and gives the camera a short shake. And once a second a "+$"
 -- floats up from the collector with the cash that arrived, worked out from the client's copy of the factory, with a
 -- ping when a golden item is in it. Sounds play through SoundController (ADR 0032). All of it is local and never
--- touches cash.
+-- touches cash. With reduced effects on (ADR 0033) the purchase keeps its sound but loses the burst and the shake, and
+-- no cash floats up.
 --
 -- State owned: the folder the floating labels live in, and the shake in progress.
 --
@@ -26,6 +27,7 @@ local NumberFormat = require(Shared:WaitForChild("Logic"):WaitForChild("NumberFo
 local OwnPlot = require(script.Parent.Parent.Net.OwnPlot)
 local ParticleBurst = require(script.Parent.Parent.Views.ParticleBurst)
 local Scheduler = require(Shared:WaitForChild("Util"):WaitForChild("Scheduler"))
+local SettingsController = require(script.Parent.SettingsController)
 local SoundController = require(script.Parent.SoundController)
 local Text = require(Shared:WaitForChild("Util"):WaitForChild("Text"))
 local Trove = require(ReplicatedStorage:WaitForChild("Packages"):WaitForChild("Trove"))
@@ -75,6 +77,9 @@ local function onFactory(factory: ClientStore.Factory)
 		return
 	end
 	SoundController.play("Purchase")
+	if SettingsController.reducedEffects() then
+		return
+	end
 	local root = rootPart()
 	if root then
 		local effects = Config.Engagement.effects
@@ -123,7 +128,7 @@ local function pop()
 		return
 	end
 	local earned = FactorySim.earnedBetween(sim, from, now)
-	if earned <= 0 then
+	if earned <= 0 or SettingsController.reducedEffects() then
 		return
 	end
 	local bonus: ClientStore.Bonus? = ClientStore.get("bonus")

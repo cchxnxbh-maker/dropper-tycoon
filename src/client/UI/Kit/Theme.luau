@@ -28,6 +28,8 @@ local Theme = table.freeze({
 		buttonBottom = Color3.fromHex(hex.buttonBottom),
 		buttonText = Color3.fromHex(hex.buttonText),
 		signText = Color3.fromHex(hex.signText),
+		sliderTrack = Color3.fromHex(hex.sliderTrack),
+		sliderFill = Color3.fromHex(hex.sliderFill),
 	}),
 	fonts = table.freeze({
 		body = (Enum.Font :: any)[ui.fonts.body] :: Enum.Font,

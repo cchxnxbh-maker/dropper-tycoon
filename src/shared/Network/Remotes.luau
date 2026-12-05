@@ -17,6 +17,7 @@
 local Net = require("./Net")
 local Perks = require("../Logic/Perks")
 local Purchase = require("../Logic/Purchase")
+local Settings = require("../Logic/Settings")
 local Validate = require("../Logic/Validate")
 
 local buildableId = Validate.string({ pattern = "^%u%w*$", hint = "like CoalDropper (PascalCase)", maxLength = 40 })
@@ -271,6 +272,19 @@ local Remotes = Net.define({
 		payload = Validate.record({}),
 		rate = { burst = 2, perSecond = 0.5 },
 		example = {},
+	}),
+	-- The player's saved settings (ADR 0033), sent once when their save loads. After that the client holds them.
+	SettingsState = Net.toClient({
+		payload = Settings.rule,
+	}),
+	-- The player changed their settings: all of them, as whole percentages and a flag (`Logic/Settings`). These are
+	-- the one request that carries numbers, because they are the player's own preferences: they change no cash, score
+	-- or world state, and the rule bounds every one (ADR 0033). The client sends at most one every
+	-- `Config.Settings.saveSeconds`, so the limit leaves room.
+	RequestSaveSettings = Net.toServer({
+		payload = Settings.rule,
+		rate = { burst = 3, perSecond = 1 },
+		example = { master = 100, music = 60, sfx = 80, ui = 100, uiScale = 110, reducedEffects = false },
 	}),
 	-- The player just bought a perk level.
 	PerkBought = Net.toClient({

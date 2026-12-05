@@ -202,6 +202,28 @@ describe("Schema.report", function()
 		})
 	end)
 
+	it("rejects menu sizes out of order or without 100, and a volume slider with no sound group", function()
+		local config = good()
+		config.Settings.uiScales = { 80, 120, 110 }
+		config.Audio.groups.Music = nil
+		config.Audio.sounds = {}
+		config.Audio.music = {}
+		config.Audio.startMusic = "Tier1"
+		expect(Schema.validate(config)).toEqual({
+			"Audio.groups.Music: missing; music plays in this group",
+			'Audio.startMusic: "Tier1" is not in Audio.music',
+			"Settings.uiScales[3]: must be bigger than the size before it",
+			"Settings.uiScales: must include the normal size, 100",
+			"Audio.groups.Music: missing; the settings screen has a slider for it",
+		})
+	end)
+
+	it("rejects a menu size a save could not hold", function()
+		local config = good()
+		config.Settings.uiScales = { 100, 250 }
+		expect(#Schema.validate(config)).toBe(1)
+	end)
+
 	it("rejects a sound ID that is not an uploaded asset", function()
 		local config = good()
 		config.Assets.Sounds.click = "rbxasset://sounds/clickfast.wav"
