@@ -46,6 +46,13 @@ export type View = {
 local DISABLED_TEXT = 0.5
 -- The slider's knob, as a share of the bar's height.
 local KNOB = 1.6
+-- The share of the panel's height the rows fill; the rest is margin and gaps.
+local FILLED = 0.72
+-- The margin above and below the rows, as a share of the panel's height, and the side margin as a multiple of it.
+local EDGE = 0.03
+local SIDE_EDGE = 1.5
+-- How tall a row's buttons and labels are, as a share of the row, so rows have air between them.
+local ITEM = 0.7
 
 local SettingsScreen = {}
 
@@ -70,7 +77,7 @@ end
 
 local function at(x: number, width: number, height: number?): Widgets.Box
 	return {
-		size = UDim2.fromScale(width, height or 0.8),
+		size = UDim2.fromScale(width, height or ITEM),
 		position = UDim2.fromScale(x, 0.5),
 		anchor = Vector2.new(0, 0.5),
 	}
@@ -106,24 +113,45 @@ function SettingsScreen.mount(parent: Instance, volumes: { string }, strings: { 
 	}))
 	open.Parent = parent
 
-	-- Row heights, as shares of one unit: title, the sliders, size, effects and its line, version, Close.
+	-- Row heights, as shares of one unit: title, the sliders, size, effects and its line, version, Close. Together they
+	-- fill `FILLED` of the panel; the rest is the even gap between rows, so nothing crowds its neighbour.
 	local ROW = 1.3
-	local rowCount = 1.4 + #volumes * ROW + ROW + ROW + 0.8 + 0.7 + 1.2
+	local rowCount = 1.5 + #volumes * ROW + ROW + ROW + 0.8 + 0.7 + 1.3
 	local function row(share: number): UDim2
-		return UDim2.fromScale(1, share * 0.84 / rowCount)
+		return UDim2.fromScale(1, share * FILLED / rowCount)
 	end
 	local panel = trove:Add(Widgets.panel({
-		size = UDim2.fromScale(0.5, 0.82),
-		position = UDim2.fromScale(0.5, 0.48),
+		size = UDim2.fromScale(0.72, 0.92),
+		position = UDim2.fromScale(0.5, 0.5),
 		anchor = Vector2.new(0.5, 0.5),
 	}))
+	-- More room round the edge and between rows than the kit's default.
+	local padding = panel:FindFirstChildOfClass("UIPadding")
+	if padding then
+		padding.PaddingTop = UDim.new(EDGE, 0)
+		padding.PaddingBottom = UDim.new(EDGE, 0)
+		padding.PaddingLeft = UDim.new(EDGE * SIDE_EDGE, 0)
+		padding.PaddingRight = UDim.new(EDGE * SIDE_EDGE, 0)
+	end
+	local list = panel:FindFirstChildOfClass("UIListLayout")
+	if list then
+		-- One gap between each pair of rows: the title, the sliders, five more rows.
+		list.Padding = UDim.new((1 - FILLED - EDGE * 2) / (#volumes + 5), 0)
+		-- Close is narrower than the panel; it sits in the middle.
+		list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	end
 	panel.Visible = false
 	local order = 0
 	local function nextOrder(): number
 		order += 1
 		return order
 	end
-	centred(Widgets.label({ text = strings.title, heading = true, box = { size = row(1.4), order = nextOrder() } })).Parent =
+	centred(Widgets.label({
+		text = strings.title,
+		heading = true,
+		big = true,
+		box = { size = row(1.5), order = nextOrder() },
+	})).Parent =
 		panel
 
 	local slideListeners: { (key: string, fraction: number) -> () } = {}
@@ -149,8 +177,8 @@ function SettingsScreen.mount(parent: Instance, volumes: { string }, strings: { 
 
 	for _, key in volumes do
 		local frame = rowFrame(row(ROW), nextOrder())
-		Widgets.label({ text = strings[key] or key, heading = true, box = at(0, 0.32) }).Parent = frame
-		local down = Widgets.button({ text = strings.down, box = at(0.33, 0.08) })
+		Widgets.label({ text = strings[key] or key, heading = true, big = true, box = at(0, 0.3) }).Parent = frame
+		local down = Widgets.button({ text = strings.down, box = at(0.32, 0.08) })
 		down.Parent = frame
 		-- The bar is a button, so a press on it reaches this screen and not the camera behind it.
 		local bar = Instance.new("TextButton")
@@ -158,8 +186,8 @@ function SettingsScreen.mount(parent: Instance, volumes: { string }, strings: { 
 		bar.AutoButtonColor = false
 		bar.BorderSizePixel = 0
 		bar.BackgroundColor3 = Theme.colors.sliderTrack
-		bar.Size = UDim2.fromScale(0.34, 0.3)
-		bar.Position = UDim2.fromScale(0.43, 0.5)
+		bar.Size = UDim2.fromScale(0.32, 0.26)
+		bar.Position = UDim2.fromScale(0.44, 0.5)
 		bar.AnchorPoint = Vector2.new(0, 0.5)
 		round(bar)
 		local fill = Instance.new("Frame")
@@ -182,9 +210,9 @@ function SettingsScreen.mount(parent: Instance, volumes: { string }, strings: { 
 		rim.Parent = knob
 		knob.Parent = bar
 		bar.Parent = frame
-		local up = Widgets.button({ text = strings.up, box = at(0.78, 0.08) })
+		local up = Widgets.button({ text = strings.up, box = at(0.8, 0.08) })
 		up.Parent = frame
-		local value = Widgets.label({ text = "", heading = true, box = at(0.88, 0.12) })
+		local value = Widgets.label({ text = "", heading = true, big = true, box = at(0.89, 0.11) })
 		value.TextXAlignment = Enum.TextXAlignment.Right
 		value.Parent = frame
 		frame.Parent = panel
@@ -220,24 +248,27 @@ function SettingsScreen.mount(parent: Instance, volumes: { string }, strings: { 
 	end)
 
 	local scaleRow = rowFrame(row(ROW), nextOrder())
-	Widgets.label({ text = strings.uiScale, heading = true, box = at(0, 0.45) }).Parent = scaleRow
+	Widgets.label({ text = strings.uiScale, heading = true, big = true, box = at(0, 0.4) }).Parent = scaleRow
 	local smaller = Widgets.button({ text = strings.smaller, box = at(0.47, 0.12) })
 	smaller.Parent = scaleRow
-	local scaleValue = centred(Widgets.label({ text = "", heading = true, box = at(0.6, 0.25) }))
+	local scaleValue = centred(Widgets.label({ text = "", heading = true, big = true, box = at(0.6, 0.25) }))
 	scaleValue.Parent = scaleRow
 	local bigger = Widgets.button({ text = strings.bigger, box = at(0.86, 0.12) })
 	bigger.Parent = scaleRow
 	scaleRow.Parent = panel
 
 	local reducedRow = rowFrame(row(ROW), nextOrder())
-	Widgets.label({ text = strings.reducedEffects, heading = true, box = at(0, 0.6) }).Parent = reducedRow
+	Widgets.label({ text = strings.reducedEffects, heading = true, big = true, box = at(0, 0.6) }).Parent = reducedRow
 	local reduced = Widgets.button({ text = "", box = at(0.7, 0.28) })
 	reduced.Parent = reducedRow
 	reducedRow.Parent = panel
 	Widgets.label({ text = strings.reducedEffectsInfo, box = { size = row(0.8), order = nextOrder() } }).Parent = panel
 	local version = centred(Widgets.label({ text = "", box = { size = row(0.7), order = nextOrder() } }))
 	version.Parent = panel
-	local close = Widgets.button({ text = strings.close, box = { size = row(1.2), order = nextOrder() } })
+	local close = Widgets.button({
+		text = strings.close,
+		box = { size = UDim2.new(0.4, 0, row(1.3).Y.Scale, 0), order = nextOrder() },
+	})
 	close.Parent = panel
 	panel.Parent = parent
 

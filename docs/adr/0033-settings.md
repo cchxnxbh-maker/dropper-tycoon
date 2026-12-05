@@ -36,7 +36,8 @@ its own yet (pads are walked onto, buttons are clicked), so there is nothing to 
    the tutorial line and the cheapest-pad arrow stay, because they carry information.
 7. **The screen.** A Settings button at the bottom right, mirroring Rebirth on the left. The panel has a slider per
    volume (drag or click the bar, or press - and +, 5% a step), the menu size with < and >, the reduced effects switch,
-   the build version and Close. Slider colours live in `Art.ui.colors`; text in `Strings.Settings`; steps and timing in
+   the build version and Close. It is 72% of the screen wide and 92% tall, with even gaps between rows, and draws in
+   front of every other screen. Slider colours live in `Art.ui.colors`; text in `Strings.Settings`; steps and timing in
    the new `Config/Settings.luau`.
 
 ## Alternatives considered

@@ -192,6 +192,8 @@ function SettingsController.start()
 	local gui = trove:Add(Instance.new("ScreenGui"))
 	gui.Name = "Settings"
 	gui.ResetOnSpawn = false
+	-- In front of every other screen, the welcome-back screen (10) included.
+	gui.DisplayOrder = 20 -- const: draw order among the game's screens
 	local mounted = SettingsScreen.mount(gui, keysOf(), Config.Strings.Settings :: { [string]: string })
 	view = trove:Add(mounted, "destroy")
 	view.setVersion(Text.format(Config.Strings.Settings.version, { version = Config.Build.version }))
