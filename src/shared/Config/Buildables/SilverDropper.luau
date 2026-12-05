@@ -12,8 +12,8 @@ local SilverDropper: Types.BuildableDef = {
 	price = 12000,
 	requires = { "Sorter" },
 	line = "Main",
-	params = { itemValue = 35, interval = 3, at = 320, perLevel = 2 },
-	levelPrice = 16000,
+	params = { itemValue = 35, interval = 3, at = 320, perLevel = 2.4 },
+	levelPrice = 32000,
 }
 
 return SilverDropper

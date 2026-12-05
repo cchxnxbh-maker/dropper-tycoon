@@ -66,6 +66,7 @@ local function step()
 		if earned > 0 then
 			EconomyService.add(entry.player, earned, "factory")
 		end
+		EconomyService.setFactoryTick(entry.player, entry.sim.tick)
 	end
 end
 
@@ -75,6 +76,7 @@ local function skipped(seconds: number)
 		if paid > 0 then
 			EconomyService.add(entry.player, paid, "factory")
 		end
+		EconomyService.setFactoryTick(entry.player, entry.sim.tick)
 	end
 end
 

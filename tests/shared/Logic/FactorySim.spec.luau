@@ -195,6 +195,43 @@ describe("FactorySim", function()
 		expect(FactorySim.earnedBetween(FactorySim.new({ coal }, options()), 0, 1000)).toBe(0)
 	end)
 
+	it("predicts cash that never goes down when each sync says the step its cash counts up to", function()
+		-- Repro for the counter jumping back (ADR 0031). The server's steps lag the clock unevenly (the Scheduler
+		-- catches up in bursts), so a step worked out from a sync's time is not the step its cash counts up to, and
+		-- items were counted twice until the next sync took them back. Predicting from the synced step only climbs.
+		local copper = { id = "Copper", kind = "Dropper", params = { itemValue = 5, interval = 0.3, at = 30 } }
+		local machines: { any } = { conveyor, collector, coal, copper, washer }
+		local function predictions(fromClock: boolean): { number }
+			local server = FactorySim.new(machines, options(0, nil))
+			local client = FactorySim.new(machines, options(0, nil))
+			local cash, syncedCash, syncedFrom = 0, 0, 0
+			local shown: { number } = {}
+			for clock = 1, 600 do
+				-- One step a clock tick, but every fourth tick runs two and the next runs none.
+				local steps = if clock % 4 == 0 then 2 elseif clock % 4 == 1 and clock > 1 then 0 else 1
+				for _ = 1, steps do
+					cash += FactorySim.step(server)
+				end
+				if clock % 3 == 0 then
+					syncedCash, syncedFrom = cash, if fromClock then clock else server.tick
+				end
+				table.insert(shown, syncedCash + FactorySim.earnedBetween(client, syncedFrom, clock + 0.5))
+			end
+			return shown
+		end
+		local function climbs(shown: { number }): boolean
+			for index = 2, #shown do
+				if shown[index] < shown[index - 1] then
+					return false
+				end
+			end
+			return true
+		end
+		expect(climbs(predictions(false))).toBe(true)
+		-- The old way, from the sync's time, goes down: this is the bug.
+		expect(climbs(predictions(true))).toBe(false)
+	end)
+
 	it("makes exactly one golden item in each run, worth the multiplier, and keeps every count exact", function()
 		local golden = { every = 5, multiplier = 10 }
 		local function goldenOptions(tick: number?): FactorySim.Options

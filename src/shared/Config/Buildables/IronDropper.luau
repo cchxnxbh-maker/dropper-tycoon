@@ -12,8 +12,8 @@ local IronDropper: Types.BuildableDef = {
 	price = 5200,
 	requires = { "TinDropper" },
 	line = "Main",
-	params = { itemValue = 16, interval = 3, at = 350, perLevel = 2 },
-	levelPrice = 5200,
+	params = { itemValue = 16, interval = 3, at = 350, perLevel = 2.4 },
+	levelPrice = 10000,
 }
 
 return IronDropper

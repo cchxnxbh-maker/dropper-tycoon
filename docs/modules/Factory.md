@@ -66,29 +66,29 @@ saved level above the top counts as the top level (`Levels.defs`).
 | Machine | Kind | Price | Level 2 | What it does |
 | --- | --- | --- | --- | --- |
 | StarterConveyor | Conveyor | Free | None | Belt, 8 studs a second |
-| BasicCollector | Collector | Free | $44 | Pays items at 1x, +0.4 a level |
-| CoalDropper | Dropper | Free | $7 | $1 every 2 s at 405 studs, +200% a level |
-| CopperDropper | Dropper | $120 | $120 | $3 every 2.5 s at 390 studs, +200% a level |
-| Washer | Upgrader | $580 | $580 | 1.5x at 413 studs, +0.4 a level |
-| TinDropper | Dropper | $1,100 | $1,100 | $8 every 3 s at 370 studs, +200% a level |
-| IronDropper | Dropper | $5,200 | $5,200 | $16 every 3 s at 350 studs, +200% a level |
+| BasicCollector | Collector | Free | $44 | Pays items at 1x, +0.48 a level |
+| CoalDropper | Dropper | Free | $7 | $1 every 2 s at 405 studs, +240% a level |
+| CopperDropper | Dropper | $120 | $240 | $3 every 2.5 s at 390 studs, +240% a level |
+| Washer | Upgrader | $580 | $1,200 | 1.5x at 413 studs, +0.48 a level |
+| TinDropper | Dropper | $1,100 | $2,200 | $8 every 3 s at 370 studs, +240% a level |
+| IronDropper | Dropper | $5,200 | $10,000 | $16 every 3 s at 350 studs, +240% a level |
 | FastConveyor | Conveyor | $6,200 | None | Belt, 14 studs a second |
-| Sorter | Upgrader | $11,000 | $11,000 | 1.5x at 360 studs, +0.4 a level |
-| SilverDropper | Dropper | $12,000 | $16,000 | $35 every 3 s at 320 studs, +200% a level |
-| Polisher | Upgrader | $35,000 | $35,000 | 1.5x at 335 studs, +0.4 a level |
-| GoldDropper | Dropper | $43,000 | $43,000 | $70 every 3 s at 260 studs, +200% a level |
-| Smelter | Upgrader | $56,000 | $56,000 | 1.5x at 240 studs, +0.4 a level |
-| BigCollector | Collector | $120,000 | $120,000 | Pays items at 2x, +0.4 a level |
-| EmeraldDropper | Dropper | $200,000 | $200,000 | $180 every 3.5 s at 210 studs, +200% a level |
-| Painter | Upgrader | $470,000 | $470,000 | 1.5x at 185 studs, +0.4 a level |
-| RubyDropper | Dropper | $1,100,000 | $1,100,000 | $380 every 3.5 s at 160 studs, +200% a level |
-| Engraver | Upgrader | $2,300,000 | $2,300,000 | 1.5x at 110 studs, +0.4 a level |
+| Sorter | Upgrader | $11,000 | $22,000 | 1.5x at 360 studs, +0.48 a level |
+| SilverDropper | Dropper | $12,000 | $32,000 | $35 every 3 s at 320 studs, +240% a level |
+| Polisher | Upgrader | $35,000 | $70,000 | 1.5x at 335 studs, +0.48 a level |
+| GoldDropper | Dropper | $43,000 | $86,000 | $70 every 3 s at 260 studs, +240% a level |
+| Smelter | Upgrader | $56,000 | $110,000 | 1.5x at 240 studs, +0.48 a level |
+| BigCollector | Collector | $120,000 | $240,000 | Pays items at 2x, +0.48 a level |
+| EmeraldDropper | Dropper | $200,000 | $400,000 | $180 every 3.5 s at 210 studs, +240% a level |
+| Painter | Upgrader | $470,000 | $940,000 | 1.5x at 185 studs, +0.48 a level |
+| RubyDropper | Dropper | $1,100,000 | $2,200,000 | $380 every 3.5 s at 160 studs, +240% a level |
+| Engraver | Upgrader | $2,300,000 | $4,600,000 | 1.5x at 110 studs, +0.48 a level |
 | TurboConveyor | Conveyor | $6,900,000 | None | Belt, 22 studs a second |
-| SapphireDropper | Dropper | $6,900,000 | $8,400,000 | $850 every 4 s at 90 studs, +200% a level |
-| Plater | Upgrader | $13,000,000 | $13,000,000 | 1.6x at 60 studs, +0.4 a level |
-| DiamondDropper | Dropper | $26,000,000 | $26,000,000 | $1900 every 4 s at 30 studs, +200% a level |
-| Crystallizer | Upgrader | $42,000,000 | $42,000,000 | 1.6x at 45 studs, +0.4 a level |
-| MegaCollector | Collector | $200,000,000 | $200,000,000 | Pays items at 3x, +0.4 a level |
+| SapphireDropper | Dropper | $6,900,000 | $17,000,000 | $850 every 4 s at 90 studs, +240% a level |
+| Plater | Upgrader | $13,000,000 | $26,000,000 | 1.6x at 60 studs, +0.48 a level |
+| DiamondDropper | Dropper | $26,000,000 | $52,000,000 | $1900 every 4 s at 30 studs, +240% a level |
+| Crystallizer | Upgrader | $42,000,000 | $84,000,000 | 1.6x at 45 studs, +0.48 a level |
+| MegaCollector | Collector | $200,000,000 | $400,000,000 | Pays items at 3x, +0.48 a level |
 
 A better conveyor or collector replaces the old one on the line, and only the best of each is shown
 (`FactoryLayout.rank`, `PlotService/Builder.showBestOfKind`).

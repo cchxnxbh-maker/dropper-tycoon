@@ -12,8 +12,8 @@ local Polisher: Types.BuildableDef = {
 	price = 35000,
 	requires = { "SilverDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 335, perLevel = 0.4 },
-	levelPrice = 35000,
+	params = { multiplier = 1.5, at = 335, perLevel = 0.48 },
+	levelPrice = 70000,
 }
 
 return Polisher

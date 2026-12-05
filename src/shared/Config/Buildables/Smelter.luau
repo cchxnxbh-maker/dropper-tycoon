@@ -12,8 +12,8 @@ local Smelter: Types.BuildableDef = {
 	price = 56000,
 	requires = { "GoldDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 240, perLevel = 0.4 },
-	levelPrice = 56000,
+	params = { multiplier = 1.5, at = 240, perLevel = 0.48 },
+	levelPrice = 110000,
 }
 
 return Smelter

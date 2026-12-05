@@ -190,6 +190,9 @@ local Remotes = Net.define({
 			lifetime = Validate.number({ min = 0 }),
 			-- `workspace:GetServerTimeNow()` when it was sent, so the client predicts from the right moment.
 			serverTime = Validate.number({ min = 0 }),
+			-- The factory step the cash counts up to; -1 before the first step. The client predicts from this step, not
+			-- from one worked out from the time, which drifts and made the counter jump back (ADR 0031).
+			tick = Validate.number({ integer = true, min = -1 }),
 		}),
 	}),
 	-- The player's factory, sent on join and after each purchase: what they own and at which level, and the numbers the client needs to

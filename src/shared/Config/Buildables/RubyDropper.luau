@@ -12,8 +12,8 @@ local RubyDropper: Types.BuildableDef = {
 	price = 1100000,
 	requires = { "Painter" },
 	line = "Main",
-	params = { itemValue = 380, interval = 3.5, at = 160, perLevel = 2 },
-	levelPrice = 1100000,
+	params = { itemValue = 380, interval = 3.5, at = 160, perLevel = 2.4 },
+	levelPrice = 2200000,
 }
 
 return RubyDropper

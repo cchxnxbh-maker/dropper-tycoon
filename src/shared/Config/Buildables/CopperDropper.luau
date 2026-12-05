@@ -12,8 +12,8 @@ local CopperDropper: Types.BuildableDef = {
 	price = 120,
 	requires = { "CoalDropper" },
 	line = "Main",
-	params = { itemValue = 3, interval = 2.5, at = 390, perLevel = 2 },
-	levelPrice = 120,
+	params = { itemValue = 3, interval = 2.5, at = 390, perLevel = 2.4 },
+	levelPrice = 240,
 }
 
 return CopperDropper

@@ -12,8 +12,8 @@ local EmeraldDropper: Types.BuildableDef = {
 	price = 200000,
 	requires = { "BigCollector" },
 	line = "Main",
-	params = { itemValue = 180, interval = 3.5, at = 210, perLevel = 2 },
-	levelPrice = 200000,
+	params = { itemValue = 180, interval = 3.5, at = 210, perLevel = 2.4 },
+	levelPrice = 400000,
 }
 
 return EmeraldDropper

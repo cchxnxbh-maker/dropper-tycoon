@@ -70,7 +70,9 @@ function HudController.start()
 		local bonus: ClientStore.Bonus? = ClientStore.get("bonus")
 		local boost = if bonus and Workspace:GetServerTimeNow() < bonus.boostUntil then bonus.boost else 1
 		if sim then
-			local from = FactoryMirror.tickAt(last.serverTime)
+			-- Predict from the exact step the server's cash counts up to. A step worked out from the time drifts from the
+			-- server's, so items were counted twice and the counter jumped back at the next sync (ADR 0031).
+			local from = if last.tick >= 0 then last.tick else FactoryMirror.tickAt(last.serverTime)
 			local now = FactoryMirror.tickAt(Workspace:GetServerTimeNow())
 			target += FactorySim.earnedBetween(sim, from, now) * boost
 		end

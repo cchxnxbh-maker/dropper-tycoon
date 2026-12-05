@@ -12,8 +12,8 @@ local Plater: Types.BuildableDef = {
 	price = 13000000,
 	requires = { "SapphireDropper" },
 	line = "Main",
-	params = { multiplier = 1.6, at = 60, perLevel = 0.4 },
-	levelPrice = 13000000,
+	params = { multiplier = 1.6, at = 60, perLevel = 0.48 },
+	levelPrice = 26000000,
 }
 
 return Plater

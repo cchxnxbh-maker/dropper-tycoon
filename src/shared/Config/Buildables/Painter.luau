@@ -12,8 +12,8 @@ local Painter: Types.BuildableDef = {
 	price = 470000,
 	requires = { "EmeraldDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 185, perLevel = 0.4 },
-	levelPrice = 470000,
+	params = { multiplier = 1.5, at = 185, perLevel = 0.48 },
+	levelPrice = 940000,
 }
 
 return Painter

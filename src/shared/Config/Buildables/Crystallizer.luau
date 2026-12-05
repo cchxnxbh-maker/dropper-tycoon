@@ -12,8 +12,8 @@ local Crystallizer: Types.BuildableDef = {
 	price = 42000000,
 	requires = { "DiamondDropper" },
 	line = "Main",
-	params = { multiplier = 1.6, at = 45, perLevel = 0.4 },
-	levelPrice = 42000000,
+	params = { multiplier = 1.6, at = 45, perLevel = 0.48 },
+	levelPrice = 84000000,
 }
 
 return Crystallizer

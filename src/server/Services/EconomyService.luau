@@ -53,6 +53,9 @@ type Wallet = {
 	-- Factory income is multiplied by `boost` until the server time `boostUntil`.
 	boost: number,
 	boostUntil: number,
+	-- The factory step whose cash is the last one counted in `cash`; -1 before the first. Sent with the cash so the
+	-- client predicts from exactly that step and never counts an item twice (ADR 0031).
+	factoryTick: number,
 }
 
 local TAG = "Economy"
@@ -82,6 +85,7 @@ local function walletOf(player: Player): Wallet?
 				unsaved = false,
 				boost = 1,
 				boostUntil = 0,
+				factoryTick = -1,
 			}
 			wallets[player] = wallet
 		end
@@ -127,6 +131,7 @@ local function sync()
 				earned = wallet.earned,
 				lifetime = wallet.lifetime,
 				serverTime = Workspace:GetServerTimeNow(),
+				tick = wallet.factoryTick,
 			})
 		end
 		if saveNow then
@@ -228,6 +233,19 @@ function EconomyService.trySpend(player: Player, cost: number, reason: string): 
 	changed(player, wallet)
 	wallet.unsaved = false
 	return true
+end
+
+--[[
+	Records the factory step the player's cash now includes, so the next cash sync says which step it counts up to.
+	FactoryService calls this after every step, paid or not.
+	@param player whose factory
+	@param tick the step just run
+]]
+function EconomyService.setFactoryTick(player: Player, tick: number)
+	local wallet = wallets[player]
+	if wallet then
+		wallet.factoryTick = tick
+	end
 end
 
 --[[

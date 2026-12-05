@@ -29,7 +29,7 @@ export type Factory = {
 
 -- The last cash the server sent, the cash earned this rebirth cycle and in all (ADR 0028), and the server time it was
 -- sent at.
-export type Cash = { cash: number, earned: number, lifetime: number, serverTime: number }
+export type Cash = { cash: number, earned: number, lifetime: number, serverTime: number, tick: number }
 
 -- Rebirths and perks, from PrestigeState (ADR 0028): unspent points, points awarded so far, rebirths, perk levels.
 export type Prestige = { points: number, awarded: number, rebirths: number, perks: { [string]: number } }

@@ -12,8 +12,8 @@ local TinDropper: Types.BuildableDef = {
 	price = 1100,
 	requires = { "Washer" },
 	line = "Main",
-	params = { itemValue = 8, interval = 3, at = 370, perLevel = 2 },
-	levelPrice = 1100,
+	params = { itemValue = 8, interval = 3, at = 370, perLevel = 2.4 },
+	levelPrice = 2200,
 }
 
 return TinDropper

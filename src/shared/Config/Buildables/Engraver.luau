@@ -12,8 +12,8 @@ local Engraver: Types.BuildableDef = {
 	price = 2300000,
 	requires = { "RubyDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 110, perLevel = 0.4 },
-	levelPrice = 2300000,
+	params = { multiplier = 1.5, at = 110, perLevel = 0.48 },
+	levelPrice = 4600000,
 }
 
 return Engraver

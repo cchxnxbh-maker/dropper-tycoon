@@ -12,8 +12,8 @@ local Washer: Types.BuildableDef = {
 	price = 580,
 	requires = { "CopperDropper" },
 	line = "Main",
-	params = { multiplier = 1.5, at = 413, perLevel = 0.4 },
-	levelPrice = 580,
+	params = { multiplier = 1.5, at = 413, perLevel = 0.48 },
+	levelPrice = 1200,
 }
 
 return Washer

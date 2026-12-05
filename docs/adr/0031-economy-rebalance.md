@@ -27,7 +27,8 @@ faster than prices late on: the last eight machines came 10 to 20 seconds apart.
    a quarter more income for a player who takes them all.
 4. **Fewer, dearer, stronger levels.** `Economy.levels.maxLevel` 3 (was 10), `priceGrowth` 3 (was 1.6). Each level
    adds four times as much as before (droppers +200% of base value, upgraders and collectors +0.4), so a top-level
-   machine pays about what it did at level 10. Level 2 costs as much as the machine (was 30%). `Levels.defs` counts a
+   machine pays about what it did at level 10. Level 2 costs as much as the machine (was 30%; see 10 for the later
+   change). `Levels.defs` counts a
    saved level above the top as the top, so old saves need no migration.
 5. **New machine prices.** Fitted with the balance tool so a new machine comes about every 45 seconds from the first
    minute to the last, instead of speeding up. The Copper Dropper costs $120 (was $27), the Mega Collector $200M (was
@@ -48,12 +49,21 @@ faster than prices late on: the last eight machines came 10 to 20 seconds apart.
 9. **The HUD rate shows the boost.** While a boost runs the line under the cash reads "+$1.2K/s (x2)", the rate
    already doubled, so it matches how fast the counter climbs.
 
+10. **Dearer levels (2026-12-05).** Daniel asked for the next levels to cost more. Level 2 now costs twice the
+    machine (level 3 six times), and each level adds a fifth more (droppers +240%, arches and bins +0.48), so buying a
+    level is a real decision and pacing holds. The free Coal Dropper and furnace keep their cheap levels for the
+    tutorial.
+11. **The cash counter no longer jumps back.** Daniel saw cash go down now and then with no purchase. The client
+    predicted from a step worked out from the sync's time, but the server's steps run unevenly, so items were counted
+    twice until the next sync took them back. `CashSync` now carries `tick`, the step its cash counts up to, and the
+    client predicts from it.
+
 **Second pass (same day).** A first version with 5 levels at 2.5x (a purchase every 8 seconds, early game barely
 slower) still had "always something to buy" in Daniel's playtest. This version has 3 levels, slower first minutes and
 the small reward floors.
 
-Result in the balance tool, goals included: 64 purchases, one every 16 seconds, longest wait 36 seconds, every machine
-in 16:41, first rebirth at 17:21 with 23 points, later cycles 11.5 to 13 minutes.
+Result in the balance tool, goals included: 63 purchases, one every 16 seconds, longest wait 36 seconds, every machine
+in 17:05, first rebirth at 17:21 with 25 points.
 
 ## Alternatives considered
 
