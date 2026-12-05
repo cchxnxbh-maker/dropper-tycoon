@@ -23,6 +23,7 @@ local PlotArt = require("../Logic/PlotArt")
 local PlotLayout = require("../Logic/PlotLayout")
 local Purchase = require("../Logic/Purchase")
 local Scenery = require("../Logic/Scenery")
+local Settings = require("../Logic/Settings")
 local Tutorial = require("../Logic/Tutorial")
 local Validate = require("../Logic/Validate")
 
@@ -246,6 +247,8 @@ local rules = Validate.record({
 				buttonBottom = color,
 				buttonText = color,
 				signText = color,
+				sliderTrack = color,
+				sliderFill = color,
 			}),
 			fonts = Validate.record({ body = font, heading = font }),
 			panelTransparency = share,
@@ -428,6 +431,13 @@ local rules = Validate.record({
 		startMusic = Validate.string({ pattern = "^%u%w*$", hint = "a track in Audio.music" }),
 		dropChecksPerSecond = Validate.number({ min = 1, max = 60 }),
 	}),
+	-- UI sizes stay inside what a save may hold (`Logic/Settings.rule`).
+	Settings = Validate.record({
+		volumeStep = Validate.number({ integer = true, min = 1, max = 50 }),
+		uiScales = Validate.list(Validate.number({ integer = true, min = 50, max = 200 })),
+		screenRoom = Validate.number({ min = 0.5, max = 1 }),
+		saveSeconds = Validate.number({ min = 1, max = 30 }),
+	}),
 	Strings = Validate.map(
 		Validate.string({ pattern = "^%u%w*$", hint = "like Net (PascalCase)" }),
 		Validate.map(
@@ -502,6 +512,9 @@ function Schema.validate(sources: any): { string }
 			table.insert(problems, problem)
 		end
 		for _, problem in Schema.audioProblems(sources.Audio, sources.Assets) do
+			table.insert(problems, problem)
+		end
+		for _, problem in Schema.settingsProblems(sources.Settings, sources.Audio) do
 			table.insert(problems, problem)
 		end
 		-- The theme must colour every machine and nothing that is not one.
@@ -627,6 +640,37 @@ end
 function Schema.report(problems: { string }): string
 	local noun = if #problems == 1 then "problem" else "problems"
 	return `Config has {#problems} {noun}. Fix these in src/shared/Config:\n  ` .. table.concat(problems, "\n  ")
+end
+
+--[[
+	Checks the settings screen against what it sets: UI sizes go smallest first and include the normal size, and every
+	volume slider has its sound group.
+	@param settings the `Settings` config, already passing the per-field rules
+	@param audio the `Audio` config, for its groups
+	@return one line per problem
+]]
+function Schema.settingsProblems(settings: any, audio: any): { string }
+	local problems: { string } = {}
+	local scales: { number } = settings.uiScales
+	if #scales == 0 then
+		table.insert(problems, "Settings.uiScales: empty; offer at least the normal size, 100")
+	end
+	local normal = false
+	for index, scale in scales do
+		normal = normal or scale == 100
+		if index > 1 and scale <= scales[index - 1] then
+			table.insert(problems, `Settings.uiScales[{index}]: must be bigger than the size before it`)
+		end
+	end
+	if #scales > 0 and not normal then
+		table.insert(problems, "Settings.uiScales: must include the normal size, 100")
+	end
+	for _, slider in Settings.VOLUMES do
+		if slider.group ~= "Master" and audio.groups[slider.group] == nil then
+			table.insert(problems, `Audio.groups.{slider.group}: missing; the settings screen has a slider for it`)
+		end
+	end
+	return problems
 end
 
 return Schema

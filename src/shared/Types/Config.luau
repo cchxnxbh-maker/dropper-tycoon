@@ -402,6 +402,8 @@ export type Art = {
 			buttonBottom: string,
 			buttonText: string,
 			signText: string,
+			sliderTrack: string,
+			sliderFill: string,
 		},
 		fonts: { body: string, heading: string },
 		panelTransparency: number,
@@ -476,6 +478,15 @@ export type Audio = {
 	dropChecksPerSecond: number,
 }
 
+-- The settings screen (ADR 0033): the volume slider's step in percent, the UI sizes offered in percent, the most of
+-- the screen one panel may cover, and the seconds between saves.
+export type Settings = {
+	volumeStep: number,
+	uiScales: { number },
+	screenRoom: number,
+	saveSeconds: number,
+}
+
 -- Player-facing text: system name, then key, then the text.
 export type Strings = { [string]: { [string]: string } }
 
@@ -492,6 +503,7 @@ export type Config = {
 	Engagement: Engagement,
 	Assets: Assets,
 	Audio: Audio,
+	Settings: Settings,
 	Strings: Strings,
 	Buildables: { [string]: BuildableDef },
 	Perks: { [string]: PerkDef },

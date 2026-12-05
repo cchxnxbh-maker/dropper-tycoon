@@ -199,6 +199,31 @@ local Strings: Types.Strings = {
 		wholeHours = "{hours}h",
 		minutes = "{minutes}m",
 	},
+	-- The settings screen (ADR 0033).
+	Settings = {
+		-- The HUD button that opens it.
+		button = "Settings",
+		title = "Settings",
+		master = "Master volume",
+		music = "Music",
+		sfx = "Sound effects",
+		ui = "Button clicks",
+		-- A volume or size. {value} is a whole percentage.
+		percent = "{value}%",
+		down = "-",
+		up = "+",
+		uiScale = "Menu size",
+		smaller = "<",
+		bigger = ">",
+		reducedEffects = "Reduced effects",
+		-- Under the reduced effects row: what turning it on takes away.
+		reducedEffectsInfo = "No camera shake, sparks or floating cash",
+		on = "On",
+		off = "Off",
+		-- The build, at the bottom. {version} like 0.3.0.
+		version = "Version {version}",
+		close = "Close",
+	},
 	Tutorial = {
 		-- Above the step's text. {index} and {count} are whole numbers.
 		progress = "Step {index} of {count}",

@@ -4,8 +4,8 @@
 -- and the caps that stop a hundred droppers from playing a hundred sounds. Adding a sound is a row here, an ID in
 -- Assets, and one call where it happens.
 --
--- Volumes are 0 to 1. A sound is heard at its own volume times its group's times `master`. The settings screen
--- (M2 feature 6) will scale the groups per player.
+-- Volumes are 0 to 1. A sound is heard at its own volume times its group's times `master`. Each player's settings
+-- (ADR 0033) scale the groups and the master for them.
 --
 -- State owned: none. Read-only data.
 --

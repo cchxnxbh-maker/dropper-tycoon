@@ -113,6 +113,7 @@ describe("Pipeline", function()
 			"RequestParkourReward",
 			"RequestPurchase",
 			"RequestRebirth",
+			"RequestSaveSettings",
 			"RequestSkipTutorial",
 			"RequestTestPing",
 		})
@@ -130,6 +131,7 @@ describe("Pipeline", function()
 			"RequestParkourReward",
 			"RequestPurchase",
 			"RequestRebirth",
+			"RequestSaveSettings",
 			"RequestSkipTutorial",
 		})
 	end)
@@ -246,6 +248,8 @@ describe("Abuse suite (generated from Remotes.luau)", function()
 			"RequestPurchase: spam was never rate limited",
 			"RequestRebirth: spam let 100 through, the limit allows 1",
 			"RequestRebirth: spam was never rate limited",
+			"RequestSaveSettings: spam let 100 through, the limit allows 2",
+			"RequestSaveSettings: spam was never rate limited",
 			"RequestSkipTutorial: spam let 100 through, the limit allows 1",
 			"RequestSkipTutorial: spam was never rate limited",
 			"RequestTestPing: spam let 100 through, the limit allows 4",

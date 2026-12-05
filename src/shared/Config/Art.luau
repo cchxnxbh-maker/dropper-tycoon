@@ -186,6 +186,9 @@ local Art: Types.Art = {
 			buttonBottom = "#D9761A",
 			buttonText = "#FFFFFF",
 			signText = "#FFFFFF",
+			-- The settings screen's sliders (ADR 0033): the empty track and the part filled up to the value.
+			sliderTrack = "#1A1210",
+			sliderFill = "#E8B023",
 		},
 		fonts = { body = "GothamBold", heading = "FredokaOne" },
 		panelTransparency = 0.08,

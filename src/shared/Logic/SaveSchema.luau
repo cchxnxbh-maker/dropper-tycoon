@@ -17,6 +17,7 @@
 --     local problems = SaveSchema.validate(data)
 --     if #problems > 0 then ... end -- one line per problem, such as `meta.joins: must be a whole number, got 1.5`
 
+local Settings = require("./Settings")
 local Validate = require("./Validate")
 
 -- Facts the game keeps about the player's sessions. Times are server Unix seconds; 0 means not set yet.
@@ -94,6 +95,10 @@ export type Tutorial = {
 	done: boolean,
 }
 
+-- The player's settings, owned by `SettingsService` (ADR 0033). Version 10 adds it. The shape and its rule live in
+-- `Logic/Settings`, shared with the save request. A rebirth keeps it (plan section 2).
+export type Settings = Settings.Settings
+
 export type SaveData = {
 	schemaVersion: number,
 	meta: Meta,
@@ -106,12 +111,13 @@ export type SaveData = {
 	prestige: Prestige,
 	offline: Offline,
 	tutorial: Tutorial,
+	settings: Settings,
 }
 
 local SaveSchema = {}
 
 -- The version this build writes. A save with a higher number was written by a newer build and is refused.
-SaveSchema.CURRENT_VERSION = 9 -- const: the schema version, raised by hand with each migration
+SaveSchema.CURRENT_VERSION = 10 -- const: the schema version, raised by hand with each migration
 
 local count = Validate.number({ integer = true, min = 0 })
 local machineId = Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID", maxLength = 40 }) -- const: same limit as buildable IDs in config
@@ -171,6 +177,7 @@ SaveSchema.rule = Validate.record({
 	tutorial = Validate.record({
 		done = Validate.boolean(),
 	}),
+	settings = Settings.rule,
 })
 
 --[[
