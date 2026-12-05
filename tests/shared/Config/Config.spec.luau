@@ -188,6 +188,26 @@ describe("Schema.report", function()
 		})
 	end)
 
+	it("rejects a sound with no asset or group, music with no asset, and an unknown starting track", function()
+		local config = good()
+		config.Audio.sounds.Purchase.asset = "ghost"
+		config.Audio.sounds.Click.group = "Voices"
+		config.Audio.music.Tier1.asset = "silence"
+		config.Audio.startMusic = "Tier9"
+		expect(Schema.validate(config)).toEqual({
+			'Audio.sounds.Click.group: "Voices" is not in Audio.groups',
+			'Audio.sounds.Purchase.asset: "ghost" is not in Assets.Sounds',
+			'Audio.music.Tier1.asset: "silence" is not in Assets.Music',
+			'Audio.startMusic: "Tier9" is not in Audio.music',
+		})
+	end)
+
+	it("rejects a sound ID that is not an uploaded asset", function()
+		local config = good()
+		config.Assets.Sounds.click = "rbxasset://sounds/clickfast.wav"
+		expect(#Schema.validate(config)).toBe(1)
+	end)
+
 	it("gives a heading and one indented line per problem", function()
 		expect(Schema.report({ "a: bad", "b: bad" })).toBe(
 			"Config has 2 problems. Fix these in src/shared/Config:\n  a: bad\n  b: bad"

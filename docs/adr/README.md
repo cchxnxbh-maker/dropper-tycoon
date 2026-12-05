@@ -37,9 +37,10 @@ new record that supersedes it.
 | [0029](0029-offline-earnings.md) | Offline earnings paid on join, a welcome-back screen, the two offline perks | Accepted | ADR 0009 and 0010 rules; details are Claude's recommendation, accepted by Daniel |
 | [0030](0030-new-player-tutorial.md) | The new-player tutorial: five steps worked out from the factory, a guide line, Skip | Accepted | Claude's recommendation, accepted by Daniel |
 | [0031](0031-economy-rebalance.md) | Economy rebalance: the balance tool counts the bonuses, the boost cools down, three dear levels, small early rewards | Accepted | Daniel's playtest finding; the fix is Claude's recommendation, accepted by Daniel |
+| [0032](0032-sound.md) | Sound: free Roblox sounds as config rows, one client sound player with rate and concurrency caps | Accepted | Plan section 4.6; the sounds are Claude's recommendation, changed and accepted by Daniel |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 
 ## Still open
 
-- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0032 today).
+- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0033 today).

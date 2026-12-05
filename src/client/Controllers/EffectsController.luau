@@ -1,10 +1,11 @@
 --!strict
 -- EffectsController: the feedback that makes progress feel good (ADR 0025). Every purchase, machine or level, plays a
--- sound, throws a burst of particles at the player's feet and gives the camera a short shake. Rewards (a goal, the
--- daily streak, a new best climb) play the reward sound. And once a second a "+$" floats up from the collector with
--- the cash that arrived, worked out from the client's copy of the factory. All of it is local and never touches cash.
+-- sound, throws a burst of particles at the player's feet and gives the camera a short shake. And once a second a "+$"
+-- floats up from the collector with the cash that arrived, worked out from the client's copy of the factory, with a
+-- ping when a golden item is in it. Sounds play through SoundController (ADR 0032). All of it is local and never
+-- touches cash.
 --
--- State owned: the two sounds, the folder the floating labels live in, and the shake in progress.
+-- State owned: the folder the floating labels live in, and the shake in progress.
 --
 -- Usage, in Main:
 --     EffectsController.init()
@@ -12,12 +13,10 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CashPop = require(script.Parent.Parent.Views.CashPop)
-local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ClientStore = require(script.Parent.Parent.Net.ClientStore)
 local Config = require(Shared:WaitForChild("Config"))
 local FactoryLayout = require(Shared:WaitForChild("Logic"):WaitForChild("FactoryLayout"))
@@ -26,8 +25,8 @@ local FactorySim = require(Shared:WaitForChild("Logic"):WaitForChild("FactorySim
 local NumberFormat = require(Shared:WaitForChild("Logic"):WaitForChild("NumberFormat"))
 local OwnPlot = require(script.Parent.Parent.Net.OwnPlot)
 local ParticleBurst = require(script.Parent.Parent.Views.ParticleBurst)
-local Remotes = require(Shared:WaitForChild("Network"):WaitForChild("Remotes"))
 local Scheduler = require(Shared:WaitForChild("Util"):WaitForChild("Scheduler"))
+local SoundController = require(script.Parent.SoundController)
 local Text = require(Shared:WaitForChild("Util"):WaitForChild("Text"))
 local Trove = require(ReplicatedStorage:WaitForChild("Packages"):WaitForChild("Trove"))
 
@@ -40,24 +39,12 @@ local FEET = Vector3.new(0, 2, 0) -- const: root part height above the feet
 -- The shake wobbles at these rates, in radians a second, so it never repeats in a pattern the eye picks up.
 local SHAKE_X = 53 -- const: shake wobble rate
 local SHAKE_Y = 41 -- const: shake wobble rate
--- The reward sound is the purchase sound played higher until real sounds arrive (Config/Assets).
-local REWARD_PITCH = 1.5 -- const: playback speed of the reward sound
 
 local trove = Trove.new()
 local folder: Folder
-local purchaseSound: Sound
-local rewardSound: Sound
 local shakeUntil = 0
 local previous: ClientStore.Factory? = nil
 local lastPopTick: number? = nil
-
-local function sound(id: string, speed: number): Sound
-	local made = trove:Add(Instance.new("Sound"))
-	made.SoundId = id
-	made.PlaybackSpeed = speed
-	made.Parent = SoundService
-	return made
-end
 
 local function rootPart(): BasePart?
 	local character = Players.LocalPlayer.Character
@@ -87,7 +74,7 @@ local function onFactory(factory: ClientStore.Factory)
 	if before == nil or not bought(before, factory) then
 		return
 	end
-	SoundService:PlayLocalSound(purchaseSound)
+	SoundController.play("Purchase")
 	local root = rootPart()
 	if root then
 		local effects = Config.Engagement.effects
@@ -148,9 +135,13 @@ local function pop()
 	-- More than a second's average means a golden item arrived: show it in gold.
 	local golden = earned > sim.incomeRate * effects.popSeconds * 2
 	local color = Color3.fromHex(if golden then Config.Factory.colors.golden else Config.Factory.colors.pad)
+	local at = (pivot * CFrame.new(x, top, z)).Position
+	if golden then
+		SoundController.play("Golden", at)
+	end
 	CashPop.show(
 		folder,
-		(pivot * CFrame.new(x, top, z)).Position,
+		at,
 		Text.format(Config.Strings.Effects.pop, { amount = NumberFormat.cash(earned) }),
 		color,
 		effects.popRise,
@@ -159,32 +150,19 @@ local function pop()
 end
 
 --[[
-	Makes the folder effects live in, and the sounds.
+	Makes the folder effects live in.
 ]]
 function EffectsController.init()
 	folder = trove:Add(Instance.new("Folder"))
 	folder.Name = "Effects"
 	folder.Parent = Workspace
-	purchaseSound = sound(Config.Assets.Sounds.purchase, 1)
-	rewardSound = sound(Config.Assets.Sounds.reward, REWARD_PITCH)
 end
 
 --[[
-	Plays purchase effects, reward sounds, the shake and the floating cash from now on.
+	Plays purchase effects, the shake and the floating cash from now on.
 ]]
 function EffectsController.start()
 	trove:Add(ClientStore.changed("factory", onFactory))
-	local function reward()
-		SoundService:PlayLocalSound(rewardSound)
-	end
-	trove:Add(ClientNet.on(Remotes.GoalDone, reward))
-	trove:Add(ClientNet.on(Remotes.DailyPaid, reward))
-	trove:Add(ClientNet.on(Remotes.OfflinePaid, reward))
-	trove:Add(ClientNet.on(Remotes.ParkourClimbed, function(payload: { time: number, best: boolean })
-		if payload.best then
-			reward()
-		end
-	end))
 	Scheduler.onRender("CameraShake", shake)
 	Scheduler.every("CashPop", 1 / Config.Engagement.effects.popSeconds, pop)
 	trove:Add(function()

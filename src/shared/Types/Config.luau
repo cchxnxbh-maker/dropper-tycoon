@@ -444,8 +444,37 @@ export type Art = {
 	},
 }
 
--- Sound, image and model IDs (plan section 4.6).
-export type Assets = { Sounds: { purchase: string, reward: string } }
+-- Sound, image and model IDs (plan section 4.6, ADR 0032). Sounds and music by key; `Config/Audio.luau` names the key
+-- each sound row plays.
+export type Assets = { Sounds: { [string]: string }, Music: { [string]: string } }
+
+-- One sound the game plays (ADR 0032): which asset, which group's volume it follows, how loud and fast, and its caps.
+-- `gap` is the fewest seconds between two starts and `playing` the most copies heard at once. `jitter` varies the
+-- speed by up to that share each time, so a repeated sound does not drone. `range` makes it a sound in the world,
+-- heard up to that many studs away; without it the sound plays flat, like a UI sound.
+export type SoundRow = {
+	asset: string,
+	group: string,
+	volume: number,
+	speed: number,
+	jitter: number,
+	gap: number,
+	playing: number,
+	range: number?,
+}
+
+-- A looping music track (ADR 0032).
+export type MusicRow = { asset: string, volume: number }
+
+-- Sound groups, sounds and music (plan section 4.6, ADR 0032). Group volumes multiply under `master`.
+export type Audio = {
+	master: number,
+	groups: { [string]: number },
+	sounds: { [string]: SoundRow },
+	music: { [string]: MusicRow },
+	startMusic: string,
+	dropChecksPerSecond: number,
+}
 
 -- Player-facing text: system name, then key, then the text.
 export type Strings = { [string]: { [string]: string } }
@@ -462,6 +491,7 @@ export type Config = {
 	Bonus: Bonus,
 	Engagement: Engagement,
 	Assets: Assets,
+	Audio: Audio,
 	Strings: Strings,
 	Buildables: { [string]: BuildableDef },
 	Perks: { [string]: PerkDef },

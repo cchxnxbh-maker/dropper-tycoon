@@ -39,7 +39,8 @@ local reward = Validate.record({
 	worthSeconds = Validate.number({ min = 0, max = 86400 }),
 	minCash = Validate.number({ min = 0, max = 1e15 }),
 })
-local sound = Validate.string({ pattern = "^rbxasset", hint = "like rbxassetid://123 or rbxasset://sounds/x.wav" })
+local sound = Validate.string({ pattern = "^rbxassetid://%d+$", hint = "like rbxassetid://123" })
+local assetKey = Validate.string({ pattern = "^%l%w*$", hint = "like oreDrop (camelCase)", maxLength = 40 })
 -- Art sizes (ADR 0027): a fraction of a stud up to a few, a share of something from 0 to 1, a count of things to
 -- scatter, and a range of sizes.
 local small = Validate.number({ min = 0, max = 20 })
@@ -401,10 +402,31 @@ local rules = Validate.record({
 		}),
 	}),
 	Assets = Validate.record({
-		Sounds = Validate.record({
-			purchase = sound,
-			reward = sound,
-		}),
+		Sounds = Validate.map(assetKey, sound),
+		Music = Validate.map(assetKey, sound),
+	}),
+	Audio = Validate.record({
+		master = share,
+		groups = Validate.map(Validate.string({ pattern = "^%u%w*$", hint = "like SFX (PascalCase)" }), share),
+		sounds = Validate.map(
+			Validate.string({ pattern = "^%u%w*$", hint = "like OreDrop (PascalCase)", maxLength = 40 }),
+			Validate.record({
+				asset = assetKey,
+				group = Validate.string({ pattern = "^%u%w*$", hint = "a group in Audio.groups" }),
+				volume = Validate.number({ min = 0, max = 10 }),
+				speed = Validate.number({ min = 0.1, max = 4 }),
+				jitter = Validate.number({ min = 0, max = 0.5 }),
+				gap = Validate.number({ min = 0, max = 60 }),
+				playing = Validate.number({ integer = true, min = 1, max = 16 }),
+				range = Validate.optional(Validate.number({ min = 5, max = 2000 })),
+			})
+		),
+		music = Validate.map(
+			Validate.string({ pattern = "^%u%w*$", hint = "like Tier1 (PascalCase)", maxLength = 40 }),
+			Validate.record({ asset = assetKey, volume = Validate.number({ min = 0, max = 10 }) })
+		),
+		startMusic = Validate.string({ pattern = "^%u%w*$", hint = "a track in Audio.music" }),
+		dropChecksPerSecond = Validate.number({ min = 1, max = 60 }),
 	}),
 	Strings = Validate.map(
 		Validate.string({ pattern = "^%u%w*$", hint = "like Net (PascalCase)" }),
@@ -479,6 +501,9 @@ function Schema.validate(sources: any): { string }
 		for _, problem in Tutorial.problems(sources.Engagement.tutorial, sources.Buildables, sources.Strings.Tutorial) do
 			table.insert(problems, problem)
 		end
+		for _, problem in Schema.audioProblems(sources.Audio, sources.Assets) do
+			table.insert(problems, problem)
+		end
 		-- The theme must colour every machine and nothing that is not one.
 		for _, id in ids do
 			if sources.Art.accents[id] == nil then
@@ -547,6 +572,49 @@ function Schema.buildableProblems(sources: any, ids: { string }): { string }
 		if looped then
 			table.insert(problems, `Buildables.{id}.requires: the requirements loop back to {id}`)
 		end
+	end
+	return problems
+end
+
+--[[
+	Checks that every sound and track names an asset that exists and a group that exists, and that the starting track
+	is a track (ADR 0032).
+	@param audio the `Audio` config, already passing the per-field rules
+	@param assets the `Assets` config, the same
+	@return one line per problem
+]]
+function Schema.audioProblems(audio: any, assets: any): { string }
+	local problems: { string } = {}
+	local names: { string } = {}
+	for name in audio.sounds do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	for _, name in names do
+		local row = audio.sounds[name]
+		if assets.Sounds[row.asset] == nil then
+			table.insert(problems, `Audio.sounds.{name}.asset: "{row.asset}" is not in Assets.Sounds`)
+		end
+		if audio.groups[row.group] == nil then
+			table.insert(problems, `Audio.sounds.{name}.group: "{row.group}" is not in Audio.groups`)
+		end
+	end
+	local tracks: { string } = {}
+	for name in audio.music do
+		table.insert(tracks, name)
+	end
+	table.sort(tracks)
+	for _, name in tracks do
+		local row = audio.music[name]
+		if assets.Music[row.asset] == nil then
+			table.insert(problems, `Audio.music.{name}.asset: "{row.asset}" is not in Assets.Music`)
+		end
+	end
+	if audio.groups.Music == nil then
+		table.insert(problems, "Audio.groups.Music: missing; music plays in this group")
+	end
+	if audio.music[audio.startMusic] == nil then
+		table.insert(problems, `Audio.startMusic: "{audio.startMusic}" is not in Audio.music`)
 	end
 	return problems
 end
