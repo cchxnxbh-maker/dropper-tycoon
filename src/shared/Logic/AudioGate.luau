@@ -41,17 +41,17 @@ end
 	@return true when the sound may start now; it is then recorded as playing
 ]]
 function AudioGate.try(gate: Gate, name: string, caps: Caps, now: number, length: number): boolean
-	local last = gate.last[name]
 	local ends = gate.ends[name]
 	if ends == nil then
 		ends = {}
 		gate.ends[name] = ends
 	end
-	if last ~= nil and now < last then
+	local last: number = gate.last[name] or -math.huge
+	if now < last then
 		table.clear(ends)
-		last = nil
+		last = -math.huge
 	end
-	if last ~= nil and now - last < caps.gap then
+	if now - last < caps.gap then
 		return false
 	end
 	-- Forget copies that have ended, keeping the list in order.
