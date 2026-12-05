@@ -6,8 +6,8 @@
 -- UI, under Master). `Logic/AudioGate` applies each row's rate and concurrency caps before a copy starts. A row with a
 -- `range` plays in the world from a pooled attachment; the rest play flat. All of it is local to this client.
 --
--- It plays: ore landing near each dropper, purchases, perks, rewards (goals, daily, offline pay, a new best climb, the
--- parkour prize), a rebirth, cash drops picked up, the boost starting, a climb finished, every button click, and a
+-- It plays: ore landing near each dropper, purchases, perks, rewards (daily, offline pay, a new best climb, the
+-- parkour prize), a goal done (a fanfare), a rebirth, cash drops picked up, the boost starting, a climb finished, every button click, and a
 -- refusal for too little cash or points. EffectsController asks it for the purchase and golden-item sounds.
 --
 -- State owned: the sound groups, the pools, the gate, the playing track and the last factory step checked for drops.
@@ -17,6 +17,7 @@
 --     SoundController.play("Golden", position)
 --     SoundController.setVolume("Music", 0.2)
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -29,6 +30,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local FactoryLayout = require(Shared:WaitForChild("Logic"):WaitForChild("FactoryLayout"))
 local FactoryMirror = require(script.Parent.Parent.Net.FactoryMirror)
 local FactorySim = require(Shared:WaitForChild("Logic"):WaitForChild("FactorySim"))
+local Log = require(Shared:WaitForChild("Util"):WaitForChild("Log"))
 local OwnPlot = require(script.Parent.Parent.Net.OwnPlot)
 local Remotes = require(Shared:WaitForChild("Network"):WaitForChild("Remotes"))
 local Rng = require(Shared:WaitForChild("Logic"):WaitForChild("Rng"))
@@ -197,6 +199,26 @@ local function watchButtons()
 	trove:Connect(gui.DescendantAdded, bind)
 end
 
+-- Loads every sound and the music up front, and names any that failed, so a missing or private sound shows in the
+-- output as its row instead of a bare asset ID.
+local function preload()
+	local items: { Instance } = {}
+	for _, pool in pools do
+		table.insert(items, pool.sounds[1])
+	end
+	if track then
+		table.insert(items, track)
+	end
+	ContentProvider:PreloadAsync(items, function(assetId: string, status: Enum.AssetFetchStatus)
+		if status ~= Enum.AssetFetchStatus.Success then
+			Log.warn("Sound", "a sound failed to load; replace its ID in Config/Assets.luau", {
+				asset = assetId,
+				status = status.Name,
+			})
+		end
+	end)
+end
+
 --[[
 	Makes the sound groups and a pool for every sound row.
 ]]
@@ -229,7 +251,9 @@ function SoundController.start()
 	local function reward()
 		SoundController.play("Reward")
 	end
-	trove:Add(ClientNet.on(Remotes.GoalDone, reward))
+	trove:Add(ClientNet.on(Remotes.GoalDone, function()
+		SoundController.play("Goal")
+	end))
 	trove:Add(ClientNet.on(Remotes.DailyPaid, reward))
 	trove:Add(ClientNet.on(Remotes.OfflinePaid, reward))
 	trove:Add(ClientNet.on(Remotes.ParkourClimbed, function(payload: { time: number, best: boolean })
@@ -265,6 +289,7 @@ function SoundController.start()
 		Scheduler.remove("OreDropSound")
 	end)
 	task.spawn(watchButtons)
+	task.spawn(preload)
 end
 
 return SoundController

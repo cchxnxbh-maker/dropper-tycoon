@@ -15,7 +15,7 @@ SoundController.setVolume("Music", 0.5)       -- 0 to 1 times the configured gro
 ## Swapping a sound
 
 1. Find a sound in the Creator Store (create.roblox.com/store/audio) that any experience may use: creator "Roblox",
-   or a sound effects library entry whose description ends "Courtesy of Pro Sound Effects". A sound uploaded by
+   or a library entry whose description names a library (Pro Sound Effects, KPM, Juice Music and the like). A sound uploaded by
    anyone else is silent in this game unless they share it. Daniel's own uploads work too.
 2. Put its ID in `Config/Assets.luau` under the key the row uses, with its name in a comment.
 3. Tune `volume`, `speed` and the caps in its `Config/Audio.luau` row. `lune run validate-config` checks both files.
@@ -27,16 +27,20 @@ SoundController.setVolume("Music", 0.5)       -- 0 to 1 times the configured gro
 | OreDrop | SFX, in the world | a dropper makes an item (checked 10 times a second) | 0.12 s gap, 4 at once, 70 studs |
 | Purchase | SFX | a machine or level bought | 0.1 s, 2 |
 | Perk | SFX | a perk bought | 0.1 s, 2 |
-| Reward | SFX | goal done, daily paid, offline pay, parkour prize, new best climb | 0.3 s, 1 |
+| Reward | SFX | daily paid, offline pay, parkour prize, new best climb | 0.3 s, 1 |
+| Goal | SFX | a goal done (a short trumpet fanfare) | 0.5 s, 1 |
 | Rebirth | SFX | the player rebirthed | 1 s, 1 |
-| CashPickup | SFX | a cash drop picked up | 0.08 s, 3 |
+| CashPickup | SFX | a cash drop picked up (a money sting) | 0.5 s, 1 |
 | Golden | SFX, in the world | a golden item reached the furnace | 0.5 s, 1, 120 studs |
 | Boost | SFX | the clicker boost started | 0.5 s, 1 |
 | Climb | SFX | a climb finished that was not a new best | 0.5 s, 1 |
 | Click | UI | any button pressed | 0.05 s, 3 |
-| Denied | UI | not enough cash for a pad or points for a perk | 0.4 s, 1 |
+| Denied | UI | not enough cash for a pad or points for a perk (a gritty buzzer, loud and a little fast) | 0.4 s, 1 |
 
-Music: `Tier1` in the Music group (35%), started on join.
+Music: `Tier1`, a funky retro pop instrumental, in the Music group (30%), started on join.
+
+On start, SoundController preloads every sound and the track and logs a warning tagged `Sound` with the asset ID of any
+that failed to load, so a removed or private sound is easy to find and replace.
 
 ## How it works
 

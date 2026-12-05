@@ -3,8 +3,8 @@
 -- sound is editing this file: change an ID and nothing else moves. `Config/Audio.luau` says how loud and how often each
 -- one plays.
 --
--- Every sound here is free for any experience to use: uploaded by Roblox itself, or from the Pro Sound Effects library
--- Roblox licensed for all creators. A sound uploaded to someone else's account would be silent in this game, so a new
+-- Every sound here is free for any experience to use: uploaded by Roblox itself, or from the sound effects and music
+-- libraries Roblox licensed for all creators (Pro Sound Effects, and production music such as KPM and Juice Music). A sound uploaded to someone else's account would be silent in this game, so a new
 -- one must come from the Creator Store (creator "Roblox", or the sound effects library) or be uploaded by Daniel.
 -- Built-in `rbxasset://sounds/` files are no longer shipped with the player, so none are used.
 --
@@ -21,28 +21,30 @@ local Assets: Types.Assets = {
 		purchase = "rbxassetid://10066947742",
 		-- Roblox "Roblox GUI Purchase": a perk bought.
 		perk = "rbxassetid://17208380755",
-		-- Roblox "Roblox UI Tonal Stinger": a goal done, a daily reward, offline pay, a new best climb.
+		-- Roblox "Roblox UI Tonal Stinger": a daily reward, offline pay, the parkour prize, a new best climb.
 		reward = "rbxassetid://15675043410",
+		-- KPM "Cartoon Fanfare (c)", a two-second trumpet call: a goal done.
+		goal = "rbxassetid://1842335078",
 		-- Roblox "victory.wav": a rebirth.
 		rebirth = "rbxassetid://12222253",
-		-- Roblox "Coin Transfer 01": a cash drop picked up.
-		cashPickup = "rbxassetid://127645268874265",
+		-- Juice Music "Double Or Quits (e)", a sting with money effects: a cash drop picked up.
+		cashPickup = "rbxassetid://1839847256",
 		-- Pro Sound Effects "Drop Bronze Gear, Giant Coin, Dropped to Concrete": ore falling onto the belt.
 		oreDrop = "rbxassetid://9125509158",
 		-- Roblox "electronicpingshort.wav": a golden item reaching the collector.
 		golden = "rbxassetid://12221990",
-		-- Roblox "Roblox UI Whoosh 03": the clicker boost starting.
-		boost = "rbxassetid://15674975792",
+		-- Juice Music "Powered Up Chimes": the clicker boost starting.
+		boost = "rbxassetid://1839901345",
 		-- Roblox "Roblox GUI Notification High": a climb finished.
 		climb = "rbxassetid://17208361335",
 		-- Roblox "Roblox UI Small Click": any button.
 		click = "rbxassetid://15675032796",
-		-- Roblox "Roblox GUI Call Decline": not enough cash or points.
-		denied = "rbxassetid://17208214688",
+		-- Pro Sound Effects "Alarm Buzzer 5", a short gritty buzz: not enough cash or points.
+		denied = "rbxassetid://9113085764",
 	},
 	Music = {
-		-- Roblox "Roblox UI Loop Calm Music": tier 1, a calm loop under the factory.
-		tier1 = "rbxassetid://15675069601",
+		-- Spot On "You Should Do It (Alt 2, no piano)": funky retro pop with bright guitars and a bouncy beat, 2 minutes.
+		tier1 = "rbxassetid://9042545167",
 	},
 }
 
