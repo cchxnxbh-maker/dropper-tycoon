@@ -1,9 +1,9 @@
 # 0031. Economy rebalance: count the bonuses, cool down the boost, three dear levels, small early rewards
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-02
 - **Decided by:** Daniel's playtest (2026-12-02) found the game "too fast, always something to buy". The fix is
-  Claude's recommendation, waiting for Daniel's playtest and go-ahead. Every number is a starting value.
+  Claude's recommendation, accepted by Daniel after his playtest (2026-12-05). Every number is a starting value.
 
 ## Context
 
