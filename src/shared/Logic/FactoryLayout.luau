@@ -49,6 +49,9 @@ export type Box = {
 
 local FactoryLayout = {}
 
+-- The colour of a box whose look the art adds later (ADR 0034): plain white, never seen in play.
+local NO_LOOK = "#FFFFFF" -- const: a placeholder, not a theme colour
+
 local function box(
 	name: string,
 	x: number,
@@ -181,7 +184,8 @@ function FactoryLayout.pad(def: Types.BuildableDef, factory: Types.Factory): Box
 	local size = factory.padSize
 	local thickness = factory.padThickness
 	local point = FactoryLayout.padPoint(def, factory) or { x = 0, z = 0 }
-	return box("Pad", point.x, thickness / 2, point.z, size, thickness, size, factory.colors.pad)
+	-- Layout knows no looks; `PropArt.pad` gives the pad its colour and material.
+	return box("Pad", point.x, thickness / 2, point.z, size, thickness, size, NO_LOOK)
 end
 
 --[[

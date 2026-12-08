@@ -146,6 +146,8 @@ local Strings: Types.Strings = {
 		boostCooldown = "Boost in {time}",
 		boostStarted = "Boost! Income x{multiplier}",
 		dropPaid = "Cash drop! +${amount}",
+		-- The symbol on both faces of a cash drop's coin.
+		coinSymbol = "$",
 		parkourPaid = "Parkour reward! +${amount}",
 		parkourReady = "Parkour reward ready: climb the tower in the middle!",
 		-- {time} like 12:34.

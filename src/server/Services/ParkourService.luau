@@ -1,8 +1,8 @@
 --!strict
 -- ParkourService: the parkour course in the middle of the map and its reward (ADR 0024).
 --
--- At init it builds the course from `Config.Bonus.parkour` (shapes from `Logic/ParkourLayout`) in
--- `Workspace.Parkour`: platforms spiralling up to a finish platform. A player whose character reaches the finish
+-- At init it builds the course from `Config.Bonus.parkour` (places from `Logic/ParkourLayout`, looks from
+-- `Logic/TowerArt`) in `Workspace.Parkour`: platforms spiralling round a brick chimney up to a finish platform. A player whose character reaches the finish
 -- asks for the reward; the server checks the character stands at the finish and the wait since their last claim is
 -- over, then pays `Logic/Bonus.worth` of their factory's income and saves the claim time, so rejoining does not skip
 -- the wait. Everyone on the server is told who finished.
@@ -34,14 +34,18 @@ local FactoryService = require(script.Parent.FactoryService)
 local Leaderboard = require(ReplicatedStorage.Shared.Logic.Leaderboard)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local ParkourLayout = require(ReplicatedStorage.Shared.Logic.ParkourLayout)
+local Pieces = require(ReplicatedStorage.Shared.Util.Pieces)
 local Remotes = require(ReplicatedStorage.Shared.Network.Remotes)
 local Scheduler = require(ReplicatedStorage.Shared.Util.Scheduler)
 local ServerNet = require(script.Parent.Parent.Net.ServerNet)
+local TowerArt = require(ReplicatedStorage.Shared.Logic.TowerArt)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local WorldKeys = require(ReplicatedStorage.Shared.Util.WorldKeys)
 
 local TAG = "Parkour"
 local MODEL_NAME = "Parkour"
+-- The finish platform's name, as `ParkourLayout.platforms` gives it.
+local FINISH_NAME = "Finish"
 local TRACKS_PER_SECOND = 10 -- const: how often characters are found on the course, not a tuning value
 local TIME_STEP = 0.1 -- const: climb times are kept to a tenth of a second
 
@@ -151,18 +155,10 @@ function ParkourService.init()
 	assert(Workspace:FindFirstChild(MODEL_NAME) == nil, "ParkourService: Workspace already has a Parkour model")
 	local model = trove:Add(Instance.new("Model"))
 	model.Name = MODEL_NAME
-	for _, box in ParkourLayout.platforms(Config.Bonus.parkour) do
-		local part = Instance.new("Part")
-		part.Name = box.name
-		part.Anchored = true
-		part.Size = Vector3.new(box.sx, box.sy, box.sz)
-		part.Position = Vector3.new(box.x, box.y, box.z)
-		part.Color = Color3.fromHex(box.color)
-		part.Material = Enum.Material.SmoothPlastic
-		part.TopSurface = Enum.SurfaceType.Smooth
-		part.BottomSurface = Enum.SurfaceType.Smooth
-		if box.name == "Finish" then
-			part.Material = Enum.Material.Neon
+	-- The platforms, the chimney they spiral round and its dressing, all from the theme (ADR 0034).
+	for _, piece in TowerArt.pieces(Config.Bonus.parkour, Config.Art) do
+		local part = Pieces.make(piece, CFrame.identity, nil)
+		if piece.name == FINISH_NAME then
 			CollectionService:AddTag(part, WorldKeys.Tags.ParkourFinish)
 		end
 		part.Parent = model

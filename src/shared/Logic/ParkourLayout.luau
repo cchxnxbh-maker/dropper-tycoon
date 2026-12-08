@@ -11,7 +11,7 @@
 --
 -- Usage:
 --     for _, box in ParkourLayout.platforms(Config.Bonus.parkour) do
---         makePart(box.name, box.sx, box.sy, box.sz, CFrame.new(box.x, box.y, box.z), box.color)
+--         makePart(box.name, box.sx, box.sy, box.sz, CFrame.new(box.x, box.y, box.z))
 --     end
 
 local Types = require("../Types/Config")
@@ -27,7 +27,6 @@ export type Box = {
 	sx: number,
 	sy: number,
 	sz: number,
-	color: string,
 }
 
 -- How far a default Roblox character can jump: about 7 studs up, and about 10 studs across a gap while rising a
@@ -71,7 +70,6 @@ function ParkourLayout.platforms(parkour: Parkour): { Box }
 			sx = size,
 			sy = thickness,
 			sz = size,
-			color = if last then parkour.colors.finish else parkour.colors.platform,
 		})
 	end
 	return boxes

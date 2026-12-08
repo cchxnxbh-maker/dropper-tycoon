@@ -32,11 +32,11 @@ local Workspace = game:GetService("Workspace")
 local Builder = require(script.Builder)
 local Config = require(ReplicatedStorage.Shared.Config)
 local DataService = require(script.Parent.DataService)
-local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
 local MachineArt = require(ReplicatedStorage.Shared.Logic.MachineArt)
 local PlotLayout = require(ReplicatedStorage.Shared.Logic.PlotLayout)
 local PlotSlots = require(ReplicatedStorage.Shared.Logic.PlotSlots)
+local PropArt = require(ReplicatedStorage.Shared.Logic.PropArt)
 local Signal = require(ReplicatedStorage.Packages.Signal)
 local Trove = require(ReplicatedStorage.Packages.Trove)
 local Types = require(ReplicatedStorage.Shared.Types.Config)
@@ -254,9 +254,12 @@ function PlotService.showPads(player: Player, defs: { Types.BuildableDef }): boo
 		if plot.pads:FindFirstChild(def.id) then
 			continue
 		end
-		local pad = Builder.box(FactoryLayout.pad(def, Config.Factory), plot.pivot, plot.pads)
+		local pad = Builder.box(PropArt.pad(def, Config.Factory, Config.Art), plot.pivot, plot.pads)
 		pad.Name = def.id
-		pad.Material = Enum.Material.Neon
+		-- The frame goes inside the pad, so it leaves with it and the Pads folder holds only pads (ADR 0034).
+		for _, piece in PropArt.padFrame(Config.Factory, Config.Art) do
+			Builder.box(piece, pad.CFrame, pad)
+		end
 		pad:SetAttribute(Attributes.BuildableId, def.id)
 		CollectionService:AddTag(pad, WorldKeys.Tags.PurchasePad)
 	end

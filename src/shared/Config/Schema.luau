@@ -21,9 +21,11 @@ local ParkourLayout = require("../Logic/ParkourLayout")
 local Perks = require("../Logic/Perks")
 local PlotArt = require("../Logic/PlotArt")
 local PlotLayout = require("../Logic/PlotLayout")
+local PropArt = require("../Logic/PropArt")
 local Purchase = require("../Logic/Purchase")
 local Scenery = require("../Logic/Scenery")
 local Settings = require("../Logic/Settings")
+local TowerArt = require("../Logic/TowerArt")
 local Tutorial = require("../Logic/Tutorial")
 local Validate = require("../Logic/Validate")
 
@@ -115,7 +117,6 @@ local rules = Validate.record({
 		signHeight = studs,
 		signThickness = Validate.number({ min = 0.05, max = 20 }),
 		signLift = Validate.number({ min = 0, max = 100 }),
-		colors = Validate.record({ base = color, spawn = color, sign = color }),
 	}),
 	Factory = Validate.record({
 		line = Validate.record({
@@ -135,17 +136,6 @@ local rules = Validate.record({
 		padReach = Validate.number({ min = 0, max = 50 }),
 		padRetrySeconds = Validate.number({ min = 0.5, max = 10 }),
 		maxItemsPerDropper = Validate.number({ integer = true, min = 1, max = 500 }),
-		colors = Validate.record({
-			conveyor = color,
-			collector = color,
-			dropper = color,
-			upgrader = color,
-			item = color,
-			pad = color,
-			padLocked = color,
-			arrow = color,
-			golden = color,
-		}),
 	}),
 	-- ADR 0027: the look of the world, plots and machines.
 	Art = Validate.record({
@@ -163,6 +153,8 @@ local rules = Validate.record({
 			rock = Validate.list(color),
 			lamp = color,
 		}),
+		signals = Validate.record({ pad = color, padLocked = color, arrow = color, golden = color, item = color }),
+		fallbacks = Validate.record({ conveyor = color, collector = color, dropper = color, upgrader = color }),
 		accents = Validate.map(Validate.string({ pattern = "^%u%w*$", hint = "a buildable ID" }), color),
 		conveyor = Validate.record({ beltThickness = small, railThickness = small, railRise = small }),
 		dropper = Validate.record({
@@ -198,6 +190,83 @@ local rules = Validate.record({
 			plateMaterial = material,
 			bollardSize = small,
 			bollardHeight = small,
+			slab = color,
+			spawn = color,
+			sign = color,
+		}),
+		sign = Validate.record({
+			postWidth = small,
+			footSize = small,
+			footHeight = small,
+			frameWidth = small,
+			capHeight = small,
+			lampSize = small,
+			lightRange = Validate.number({ min = 0, max = 60 }),
+			lightBrightness = Validate.number({ min = 0, max = 10 }),
+		}),
+		pads = Validate.record({
+			frameWidth = small,
+			frameRise = small,
+			cornerSize = small,
+			material = material,
+			lockedMaterial = material,
+			labelWidth = small,
+			labelHeight = small,
+			labelLift = small,
+			labelDistance = studs,
+		}),
+		coin = Validate.record({
+			color = color,
+			material = material,
+			thickness = small,
+			spinDegreesPerSecond = Validate.number({ min = 0, max = 1440 }),
+			bobStuds = Validate.number({ min = 0, max = 10 }),
+			bobSeconds = Validate.number({ min = 0.1, max = 30 }),
+			lightRange = Validate.number({ min = 0, max = 60 }),
+			lightBrightness = Validate.number({ min = 0, max = 10 }),
+			symbolColor = color,
+		}),
+		tower = Validate.record({
+			platformColors = Validate.list(color),
+			platformMaterial = material,
+			start = color,
+			finish = color,
+			finishMaterial = material,
+			edgeWidth = small,
+			edgeThickness = small,
+			rimWidth = small,
+			rimHeight = small,
+			rimColor = color,
+			columnRadius = small,
+			columnOverhang = small,
+			bandEvery = studs,
+			bandHeight = small,
+			bandWidth = small,
+			plinthHeight = small,
+			plinthWidth = small,
+			beaconSize = small,
+			beaconColor = color,
+			beaconRange = Validate.number({ min = 0, max = 60 }),
+			beaconBrightness = Validate.number({ min = 0, max = 10 }),
+			flagHeight = small,
+			flagWidth = small,
+			flagDepth = small,
+			flagColor = color,
+		}),
+		board = Validate.record({
+			color = color,
+			postWidth = small,
+			footSize = small,
+			footHeight = small,
+			frameWidth = small,
+			capHeight = small,
+			lampSize = small,
+			lightRange = Validate.number({ min = 0, max = 60 }),
+			lightBrightness = Validate.number({ min = 0, max = 10 }),
+			titleColor = color,
+			headerColor = color,
+			stripeColor = color,
+			rankColors = Validate.list(color),
 		}),
 		items = Validate.record({
 			materials = Validate.list(material),
@@ -336,7 +405,6 @@ local rules = Validate.record({
 			height = Validate.number({ min = 0, max = 50 }),
 			reach = Validate.number({ min = 1, max = 50 }),
 			inset = Validate.number({ min = 0, max = 100 }),
-			color = color,
 		}),
 		boost = Validate.record({
 			clicks = Validate.number({ integer = true, min = 1, max = 1000 }),
@@ -360,7 +428,6 @@ local rules = Validate.record({
 			cooldownSeconds = Validate.number({ min = 1, max = 86400 }),
 			minSeconds = Validate.number({ min = 0, max = 3600 }),
 			timerMaxSeconds = Validate.number({ min = 10, max = 86400 }),
-			colors = Validate.record({ platform = color, finish = color }),
 		}),
 	}),
 	Engagement = Validate.record({
@@ -383,7 +450,6 @@ local rules = Validate.record({
 			lift = Validate.number({ min = 0, max = 100 }),
 			rows = Validate.number({ integer = true, min = 1, max = 50 }),
 			updateSeconds = Validate.number({ min = 0.5, max = 60 }),
-			color = color,
 		}),
 		effects = Validate.record({
 			particles = Validate.number({ integer = true, min = 0, max = 500 }),
@@ -506,6 +572,12 @@ function Schema.validate(sources: any): { string }
 			table.insert(problems, problem)
 		end
 		for _, problem in Scenery.problems(sources.Art) do
+			table.insert(problems, problem)
+		end
+		for _, problem in PropArt.problems(sources.Art, sources.Factory) do
+			table.insert(problems, problem)
+		end
+		for _, problem in TowerArt.problems(sources.Bonus.parkour, sources.Art) do
 			table.insert(problems, problem)
 		end
 		for _, problem in Tutorial.problems(sources.Engagement.tutorial, sources.Buildables, sources.Strings.Tutorial) do

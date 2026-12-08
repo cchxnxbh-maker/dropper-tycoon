@@ -1,18 +1,25 @@
 # Art
 
 Files: `src/shared/Config/Art.luau`, `src/shared/Logic/MachineArt.luau`, `src/shared/Logic/Scenery.luau`,
-`src/server/Services/PlotService/Builder.luau` (`box`, `scenery`, `showBestOfKind`),
+`src/shared/Logic/PropArt.luau` and `src/shared/Logic/TowerArt.luau` (ADR 0034), `src/shared/Util/Pieces.luau` (pieces
+into parts), `src/server/Services/PlotService/Builder.luau` (`box`, `scenery`, `showBestOfKind`),
 `src/client/Controllers/FactoryViewController.luau` (items), `src/client/UI/Kit/Theme.luau` and `Widgets.luau` (UI),
 and the `Lighting` node in `default.project.json`. Specs:
-`tests/shared/Logic/MachineArt.spec.luau`, `tests/shared/Logic/Scenery.spec.luau`. Decisions: ADR 0026 (theme),
-ADR 0027 (how the art is built).
+`tests/shared/Logic/MachineArt.spec.luau`, `tests/shared/Logic/Scenery.spec.luau`, `PropArt.spec.luau`,
+`TowerArt.spec.luau`. Decisions: ADR 0026 (theme), ADR 0027 (how the art is built), ADR 0034 (art pass 2).
 
 ```luau
 MachineArt.pieces(def, Config.Factory, Config.Art)   -- the named parts of one machine, in plot studs
 Scenery.pieces(Config.Art, Config.Plots)             -- every part of the valley, in world studs
 PlotArt.pieces(Config.Art, Config.Plots)             -- every part of one plot's floor, in plot studs
-Scenery.problems(Config.Art)                         -- art values that cannot work together (run by validate-config)
-Builder.box(piece, pivot, parent)                    -- one part from a piece: shape, material, turn, light, solidity
+PropArt.pad(def, Config.Factory, Config.Art)         -- a purchase pad; PropArt.padFrame gives its frame, in pad studs
+PropArt.signStand(Config.Art, Config.Plots)          -- the posts, frame, cap and lamps round a plot's sign
+PropArt.boardStand(Config.Art, leaderboard, 1)       -- the same stand round the leaderboard, in world studs
+PropArt.coin(Config.Art, Config.Bonus.drops)         -- a cash drop's coin
+TowerArt.pieces(Config.Bonus.parkour, Config.Art)    -- the parkour tower: platforms, chimney, finish dressing
+Scenery.problems(Config.Art)                         -- art values that cannot work together (run by validate-config,
+                                                     -- with PlotArt, PropArt and TowerArt.problems)
+Pieces.make(piece, pivot, parent)                    -- one part from a piece: shape, material, turn, light, solidity
 ```
 
 ## The look
@@ -34,6 +41,12 @@ of `Art.items.materials` (slate, raw ore) until they have passed `refinedAfter` 
 then the third (foil) after `polishedAfter`. Golden items
 stay gold neon with sparkles.
 
+## Signals
+
+`Art.signals` holds the colours that tell the player something, drawn by their client: `pad` and `padLocked`,
+`arrow` (the cheapest pad), `golden` (a golden item) and `item` (an item whose dropper has no accent).
+`Art.fallbacks` colours a machine with no accent. Gameplay config holds no colour at all (ADR 0034).
+
 ## The plot floor
 
 `PlotArt.pieces` lays a factory floor on each plot's slab: `platesPerSide` squared steel tread plates
@@ -41,6 +54,28 @@ stay gold neon with sparkles.
 through, inside a band `trimWidth` wide of dark metal (`hazardDark`) striped yellow (`colors.trim`) every
 `stripeLength`, and a yellow bollard with a dark cap on each corner. `PlotArt.problems` fails the check when the band
 leaves no room for plates or the seams are wider than a plate.
+
+## Props (ADR 0034)
+
+`Logic/PropArt` draws the small things a player touches. None of it moves anything gameplay places, and every frame,
+post and lamp is not solid.
+
+| Thing | Look |
+| --- | --- |
+| Purchase pad | Where `FactoryLayout.pad` puts it, in `Art.signals.pad` and `Art.pads.material`; a dark steel frame `frameWidth` wide with a yellow cap on each corner, as children of the pad. The client greys it out (`signals.padLocked`, `pads.lockedMaterial`) while the player cannot pay |
+| Pad sign | A rounded gold-rimmed panel `labelWidth` by `labelHeight` studs, `labelLift` above the pad, hidden past `labelDistance` (`Views/PurchasePad`). The price is green while affordable, muted while not |
+| Plot sign | The sign face (`Art.plot.sign`) in a frame, a yellow cap on top, a steel post on a foot each side and a lamp on each post (`Art.sign`). The feet stay on the plot. Text outlined, plot number in gold (`Views/PlotSign`) |
+| Leaderboard | The same stand (`Art.board`). Gold title, dark header band, striped rows, ranks 1 to 3 in `rankColors` (`Views/LeaderboardBoard`) |
+| Cash drop | A gold coin on its edge (`Art.coin`, width `Bonus.drops.size`) with a light. The owner's client puts `Strings.Bonus.coinSymbol` on both faces and spins and bobs it (`Views/CashCoin`); with reduced effects on it stands still |
+
+## The parkour tower (ADR 0034)
+
+`Logic/TowerArt` dresses the course `Logic/ParkourLayout` lays out; it never moves a platform. Platforms are
+`tower.platformMaterial` in `platformColors` by height (coal at the bottom to diamond at the top), the first `start`
+green and the finish `finish` gold in `finishMaterial`, each with a dark edge under it. The finish has a glowing rim
+and a flag on its outer corner. A brick chimney `columnRadius` wide stands in the middle from the ground to
+`columnOverhang` above the finish, on a dark plinth, with a yellow band every `bandEvery` studs and a glowing beacon on
+top. Only the platforms and the chimney are solid. `TowerArt.problems` keeps the chimney 3 studs inside the platforms.
 
 ## The valley
 
@@ -100,7 +135,7 @@ headings use Fredoka One. Cash is green. Every screen gets this through `Widgets
 
 ## Known traps
 
-- `Builder.box` looks materials up by name. A misspelt material errors at runtime in Studio; the MachineArt spec checks
+- `Pieces.make` (behind `Builder.box`) looks materials up by name. A misspelt material errors at runtime in Studio; the MachineArt spec checks
   machine materials, so keep its list in step when adding one.
 - A machine's parts may be see-through or not solid by design. `showBestOfKind` restores those from the attributes
   `ShownTransparency` and `ShownSolid`, so do not set `Transparency` on machine parts anywhere else.

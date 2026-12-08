@@ -57,8 +57,8 @@ local parts: { BasePart } = {}
 -- The look each pooled part has now, as a key: which dropper and stage, or golden; 0 for none yet.
 local partLook: { number } = {}
 local sparkles: { Sparkles } = {}
-local goldenColor = Color3.fromHex(Config.Factory.colors.golden)
-local plainColor = Color3.fromHex(Config.Factory.colors.item)
+local goldenColor = Color3.fromHex(Config.Art.signals.golden)
+local plainColor = Color3.fromHex(Config.Art.signals.item)
 local cframes: { CFrame } = {}
 local moving: { BasePart } = {}
 local shownCount = 0

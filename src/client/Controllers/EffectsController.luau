@@ -139,7 +139,7 @@ local function pop()
 	local x, z, top = FactoryLayout.collectorPoint(Config.Factory)
 	-- More than a second's average means a golden item arrived: show it in gold.
 	local golden = earned > sim.incomeRate * effects.popSeconds * 2
-	local color = Color3.fromHex(if golden then Config.Factory.colors.golden else Config.Factory.colors.pad)
+	local color = Color3.fromHex(if golden then Config.Art.signals.golden else Config.Art.signals.pad)
 	local at = (pivot * CFrame.new(x, top, z)).Position
 	if golden then
 		SoundController.play("Golden", at)

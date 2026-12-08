@@ -60,7 +60,6 @@ export type Plots = {
 	signHeight: number,
 	signThickness: number,
 	signLift: number,
-	colors: { base: string, spawn: string, sign: string },
 }
 
 -- A point on a plot's ground, in studs from the plot's pivot. Negative z is towards the plot's front edge, where the
@@ -112,20 +111,6 @@ export type Factory = {
 	padRetrySeconds: number,
 	-- Most box items one dropper may have on screen at once. Draw-side only; the server never counts parts.
 	maxItemsPerDropper: number,
-	colors: {
-		conveyor: string,
-		collector: string,
-		dropper: string,
-		upgrader: string,
-		item: string,
-		pad: string,
-		-- A pad whose price the player cannot pay yet, drawn by their client.
-		padLocked: string,
-		-- The arrow over the cheapest pad the player can pay for now, drawn by their client.
-		arrow: string,
-		-- A golden item on the belt, worth many plain ones (ADR 0025).
-		golden: string,
-	},
 }
 
 -- Cash rules (ADR 0009). Every number is a starting value for the balance pass.
@@ -231,7 +216,6 @@ export type Bonus = {
 		reach: number,
 		-- Drops keep at least this far from the plot's edges.
 		inset: number,
-		color: string,
 	},
 	boost: {
 		-- Clicks that fill the meter. A full meter starts the boost and empties.
@@ -265,7 +249,6 @@ export type Bonus = {
 		-- The climb timer: a faster climb is not believed, and an older timer is dropped.
 		minSeconds: number,
 		timerMaxSeconds: number,
-		colors: { platform: string, finish: string },
 	},
 }
 
@@ -297,7 +280,6 @@ export type Engagement = {
 		lift: number,
 		rows: number,
 		updateSeconds: number,
-		color: string,
 	},
 	effects: {
 		particles: number,
@@ -331,6 +313,8 @@ export type Art = {
 		rock: { string },
 		lamp: string,
 	},
+	signals: { pad: string, padLocked: string, arrow: string, golden: string, item: string },
+	fallbacks: { conveyor: string, collector: string, dropper: string, upgrader: string },
 	accents: { [string]: string },
 	conveyor: { beltThickness: number, railThickness: number, railRise: number },
 	dropper: { bandHeight: number, nozzleScale: number, nozzleLength: number, oreScale: number },
@@ -361,6 +345,83 @@ export type Art = {
 		plateMaterial: string,
 		bollardSize: number,
 		bollardHeight: number,
+		slab: string,
+		spawn: string,
+		sign: string,
+	},
+	sign: {
+		postWidth: number,
+		footSize: number,
+		footHeight: number,
+		frameWidth: number,
+		capHeight: number,
+		lampSize: number,
+		lightRange: number,
+		lightBrightness: number,
+	},
+	pads: {
+		frameWidth: number,
+		frameRise: number,
+		cornerSize: number,
+		material: string,
+		lockedMaterial: string,
+		labelWidth: number,
+		labelHeight: number,
+		labelLift: number,
+		labelDistance: number,
+	},
+	coin: {
+		color: string,
+		material: string,
+		thickness: number,
+		spinDegreesPerSecond: number,
+		bobStuds: number,
+		bobSeconds: number,
+		lightRange: number,
+		lightBrightness: number,
+		symbolColor: string,
+	},
+	tower: {
+		platformColors: { string },
+		platformMaterial: string,
+		start: string,
+		finish: string,
+		finishMaterial: string,
+		edgeWidth: number,
+		edgeThickness: number,
+		rimWidth: number,
+		rimHeight: number,
+		rimColor: string,
+		columnRadius: number,
+		columnOverhang: number,
+		bandEvery: number,
+		bandHeight: number,
+		bandWidth: number,
+		plinthHeight: number,
+		plinthWidth: number,
+		beaconSize: number,
+		beaconColor: string,
+		beaconRange: number,
+		beaconBrightness: number,
+		flagHeight: number,
+		flagWidth: number,
+		flagDepth: number,
+		flagColor: string,
+	},
+	board: {
+		color: string,
+		postWidth: number,
+		footSize: number,
+		footHeight: number,
+		frameWidth: number,
+		capHeight: number,
+		lampSize: number,
+		lightRange: number,
+		lightBrightness: number,
+		titleColor: string,
+		headerColor: string,
+		stripeColor: string,
+		rankColors: { string },
 	},
 	items: { materials: { string }, refinedAfter: number, polishedAfter: number, spinPerStud: number },
 	meadow: {

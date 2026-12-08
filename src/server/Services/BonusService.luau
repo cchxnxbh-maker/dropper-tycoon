@@ -1,7 +1,7 @@
 --!strict
 -- BonusService: cash drops on each player's plot and the clicker boost (ADR 0024).
 --
--- Cash drops: while a player has a plot, one glowing drop at a time appears on it at a random spot, a random
+-- Cash drops: while a player has a plot, one gold coin (a drop) at a time appears on it at a random spot, a random
 -- `Bonus.drops.minSeconds` to `maxSeconds` after the last one was taken or vanished. Touching it asks the server to
 -- take it; the server checks the drop is theirs, still there and within reach, and pays `Logic/Bonus.worth` of their
 -- factory's income. An untouched drop vanishes after `lifeSeconds`. The parts are a display; the drop list here is
@@ -30,7 +30,9 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local EconomyService = require(script.Parent.EconomyService)
 local FactoryService = require(script.Parent.FactoryService)
 local Log = require(ReplicatedStorage.Shared.Util.Log)
+local Pieces = require(ReplicatedStorage.Shared.Util.Pieces)
 local PlotService = require(script.Parent.PlotService)
+local PropArt = require(ReplicatedStorage.Shared.Logic.PropArt)
 local Remotes = require(ReplicatedStorage.Shared.Network.Remotes)
 local Rng = require(ReplicatedStorage.Shared.Logic.Rng)
 local Scheduler = require(ReplicatedStorage.Shared.Util.Scheduler)
@@ -85,16 +87,9 @@ local function spawnDrop(player: Player, entry: Entry)
 		return
 	end
 	lastDropId += 1
-	local part = Instance.new("Part")
-	part.Name = "CashDrop"
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.Size = Vector3.one * drops.size
-	part.Shape = Enum.PartType.Ball
-	part.Material = Enum.Material.Neon
-	part.Color = Color3.fromHex(drops.color)
-	part.Position = ground + Vector3.new(0, drops.height, 0)
+	-- A gold coin from the theme (ADR 0034). Its owner's client spins it; parented last, so it arrives tagged.
+	local spot = CFrame.new(ground + Vector3.new(0, drops.height, 0))
+	local part = Pieces.make(PropArt.coin(Config.Art, drops), spot, nil)
 	part:SetAttribute(WorldKeys.Attributes.DropId, lastDropId)
 	part:SetAttribute(WorldKeys.Attributes.OwnerUserId, player.UserId)
 	CollectionService:AddTag(part, WorldKeys.Tags.CashDrop)

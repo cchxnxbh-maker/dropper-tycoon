@@ -26,7 +26,7 @@ local Art: Types.Art = {
 		steel = "#6E7681",
 		-- The collector's furnace.
 		brick = "#8A4E3B",
-		-- The yellow of the hazard stripes round each plot's floor (the seams between its plates show `Plots.colors.base`).
+		-- The yellow of the hazard stripes round each plot's floor (the seams between its plates show `plot.slab`).
 		trim = "#E8B023",
 		-- The valley the plots stand in.
 		ground = "#5A8A3C",
@@ -37,6 +37,27 @@ local Art: Types.Art = {
 		leaves = { "#4E8A3A", "#3F7A33", "#66A04A" },
 		rock = { "#7D7A76", "#696661", "#8F8A84" },
 		lamp = "#FFD18A",
+	},
+	-- Colours that tell the player something, drawn by their client (moved here from gameplay config in art pass 2,
+	-- ADR 0034). A theme may change them, but each should still read at a glance: go, locked, look here, rare.
+	signals = {
+		-- A purchase pad the player can pay for, and one they cannot pay for yet.
+		pad = "#4CAF50",
+		padLocked = "#6B6F73",
+		-- The arrow over the cheapest pad the player can pay for now.
+		arrow = "#39E75F",
+		-- A golden item on the belt, worth many plain ones (ADR 0025).
+		golden = "#FFC83D",
+		-- An item whose dropper has no accent colour.
+		item = "#E8D9A8",
+	},
+	-- The colour a machine is drawn in when `accents` has none for it. The check fails on a missing accent, so these
+	-- show only while a new machine is being added.
+	fallbacks = {
+		conveyor = "#3A3F44",
+		collector = "#2E6E9E",
+		dropper = "#9A9EA3",
+		upgrader = "#C8873A",
 	},
 	-- Each machine's own colour, by its ID: a dropper's ore, an upgrader's glow, a conveyor's rails, a collector's lava.
 	-- The check fails when a machine has none, so a new machine is one buildable file plus one line here.
@@ -117,6 +138,103 @@ local Art: Types.Art = {
 		-- The bollards at the corners: how wide and how tall.
 		bollardSize = 1.4,
 		bollardHeight = 3,
+		-- The slab under the plates, which shows in the seams; the spawn pad; and the sign's face.
+		slab = "#2B2E33",
+		spawn = "#E3C35A",
+		sign = "#2F3B45",
+	},
+	-- The plot's sign stand (`Logic/PropArt`, ADR 0034): two steel posts on feet, a frame round the sign, a yellow
+	-- cap along its top, and a lamp on each post.
+	sign = {
+		postWidth = 1.2,
+		footSize = 2.4,
+		footHeight = 0.6,
+		frameWidth = 0.5,
+		capHeight = 0.8,
+		lampSize = 1.2,
+		lightRange = 14,
+		lightBrightness = 1.2,
+	},
+	-- Each purchase pad (`Logic/PropArt`, ADR 0034): a dark steel frame round the glowing pad, with yellow corner caps,
+	-- and the floating sign over it: its size and lift in studs, and how far away it still shows.
+	pads = {
+		frameWidth = 0.5,
+		frameRise = 0.2,
+		cornerSize = 0.8,
+		material = "Neon",
+		lockedMaterial = "SmoothPlastic",
+		labelWidth = 10,
+		labelHeight = 3.6,
+		labelLift = 3.5,
+		labelDistance = 90,
+	},
+	-- A cash drop (ADR 0024): a gold coin standing on its edge, with a light, that the owner's client spins and bobs.
+	coin = {
+		color = "#FFD54A",
+		material = "Neon",
+		-- The coin's thickness; its width is `Bonus.drops.size`.
+		thickness = 0.5,
+		spinDegreesPerSecond = 150,
+		bobStuds = 0.6,
+		bobSeconds = 1.6,
+		lightRange = 12,
+		lightBrightness = 2,
+		-- The colour of the symbol on both faces.
+		symbolColor = "#8A5A00",
+	},
+	-- The parkour tower (`Logic/TowerArt`, ADR 0034): a brick chimney in the middle of the spiral with yellow steel
+	-- bands and a glowing beacon on top, platforms in ore colours that climb from coal to diamond, a green start, and a
+	-- gold finish with a glowing rim and a flag.
+	tower = {
+		-- Platforms take their colour by height: the lowest share of the climb the first colour, the top the last.
+		platformColors = { "#4A4A4A", "#D9773A", "#B8C2C8", "#F2C230", "#2ECC71", "#2F6FE0", "#8FF3FF" },
+		platformMaterial = "DiamondPlate",
+		start = "#4CAF50",
+		finish = "#E3C35A",
+		finishMaterial = "Foil",
+		-- The dark edge under each platform, this much wider on every side.
+		edgeWidth = 0.3,
+		edgeThickness = 0.4,
+		-- The glowing rim round the finish.
+		rimWidth = 0.6,
+		rimHeight = 0.4,
+		rimColor = "#FFE07A",
+		-- The brick chimney in the middle: its radius, how far it rises above the finish's top, a yellow steel band
+		-- every `bandEvery` studs, and the dark plinth at its foot.
+		columnRadius = 6,
+		columnOverhang = 12,
+		bandEvery = 14,
+		bandHeight = 1,
+		bandWidth = 0.5,
+		plinthHeight = 2,
+		plinthWidth = 2,
+		-- The glowing ball on top of the chimney, seen from every plot.
+		beaconSize = 5,
+		beaconColor = "#FFB23D",
+		beaconRange = 40,
+		beaconBrightness = 3,
+		-- The flag on the finish's outer corner.
+		flagHeight = 10,
+		flagWidth = 4,
+		flagDepth = 2.5,
+		flagColor = "#E2475A",
+	},
+	-- The leaderboard's stand (`Logic/PropArt`, ADR 0034) and the table drawn on it (`Views/LeaderboardBoard`).
+	board = {
+		color = "#2F3B45",
+		postWidth = 1.6,
+		footSize = 3,
+		footHeight = 0.8,
+		frameWidth = 0.8,
+		capHeight = 1.2,
+		lampSize = 1.6,
+		lightRange = 18,
+		lightBrightness = 1.5,
+		-- The table: the title, the header row's band, every other row's stripe, and the top three ranks.
+		titleColor = "#FFD54A",
+		headerColor = "#1F2730",
+		stripeColor = "#3A4855",
+		rankColors = { "#FFD54A", "#DDE4EA", "#D9773A" },
 	},
 	items = {
 		-- The material of an item at each stage: raw ore, refined, polished. Roblox material names.

@@ -29,7 +29,6 @@ describe("ParkourLayout", function()
 		local last = boxes[#boxes]
 		expect(last.name).toBe("Finish")
 		expect(last.sx).toBe(parkour.finishSize)
-		expect(last.color).toBe(parkour.colors.finish)
 	end)
 
 	it("puts the finish point on top of the finish platform", function()

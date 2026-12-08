@@ -101,9 +101,9 @@ two bends of 30, 420 studs in all, ending at the front row's left end with the c
 has its pad beside it, on the belt's left (`FactoryLayout.padPoint`): the back two rows' pads share the wide gap
 between them, and the front row's pads face the spawn. Droppers hang their post on the belt's right, away from the
 pad. Conveyors and collectors are not on one spot of the belt, so their pads keep a `pad` position in config, in two
-short rows near the spawn. A pad the player cannot afford yet is drawn grey (`Factory.colors.padLocked`), on that
+short rows near the spawn. A pad the player cannot afford yet is drawn grey (`Art.signals.padLocked`), on that
 player's screen only. A big green arrow bobs and pulses over the cheapest pad they can pay for now, and that pad
-glows through the machines (`Purchase.cheapest`, lowest ID on a tie; `Views/CheapestArrow`, `Factory.colors.arrow`).
+glows through the machines (`Purchase.cheapest`, lowest ID on a tie; `Views/CheapestArrow`, `Art.signals.arrow`).
 With nothing affordable, there is no arrow. `Logic/FactoryLayout` gives points on the
 belt and the directions it runs (which `Logic/MachineArt` builds each machine from) and turns a pad into a box, and
 `problems` checks the factory
