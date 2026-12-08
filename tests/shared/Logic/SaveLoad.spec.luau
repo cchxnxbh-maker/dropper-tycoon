@@ -9,6 +9,7 @@ local Fixtures = require("../../fixtures/saves")
 local Migrations = require("../../../src/server/Migrations")
 local SaveLoad = require("../../../src/shared/Logic/SaveLoad")
 local SaveSchema = require("../../../src/shared/Logic/SaveSchema")
+local Settings = require("../../../src/shared/Logic/Settings")
 
 local CURRENT = SaveSchema.CURRENT_VERSION
 
@@ -80,6 +81,7 @@ describe("Save fixtures", function()
 				prestige = { points = 0, awarded = 0, rebirths = 0, perks = {} },
 				offline = { lastSeen = 0 },
 				tutorial = { done = false },
+				settings = { master = 100, music = 100, sfx = 100, ui = 100, uiScale = 100, reducedEffects = false },
 			})
 		end
 	end)
@@ -96,7 +98,7 @@ describe("Save fixtures", function()
 	end)
 
 	it("refuses negative cash, owned entries that are not true or false, and levels below 2", function()
-		local data = table.clone(Fixtures.v009) :: any
+		local data = table.clone(Fixtures.v010) :: any
 		data.economy = { cash = -1, earned = 0, lifetime = 0 }
 		data.factory = { owned = { CoalDropper = 1 }, levels = { CoalDropper = 1, CopperDropper = 2.5 } }
 		expect(#SaveSchema.validate(data)).toBe(4)
@@ -150,14 +152,14 @@ describe("Save fixtures", function()
 	)
 
 	it("refuses negative earnings, part points and perk levels below 1", function()
-		local data = table.clone(Fixtures.v009) :: any
+		local data = table.clone(Fixtures.v010) :: any
 		data.economy = { cash = 0, earned = -1, lifetime = 0 }
 		data.prestige = { points = 1.5, awarded = 0, rebirths = 0, perks = { IncomeBoost = 0 } }
 		expect(#SaveSchema.validate(data)).toBe(3)
 	end)
 
 	it("refuses a negative parkour time, a goal marked with a number and a part-day streak", function()
-		local data = table.clone(Fixtures.v009) :: any
+		local data = table.clone(Fixtures.v010) :: any
 		data.bonus = { parkourClaimedAt = 0, parkourBest = -1 }
 		data.goals = { done = { FirstLevel = 1 } }
 		data.daily = { lastDay = 1, streak = 1.5 }
@@ -175,7 +177,7 @@ describe("Save fixtures", function()
 	end)
 
 	it("refuses a negative or part-second last-seen time", function()
-		local data = table.clone(Fixtures.v009) :: any
+		local data = table.clone(Fixtures.v010) :: any
 		data.offline = { lastSeen = -5 }
 		expect(#SaveSchema.validate(data)).toBe(1)
 		data.offline = { lastSeen = 1.5 }
@@ -208,10 +210,31 @@ describe("Save fixtures", function()
 	)
 
 	it("refuses a tutorial flag that is not true or false", function()
-		local data = table.clone(Fixtures.v009) :: any
+		local data = table.clone(Fixtures.v010) :: any
 		data.tutorial = { done = 1 }
 		expect(#SaveSchema.validate(data)).toBe(1)
 	end)
+
+	it("gives a version 9 save the default settings and keeps the rest", function()
+		local result = SaveLoad.prepare(Fixtures.v009, Migrations, SaveSchema)
+		expect(result.kind).toBe("ready")
+		if result.kind == "ready" then
+			expect(result.data.settings).toEqual(Settings.defaults())
+			expect(result.data.tutorial).toEqual(Fixtures.v009.tutorial)
+			expect(result.data.economy).toEqual(Fixtures.v009.economy)
+		end
+	end)
+
+	it(
+		"refuses volumes outside 0 to 100, part percentages, a UI size outside 50 to 200 and a non-boolean flag",
+		function()
+			local data = table.clone(Fixtures.v010) :: any
+			data.settings = { master = 101, music = -1, sfx = 50.5, ui = 100, uiScale = 300, reducedEffects = 1 }
+			expect(#SaveSchema.validate(data)).toBe(5)
+			data.settings = { master = 100, music = 100, sfx = 100, ui = 100, uiScale = 100 }
+			expect(#SaveSchema.validate(data)).toBe(1)
+		end
+	)
 
 	it("keeps a version 1 save's values and starts its test counter at 0", function()
 		local result = SaveLoad.prepare(Fixtures.v001, Migrations, SaveSchema)

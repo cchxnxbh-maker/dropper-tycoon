@@ -23,11 +23,11 @@ Between client and server there is exactly one door: the remotes listed in `src/
             CLIENT (one per player)                         SERVER (one per game server)
   ┌──────────────────────────────────────┐      ┌───────────────────────────────────────────┐
   │ Main.client.luau                     │      │ Main.server.luau                          │
-  │   Controllers: Ping, Sound, PlotSign,│      │   Services, in start order:               │
-  │   Hud, Pad, FactoryView, Bonus, Eff- │      │   Data → Economy → Plot → Factory →       │
-  │   ects, Goals, Tutorial, Lead., Dev  │      │   Purchase → Bonus → Parkour → Goals →    │
+  │   Controllers: Ping, Sound, Settings,│      │   Services, in start order:               │
+  │   PlotSign, Hud, Pad, FactoryView,   │      │   Data → Economy → Plot → Factory →       │
+  │   Bonus, Effects, Goals, Tutorial... │      │   Purchase → Bonus → Parkour → Goals →    │
   │   UI: Kit, Screens (Hud, Goals, Dev) │      │   Daily → Offline → Tutorial →            │
-  │                                      │      │   Leaderboard → Dev                       │
+  │                                      │      │   Settings → Leaderboard → Dev            │
   │   Views: PlotSign, PurchasePad, ...  │      │   Net: ServerNet → Pipeline → Handlers    │
   │   Net: ClientStore ◀ StateSync       │      │                                           │
   │   Net: ClientNet ────────────────────┼──────┼─▶ (every request checked before a handler)│
@@ -60,9 +60,9 @@ empty: UI is built by code (ADR 0007).
 Both entry points stay thin: they apply log settings from config, init every module, then start every module, in
 order, then drive the Scheduler from `RunService`.
 
-**Server order (ADR 0020, ADR 0024, ADR 0025, ADR 0030):** Data, Economy, Prestige, Plot, Factory, Purchase, Bonus,
-Parkour, Goals, Daily, Offline, Tutorial, Leaderboard, Analytics, Monetization, Dev. Built so far: Data, Economy,
-Prestige, Plot, Factory, Purchase, Bonus, Parkour, Goals, Daily, Offline, Tutorial, Leaderboard, Dev. A service may call only services earlier in the order, and there
+**Server order (ADR 0020, ADR 0024, ADR 0025, ADR 0030, ADR 0033):** Data, Economy, Prestige, Plot, Factory, Purchase,
+Bonus, Parkour, Goals, Daily, Offline, Tutorial, Settings, Leaderboard, Analytics, Monetization, Dev. Built so far: Data,
+Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Goals, Daily, Offline, Tutorial, Settings, Leaderboard, Dev. A service may call only services earlier in the order, and there
 are no circular requires. Dev is last because dev commands may call anything.
 
 After the services, `ServerNet` starts with the handler table and a session gate (`DataService.isPlaying`), and in
@@ -91,11 +91,13 @@ signals. Nobody reads another module's tables.
 | `daily` save section | `DailyService` | none | `reset` (dev) | Built (ADR 0025) |
 | `offline` save section: when each player was last seen | `OfflineService` | none | `test` (dev) | Built (ADR 0029) |
 | `tutorial` save section: whether the tutorial is over | `TutorialService` | none | `skip`, `reset` (dev) | Built (ADR 0030) |
+| `settings` save section: volumes, menu size, reduced effects | `SettingsService` | `get(player)` | `save(player, settings)` | Built (ADR 0033) |
+| Live settings on the client | `SettingsController` | `get()`, `reducedEffects()` | The settings screen | Built (ADR 0033) |
 | The leaderboard board | `LeaderboardService` | none | none | Built (ADR 0025) |
 | Running factory simulation | `FactoryService` | `getIncomeRate` | `rebuild` | Built (ADR 0021) |
 | Owned buildables and their levels | `PurchaseService` | `owns` | `tryPurchase` | Built (ADR 0021, ADR 0023) |
 | `prestige` save section: points, rebirths, perk levels | `PrestigeService` | `effects(player)`, `reborn`, `perksChanged` | `tryRebirth`, `tryBuyPerk`, `reset` (dev) | Built (ADR 0028). Perk-unlocked tiers join with tier 3 |
-| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, nine entries (ADR 0021, ADR 0024, ADR 0025, ADR 0028, ADR 0030) |
+| Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, ten entries (ADR 0021, ADR 0024, ADR 0025, ADR 0028, ADR 0030, ADR 0033) |
 | Client copy of the factory sim | `Net/FactoryMirror` | `sim()`, `tickAt(serverTime)` | Rebuilt from each `FactoryState` | Built (ADR 0022) |
 
 Only `DataService` requires ProfileStore (ADR 0003). Saves store IDs, never prices or rates, so rebalancing never
@@ -204,6 +206,14 @@ never saved: `Logic/Tutorial` works it out from the machines in the save (the fi
 `tutorial.done` is saved, at the end or on Skip. TutorialService sends `TutorialState` when the step changes. The client
 draws a cyan line from the character to the step's pad, an arrow over it (the green cheapest-pad arrow hides
 meanwhile) and a card with one short line. Steps are data in `Engagement.tutorial`. Details: `docs/modules/Tutorial.md`.
+
+## Settings (ADR 0033)
+
+Four volumes (Master, Music, Sound effects, Button clicks), the menu size and reduced effects, saved in the `settings`
+save section. SettingsService sends them once on join (`SettingsState`); after that `SettingsController` holds the live
+copy, applies each change at once and sends the whole set back (`RequestSaveSettings`, the one request carrying
+numbers, bounded by `Logic/Settings.rule`) at most every 1.5 seconds. The menu size puts a UIScale in each top-level
+piece of every screen. Details: `docs/modules/Settings.md`.
 
 ## Timing (plan section 4.1)
 

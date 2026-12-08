@@ -21,6 +21,7 @@ local Sources: Types.Config = {
 	Engagement = require("./Engagement"),
 	Assets = require("./Assets"),
 	Audio = require("./Audio"),
+	Settings = require("./Settings"),
 	Strings = require("./Strings"),
 	Buildables = require("./Buildables"),
 	Perks = require("./Perks"),

@@ -64,6 +64,7 @@ Saves hold IDs and counts, never prices or rates, so a rebalance never needs a m
 | 7 | `v007_rebirth` | `economy.earned` and `economy.lifetime` (cash earned this cycle and in all, both started at the cash held), `prestige` (`points`, `awarded`, `rebirths` 0, `perks` empty) | EconomyService, PrestigeService (ADR 0028) |
 | 8 | `v008_offline` | `offline.lastSeen` (server Unix seconds the player was last seen playing, 0: pays nothing on the first return) | OfflineService (ADR 0029) |
 | 9 | `v009_tutorial` | `tutorial.done` (true when the save owns a machine or has a rebirth, so existing players skip the tutorial) | TutorialService (ADR 0030) |
+| 10 | `v010_settings` | `settings` (four volumes and the menu size in whole percents, `reducedEffects`; defaults full, 100, off) | SettingsService (ADR 0033) |
 
 ## Which store
 

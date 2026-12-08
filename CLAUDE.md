@@ -55,7 +55,7 @@ rebirths, prestige points, time. The client only asks and displays.
 - Every remote is declared once, in `src/shared/Network/Remotes.luau`, with its payload rule, rate limit and a valid
   example (ADR 0018). Only `Network/RemoteFolder.luau` creates remote instances. Each client request has one handler
   file in `src/server/Net/Handlers/`, named after it. `Dev/` folders hold Studio-only test code.
-- Clients send IDs only, never prices, amounts or positions.
+- Clients send IDs only, never prices, amounts or positions (one exception: settings, ADR 0033).
 - RemoteEvents by default. A RemoteFunction only from client to server. The server never invokes a client.
 - `ServerNet` checks every request (payload type, rate limit, session state is `Playing`) before a handler sees it.
   Handlers then check ownership, distance and price. A failure drops the request and counts a strike.
@@ -71,6 +71,7 @@ functions or listen to its signals.
 | The parkour course, its reward cooldown, climb timers and best times | `ParkourService` |
 | Goals done | `GoalService` |
 | Whether the tutorial is over | `TutorialService` |
+| Saved settings (live copy on the client: `SettingsController`) | `SettingsService` |
 | The daily login streak | `DailyService` |
 | The leaderboard board | `LeaderboardService` |
 | Prestige points, perks, unlocked tiers | `PrestigeService` |
@@ -83,8 +84,8 @@ functions or listen to its signals.
 **Dependencies and communication.**
 
 - Server services start in this order: Data, Economy, Prestige, Plot, Factory, Purchase, Bonus, Parkour, Goals, Daily,
-  Offline, Tutorial, Leaderboard, Analytics, Monetization, Dev (ADR 0020, ADR 0024, ADR 0025, ADR 0030). A service may call only services
-  earlier in the order. No circular requires.
+  Offline, Tutorial, Settings, Leaderboard, Analytics, Monetization, Dev (ADR 0020, 0024, 0025, 0030, 0033). A
+  service may call only services earlier in the order. No circular requires.
 - Need a result: call a public function. Something happened: fire a signal on the owner. Signals carry facts, never
   requests.
 - No module reads another module's tables. Public functions only.
@@ -120,14 +121,12 @@ functions or listen to its signals.
 
 - `--!strict` on line one of every module. Only the two `Main` files are Scripts; everything else is a ModuleScript.
   Vendored code in `src/server/Vendor` is kept byte for byte and skipped by StyLua, Selene and luau-lsp (ADR 0019).
-- StyLua decides layout. PascalCase for modules and types, camelCase for functions and variables, UPPER_SNAKE for
-  constants.
+- StyLua decides layout. PascalCase for modules and types, camelCase for functions, variables; UPPER_SNAKE constants.
 - `task` library only. No `wait`, `spawn`, `delay` or `math.random`. Randomness comes from `Rng.stream(name)`.
-- Every connection and instance a module creates goes into a Trove.
+- Every connection and instance a module creates goes into a Trove. Files over 300 lines should be split.
 - Public functions have full type signatures and a doc comment (parameters, return value, failure cases).
 - Each module starts with a header: purpose, state it owns, one usage example.
 - Comments explain why, not what. A `TODO` names a backlog item, such as `TODO(B-12)`. No commented-out code.
-- Files over 300 lines should be split.
 
 ## Tools and commands
 
