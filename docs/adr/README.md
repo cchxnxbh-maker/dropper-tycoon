@@ -38,7 +38,7 @@ new record that supersedes it.
 | [0030](0030-new-player-tutorial.md) | The new-player tutorial: five steps worked out from the factory, a guide line, Skip | Accepted | Claude's recommendation, accepted by Daniel |
 | [0031](0031-economy-rebalance.md) | Economy rebalance: the balance tool counts the bonuses, the boost cools down, three dear levels, small early rewards | Accepted | Daniel's playtest finding; the fix is Claude's recommendation, accepted by Daniel |
 | [0032](0032-sound.md) | Sound: free Roblox sounds as config rows, one client sound player with rate and concurrency caps | Accepted | Plan section 4.6; the sounds are Claude's recommendation, changed and accepted by Daniel |
-| [0033](0033-settings.md) | Settings: four volume sliders, a menu size, reduced effects, saved per player on the server | Proposed | Plan sections 4.5 and 4.6; details are Claude's recommendation |
+| [0033](0033-settings.md) | Settings: four volume sliders, a menu size, reduced effects, saved per player on the server | Accepted | Plan sections 4.5 and 4.6; details are Claude's recommendation, accepted by Daniel |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 

@@ -1,9 +1,9 @@
 # 0033. Settings: four volume sliders, a menu size, reduced effects, saved per player on the server
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-05
 - **Decided by:** The plan asks for volume sliders, reduced effects and a UI scale (plan sections 2, 4.5, 4.6 and the
-  Phase 2 table). How they are built is Claude's recommendation, waiting on Daniel's playtest.
+  Phase 2 table). How they are built is Claude's recommendation, accepted by Daniel after his playtest (2026-12-08).
 
 ## Context
 
