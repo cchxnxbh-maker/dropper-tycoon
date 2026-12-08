@@ -4,7 +4,10 @@
 -- Each player with a plot has one `FactorySim`, built from the machines they own. It steps at
 -- `Config.Tuning.Timing.simRate` through the Scheduler; each step's arrivals are added to their cash through
 -- EconomyService, and time past the catch-up cap is paid by the income rate. After every rebuild the client is sent
--- the numbers it needs to run the same simulation and draw the items (`FactoryState`); no item is ever sent.
+-- the numbers it needs to run the same simulation and draw the items (`FactoryState`); no item is ever sent. Everyone
+-- else on the server gets the same numbers with the plot's index (`PlotFactoryState`), so they can see the items on
+-- plots they visit (ADR 0035); a player who joins gets every factory already running, and everyone hears when a plot's
+-- owner leaves (`PlotFactoryCleared`).
 --
 -- It does not decide what a player owns. PurchaseService, later in the start order, passes the owned list to
 -- `rebuild`. The sim runs with the player's perk effects from PrestigeService (ADR 0028), and is rebuilt with the same
@@ -27,6 +30,7 @@ local EconomyService = require(script.Parent.EconomyService)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
 local FactorySim = require(ReplicatedStorage.Shared.Logic.FactorySim)
 local Levels = require(ReplicatedStorage.Shared.Logic.Levels)
+local PlotService = require(script.Parent.PlotService)
 local PrestigeService = require(script.Parent.PrestigeService)
 local Remotes = require(ReplicatedStorage.Shared.Network.Remotes)
 local Scheduler = require(ReplicatedStorage.Shared.Util.Scheduler)
@@ -41,6 +45,8 @@ type Running = {
 	-- The perk effects the sim was built with.
 	income: number,
 	dropperSpeed: number,
+	-- The plot it stands on, kept so leaving can be announced after PlotService has freed the plot; nil without one.
+	plotIndex: number?,
 }
 
 local STEP_NAME = "FactorySim"
@@ -80,8 +86,8 @@ local function skipped(seconds: number)
 	end
 end
 
-local function sendState(entry: Running)
-	ServerNet.send(entry.player, Remotes.FactoryState, {
+local function stateOf(entry: Running): { [string]: any }
+	return {
 		owned = entry.owned,
 		levels = entry.levels,
 		starts = FactorySim.starts(entry.sim),
@@ -90,7 +96,31 @@ local function sendState(entry: Running)
 		incomeRate = FactorySim.incomeRate(entry.sim),
 		income = entry.income,
 		dropperSpeed = entry.dropperSpeed,
-	})
+	}
+end
+
+-- The state as other players see it: the same numbers and the plot they belong on.
+local function plotStateOf(entry: Running, plotIndex: number): { [string]: any }
+	local state = stateOf(entry)
+	state.plotIndex = plotIndex
+	return state
+end
+
+-- Tells the owner, then every other running player, about one factory. `joined` also sends the owner every other
+-- factory already running, so a new player sees the plots around them.
+local function sendState(entry: Running, joined: boolean)
+	ServerNet.send(entry.player, Remotes.FactoryState, stateOf(entry))
+	local plotIndex = entry.plotIndex
+	for _, other in running do
+		if other ~= entry then
+			if plotIndex then
+				ServerNet.send(other.player, Remotes.PlotFactoryState, plotStateOf(entry, plotIndex))
+			end
+			if joined and other.plotIndex then
+				ServerNet.send(entry.player, Remotes.PlotFactoryState, plotStateOf(other, other.plotIndex :: number))
+			end
+		end
+	end
 end
 
 --[[
@@ -159,6 +189,7 @@ function FactoryService.rebuild(player: Player, ownedIds: { string }, levels: { 
 		previous.levels = shownLevels
 		previous.income = effects.income
 		previous.dropperSpeed = effects.dropperSpeed
+		previous.plotIndex = PlotService.getPlotIndex(player)
 		entry = previous
 	else
 		entry = {
@@ -168,20 +199,27 @@ function FactoryService.rebuild(player: Player, ownedIds: { string }, levels: { 
 			levels = shownLevels,
 			income = effects.income,
 			dropperSpeed = effects.dropperSpeed,
+			plotIndex = PlotService.getPlotIndex(player),
 		}
 		table.insert(running, entry)
 	end
-	sendState(entry)
+	sendState(entry, previous == nil)
 end
 
 --[[
-	Stops the player's simulation. Safe to call when none is running.
+	Stops the player's simulation and tells everyone else their plot is empty. Safe to call when none is running.
 	@param player whose factory
 ]]
 function FactoryService.remove(player: Player)
-	local index = find(player)
-	if index then
+	local index, entry = find(player)
+	if index and entry then
 		table.remove(running, index)
+		local plotIndex = entry.plotIndex
+		if plotIndex then
+			for _, other in running do
+				ServerNet.send(other.player, Remotes.PlotFactoryCleared, { plotIndex = plotIndex })
+			end
+		end
 	end
 end
 

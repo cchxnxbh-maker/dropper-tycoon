@@ -313,3 +313,90 @@ describe("FactorySim", function()
 		end).toThrow("no kind file")
 	end)
 end)
+
+-- Every whole step and every half step from 0 to 600, so the counts are checked between steps too.
+local function moments(): { number }
+	local list: { number } = {}
+	for tick = 0, 600 do
+		table.insert(list, tick)
+		table.insert(list, tick + 0.5)
+	end
+	return list
+end
+
+describe("FactorySim.countAt", function()
+	local copper = { id = "Copper", kind = "Dropper", params = { itemValue = 5, interval = 2.5, at = 30 } }
+
+	it("counts the same items itemsAt lists, at every moment, with a large or a small cap per dropper", function()
+		local sim = FactorySim.new({ conveyor, collector, coal, copper, washer }, options())
+		local out: { number } = {}
+		for _, tick in moments() do
+			expect(FactorySim.countAt(sim, tick, 1000)).toBe(FactorySim.itemsAt(sim, tick, out, 1000))
+			expect(FactorySim.countAt(sim, tick, 3)).toBe(FactorySim.itemsAt(sim, tick, out, 3))
+		end
+	end)
+
+	it("is zero on a line that is not running", function()
+		local noBelt = FactorySim.new({ collector, coal, copper }, options())
+		local noBin = FactorySim.new({ conveyor, coal, copper }, options())
+		local onlyCoal = FactorySim.new({ coal }, options())
+		for _, tick in moments() do
+			expect(FactorySim.countAt(noBelt, tick, 1000)).toBe(0)
+			expect(FactorySim.countAt(noBin, tick, 1000)).toBe(0)
+			expect(FactorySim.countAt(onlyCoal, tick, 3)).toBe(0)
+		end
+	end)
+
+	it("counts a dropper from the step it joined, and not before", function()
+		local joined = FactorySim.new({ conveyor, collector, coal, copper }, options(0, { Copper = 50 }))
+		local coalOnly = FactorySim.new({ conveyor, collector, coal }, options(0, { Coal = 0 }))
+		local out: { number } = {}
+		for _, tick in moments() do
+			expect(FactorySim.countAt(joined, tick, 1000)).toBe(FactorySim.itemsAt(joined, tick, out, 1000))
+			if tick < 50 then
+				-- Before Copper joins, the line counts exactly what it counts without Copper.
+				expect(FactorySim.countAt(joined, tick, 1000)).toBe(FactorySim.countAt(coalOnly, tick, 1000))
+			end
+		end
+		-- Copper's first drop is at step 50 and is on the belt straight away.
+		expect(FactorySim.countAt(joined, 50, 1000)).toBe(FactorySim.countAt(coalOnly, 50, 1000) + 1)
+	end)
+
+	it("lists nothing more under every = 2 than under every = 1, and about half as many", function()
+		local sim = FactorySim.new({ conveyor, collector, coal, copper, washer }, options())
+		local all: { number } = {}
+		local half: { number } = {}
+		for _, tick in moments() do
+			local count1 = FactorySim.itemsAt(sim, tick, all, 1000)
+			local count2 = FactorySim.itemsAt(sim, tick, half, 1000, nil, nil, 2)
+			expect(count2 <= count1).toBe(true)
+			expect(count2 >= math.floor(count1 / 2) - #sim.droppers).toBe(true)
+			-- Every position reported under every = 2 is one of the positions reported under every = 1.
+			local seen: { [number]: boolean } = {}
+			for index = 1, count1 do
+				seen[all[index]] = true
+			end
+			for index = 1, count2 do
+				expect(seen[half[index]]).toBe(true)
+			end
+		end
+	end)
+
+	it("gives the same output for every = 1 as when every is left out", function()
+		local sim = FactorySim.new({ conveyor, collector, coal, copper, washer }, options())
+		local plain: { number } = {}
+		local explicit: { number } = {}
+		local plainGolden, explicitGolden: { boolean } = {}, {}
+		local plainSources, explicitSources: { number } = {}, {}
+		for _, tick in moments() do
+			local countPlain = FactorySim.itemsAt(sim, tick, plain, 1000, plainGolden, plainSources)
+			local countExplicit = FactorySim.itemsAt(sim, tick, explicit, 1000, explicitGolden, explicitSources, 1)
+			expect(countExplicit).toBe(countPlain)
+			for index = 1, countPlain do
+				expect(explicit[index]).toBe(plain[index])
+				expect(explicitGolden[index]).toBe(plainGolden[index])
+				expect(explicitSources[index]).toBe(plainSources[index])
+			end
+		end
+	end)
+end)

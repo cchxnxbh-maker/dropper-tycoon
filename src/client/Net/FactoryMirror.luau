@@ -10,6 +10,7 @@
 -- From a controller:
 --     local sim = FactoryMirror.sim()
 --     local tick = FactoryMirror.tickAt(Workspace:GetServerTimeNow())
+--     local sim = FactoryMirror.build(state)   -- a sim for any factory state
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +29,18 @@ local syncTick = 0
 local syncTime = 0
 
 local function onFactory(state: ClientStore.Factory)
+	current = FactoryMirror.build(state)
+	syncTick = state.tick
+	syncTime = state.serverTime
+end
+
+--[[
+	Builds a sim from a factory's state, exactly as the server built its own. `Net/PlotMirrors` uses it for other
+	players' plots (ADR 0035).
+	@param state a factory state as `FactoryState` or `PlotFactoryState` sends it
+	@return a new sim at the state's step
+]]
+function FactoryMirror.build(state: ClientStore.Factory): FactorySim.Sim
 	local ids: { string } = {}
 	for _, id in Purchase.sortedIds(Config.Buildables) do
 		if state.owned[id] then
@@ -35,7 +48,7 @@ local function onFactory(state: ClientStore.Factory)
 		end
 	end
 	local defs: { any } = Levels.defs(Config.Buildables, ids, state.levels, Config.Economy.levels.maxLevel)
-	current = FactorySim.new(defs, {
+	return FactorySim.new(defs, {
 		length = FactoryLayout.length(Config.Factory),
 		rate = Config.Tuning.Timing.simRate,
 		tick = state.tick,
@@ -44,8 +57,6 @@ local function onFactory(state: ClientStore.Factory)
 		income = state.income,
 		dropperSpeed = state.dropperSpeed,
 	})
-	syncTick = state.tick
-	syncTime = state.serverTime
 end
 
 --[[

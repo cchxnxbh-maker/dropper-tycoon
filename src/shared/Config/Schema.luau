@@ -135,6 +135,11 @@ local rules = Validate.record({
 		padReach = Validate.number({ min = 0, max = 50 }),
 		padRetrySeconds = Validate.number({ min = 0.5, max = 10 }),
 		maxItemsPerDropper = Validate.number({ integer = true, min = 1, max = 500 }),
+		visit = Validate.record({
+			range = Validate.number({ min = 0, max = 2000 }),
+			itemCap = Validate.number({ integer = true, min = 0, max = 5000 }),
+			maxStride = Validate.number({ integer = true, min = 1, max = 10 }),
+		}),
 		colors = Validate.record({
 			conveyor = color,
 			collector = color,

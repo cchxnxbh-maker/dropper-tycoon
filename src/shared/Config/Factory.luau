@@ -58,6 +58,14 @@ local Factory: Types.Factory = {
 	padRetrySeconds = 0.5,
 	-- Box items one dropper may show at once. Draw-side only.
 	maxItemsPerDropper = 40,
+	-- Items on other players' plots (plan section 4.12, ADR 0035). A plot is drawn while the camera is within `range`
+	-- studs of its base; past `itemCap` items across all visited plots, only every second or third item is drawn
+	-- (at most `maxStride`). Draw-side only.
+	visit = {
+		range = 150,
+		itemCap = 300,
+		maxStride = 3,
+	},
 	colors = {
 		conveyor = "#3A3F44",
 		collector = "#2E6E9E",
