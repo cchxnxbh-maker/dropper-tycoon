@@ -108,9 +108,9 @@ describe("Schema.validate", function()
 
 	it("rejects a colour that is not a hex code", function()
 		local config = good()
-		config.Plots.colors.base = "green"
+		config.Art.plot.slab = "green"
 		expect(Schema.validate(config)).toEqual({
-			'Plots.colors.base: must look like #6E9A5A (a # and six hex digits), got "green"',
+			'Art.plot.slab: must look like #6E9A5A (a # and six hex digits), got "green"',
 		})
 	end)
 

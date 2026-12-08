@@ -166,11 +166,12 @@ built by PlotService from `Logic/MachineArt`, `Logic/FactoryLayout`, `Config/Fac
 is on a pad; a pad sells its machine, then the machine's next level. PurchaseService checks `Logic/Purchase` (what
 the pad sells, requirements, distance, cash), spends, saves, places the machine and rebuilds. Details: `docs/modules/Factory.md`, `docs/modules/Economy.md`.
 
-## Art (ADR 0026, ADR 0027)
+## Art (ADR 0026, ADR 0027, ADR 0034)
 
 The theme is an ore and gem foundry. Every model is built by code from parts: `Logic/MachineArt` for machines (each
-in its own colour from `Art.accents`), `Logic/Scenery` for the valley PlotService builds at start, both from
-`Config/Art.luau`, the theme file. Looks never live in gameplay files and gameplay never reads them, so the theme can be
+in its own colour from `Art.accents`), `Logic/Scenery` for the valley PlotService builds at start, `Logic/PropArt` for
+pads, sign and board stands and the cash coin, and `Logic/TowerArt` for the parkour tower (ADR 0034), all from
+`Config/Art.luau`, the theme file. Services turn their pieces into parts with `Util/Pieces`. Looks never live in gameplay files and gameplay never reads them, so the theme can be
 swapped.
 Lighting is set in the Rojo project. The UI kit carries the theme's colours, rims and fonts. Details:
 `docs/modules/Art.md`.

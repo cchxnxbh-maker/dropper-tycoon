@@ -129,7 +129,7 @@ local function conveyor(def: Types.BuildableDef, factory: Types.Factory, art: Ty
 	local half = line.width / 2
 	local look = art.conveyor
 	local rail = look.railThickness
-	local railColor = accent(def, art, factory.colors.conveyor)
+	local railColor = accent(def, art, art.fallbacks.conveyor)
 	local frameTop = line.height - look.beltThickness
 	local railHeight = look.railRise + look.beltThickness
 	local boxes: { Box } = {}
@@ -194,7 +194,7 @@ local function dropper(def: Types.BuildableDef, factory: Types.Factory, art: Typ
 	local size = factory.dropperSize
 	local centre = line.height + factory.dropperLift + size / 2
 	local top = centre + size / 2
-	local color = accent(def, art, factory.colors.dropper)
+	local color = accent(def, art, art.fallbacks.dropper)
 	local steel = art.colors.steel
 
 	local postPart = piece("Post", x + nx * side, top / 2, z + nz * side, post, top, post, steel)
@@ -228,7 +228,7 @@ local function upgrader(def: Types.BuildableDef, factory: Types.Factory, art: Ty
 	local side = line.width / 2 + art.conveyor.railThickness + post / 2
 	local top = line.height + factory.upgraderClearance
 	local span = 2 * side + post
-	local color = accent(def, art, factory.colors.upgrader)
+	local color = accent(def, art, art.fallbacks.upgrader)
 	local boxes: { Box } = {}
 	for index = 1, 2 do
 		local sign = if index == 1 then 1 else -1
@@ -286,7 +286,7 @@ local function collector(def: Types.BuildableDef, factory: Types.Factory, art: T
 	local body = piece("Body", x, lavaTop / 2, z, size, lavaTop, size, art.colors.brick)
 	body.material = "Brick"
 	local lavaSize = size - 2 * rim
-	local lava = piece("Lava", x, lavaTop, z, lavaSize, rim, lavaSize, accent(def, art, factory.colors.collector))
+	local lava = piece("Lava", x, lavaTop, z, lavaSize, rim, lavaSize, accent(def, art, art.fallbacks.collector))
 	lava.material = "Neon"
 	lava.lightRange = look.lightRange
 	lava.lightBrightness = look.lightBrightness

@@ -1,7 +1,7 @@
 --!strict
 -- Plots: how many plots a server has, where they sit and how big they are (plan sections 4.4 and 10, task 10).
 -- The plots sit in a ring around the origin, each facing the middle, so every sign is readable from the lobby spawn.
--- Distances are in studs. Colours are hex strings so the file stays plain data that Lune can read.
+-- Distances are in studs. Its colours are in `Config/Art.luau` (ADR 0034).
 -- Ranges are checked by `Config/Schema.luau`. Read it through `Config`, which validates and freezes it.
 --
 -- State owned: none. Read-only data.
@@ -32,12 +32,6 @@ local Plots: Types.Plots = {
 	signThickness = 1,
 	-- Height of the sign's bottom edge above the plot base.
 	signLift = 4,
-	colors = {
-		-- The slab under the steel plates (ADR 0027); it shows in the seams between them.
-		base = "#2B2E33",
-		spawn = "#E3C35A",
-		sign = "#2F3B45",
-	},
 }
 
 return Plots

@@ -2,7 +2,7 @@
 -- BonusController: the things in the world the player can touch for a bonus (ADR 0024). Touching one of their own cash
 -- drops asks the server to take it, and reaching the finish platform at the top of the parkour course tells the
 -- server, which stops the climb timer and pays the reward when it is ready. Other players' drops are hidden for this player. The player's own drop glows through the
--- machines so it can be found from anywhere on the plot, and walking within `Bonus.drops.reach` of it takes it too, so
+-- machines so it can be found from anywhere on the plot, and spins as a gold coin (`Views/CashCoin`, ADR 0034), and walking within `Bonus.drops.reach` of it takes it too, so
 -- a drop that lands inside a machine can still be picked up. The server decides; this only asks.
 --
 -- Streaming-safe: drops and the finish are bound when they stream in and dropped when they leave.
@@ -17,13 +17,16 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AbuseCases = require(Shared:WaitForChild("Network"):WaitForChild("AbuseCases"))
+local CashCoin = require(script.Parent.Parent.Views.CashCoin)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local Config = require(Shared:WaitForChild("Config"))
 local Remotes = require(Shared:WaitForChild("Network"):WaitForChild("Remotes"))
 local Scheduler = require(Shared:WaitForChild("Util"):WaitForChild("Scheduler"))
+local SettingsController = require(script.Parent.SettingsController)
 local Trove = require(ReplicatedStorage:WaitForChild("Packages"):WaitForChild("Trove"))
 local WorldKeys = require(Shared:WaitForChild("Util"):WaitForChild("WorldKeys"))
 
@@ -39,6 +42,8 @@ local bound: { [Instance]: typeof(Trove.new()) } = {}
 local lastFinishAsk = -math.huge
 -- The player's own drops that are streamed in, and the function that asks for each one once.
 local ownDrops: { [BasePart]: () -> () } = {}
+-- The player's own drops drawn as spinning coins (ADR 0034).
+local coins: { [BasePart]: CashCoin.View } = {}
 
 local function touchedByMe(hit: BasePart): boolean
 	local character = Players.LocalPlayer.Character
@@ -51,6 +56,7 @@ end
 local function unbind(part: Instance)
 	if part:IsA("BasePart") then
 		ownDrops[part] = nil
+		coins[part] = nil
 	end
 	local own = bound[part]
 	if own then
@@ -70,6 +76,11 @@ local function bindDrop(part: Instance)
 	if part:GetAttribute(WorldKeys.Attributes.OwnerUserId) ~= Players.LocalPlayer.UserId then
 		-- Someone else's drop. Changes made here stay on this client.
 		part.LocalTransparencyModifier = 1
+		for _, light in part:GetChildren() do
+			if light:IsA("Light") then
+				light.Enabled = false
+			end
+		end
 		return
 	end
 	local asked = false
@@ -80,6 +91,7 @@ local function bindDrop(part: Instance)
 		end
 	end
 	ownDrops[part] = take
+	coins[part] = own:Add(CashCoin.mount(part), "destroy")
 	local glow = own:Add(Instance.new("Highlight"))
 	glow.FillColor = part.Color
 	glow.OutlineColor = Color3.new(1, 1, 1)
@@ -142,6 +154,14 @@ function BonusController.init() end
 ]]
 function BonusController.start()
 	Scheduler.every("DropReach", REACH_CHECKS_PER_SECOND, reachDrops)
+	-- Coins stand still with reduced effects on (ADR 0033).
+	trove:Connect(RunService.RenderStepped, function()
+		local seconds = os.clock()
+		local moving = not SettingsController.reducedEffects()
+		for _, coin in coins do
+			coin.step(seconds, moving)
+		end
+	end)
 	follow(WorldKeys.Tags.CashDrop, bindDrop)
 	follow(WorldKeys.Tags.ParkourFinish, bindFinish)
 end

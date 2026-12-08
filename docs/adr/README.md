@@ -39,9 +39,10 @@ new record that supersedes it.
 | [0031](0031-economy-rebalance.md) | Economy rebalance: the balance tool counts the bonuses, the boost cools down, three dear levels, small early rewards | Accepted | Daniel's playtest finding; the fix is Claude's recommendation, accepted by Daniel |
 | [0032](0032-sound.md) | Sound: free Roblox sounds as config rows, one client sound player with rate and concurrency caps | Accepted | Plan section 4.6; the sounds are Claude's recommendation, changed and accepted by Daniel |
 | [0033](0033-settings.md) | Settings: four volume sliders, a menu size, reduced effects, saved per player on the server | Accepted | Plan sections 4.5 and 4.6; details are Claude's recommendation, accepted by Daniel |
+| [0034](0034-art-pass-2.md) | Art pass 2: pads, signs, cash drops, the parkour tower and the leaderboard; every colour in the theme file | Proposed | Claude's recommendation, waiting for Daniel's playtest |
 
 "Build plan" means the plan's recommendation, which Daniel accepted when he approved the plan.
 
 ## Still open
 
-- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0034 today).
+- **Name.** Needed before the Live experience's page in Phase 4. It gets the next free record number (0035 today).

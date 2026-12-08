@@ -26,7 +26,6 @@ local Bonus: Types.Bonus = {
 		height = 4,
 		reach = 8,
 		inset = 12,
-		color = "#FFD54A",
 	},
 	boost = {
 		clicks = 20,
@@ -58,10 +57,6 @@ local Bonus: Types.Bonus = {
 		-- climb faster than this is not believed, and a timer older than `timerMaxSeconds` is dropped.
 		minSeconds = 15,
 		timerMaxSeconds = 900,
-		colors = {
-			platform = "#7A8CA0",
-			finish = "#E3C35A",
-		},
 	},
 }
 

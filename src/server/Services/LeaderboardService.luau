@@ -20,6 +20,8 @@ local DataService = require(script.Parent.DataService)
 local FactoryService = require(script.Parent.FactoryService)
 local Leaderboard = require(ReplicatedStorage.Shared.Logic.Leaderboard)
 local ParkourService = require(script.Parent.ParkourService)
+local Pieces = require(ReplicatedStorage.Shared.Util.Pieces)
+local PropArt = require(ReplicatedStorage.Shared.Logic.PropArt)
 local Remotes = require(ReplicatedStorage.Shared.Network.Remotes)
 local Scheduler = require(ReplicatedStorage.Shared.Util.Scheduler)
 local ServerNet = require(script.Parent.Parent.Net.ServerNet)
@@ -27,6 +29,7 @@ local Trove = require(ReplicatedStorage.Packages.Trove)
 local WorldKeys = require(ReplicatedStorage.Shared.Util.WorldKeys)
 
 local BOARD_NAME = "Leaderboard"
+local STAND_NAME = "LeaderboardStand"
 local BOARD_THICKNESS = 1 -- const: the board is a thin slab
 
 local LeaderboardService = {}
@@ -63,10 +66,18 @@ function LeaderboardService.init()
 	part.Anchored = true
 	part.Size = Vector3.new(board.width, board.height, BOARD_THICKNESS)
 	part.Position = Vector3.new(board.centre.x, board.lift + board.height / 2, board.centre.z)
-	part.Color = Color3.fromHex(board.color)
+	part.Color = Color3.fromHex(Config.Art.board.color)
 	part.Material = Enum.Material.SmoothPlastic
 	CollectionService:AddTag(part, WorldKeys.Tags.Leaderboard)
 	part.Parent = Workspace
+	-- Posts, frame, cap and lamps round the board, from the theme (ADR 0034). The board part stays the one the
+	-- client draws on, found by its tag.
+	local stand = trove:Add(Instance.new("Model"))
+	stand.Name = STAND_NAME
+	for _, piece in PropArt.boardStand(Config.Art, board, BOARD_THICKNESS) do
+		Pieces.make(piece, CFrame.identity, stand)
+	end
+	stand.Parent = Workspace
 end
 
 --[[

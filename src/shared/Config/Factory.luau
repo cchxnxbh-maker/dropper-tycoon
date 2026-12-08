@@ -6,7 +6,7 @@
 -- front with the collector. Each dropper's and upgrader's pad sits beside the belt next to it, on the left as the
 -- belt runs: the back two rows face each other across a wide gap that holds both rows of pads, and the front row's
 -- pads face the spawn. Conveyors and collectors have pads of their own near the front.
--- Colours are hex strings so the file stays plain data that Lune can read.
+-- Its colours are in `Config/Art.luau` (ADR 0034).
 -- Ranges and fit (everything on the plot, nothing overlapping) are checked by `Config/Schema.luau`.
 --
 -- State owned: none. Read-only data.
@@ -58,19 +58,6 @@ local Factory: Types.Factory = {
 	padRetrySeconds = 0.5,
 	-- Box items one dropper may show at once. Draw-side only.
 	maxItemsPerDropper = 40,
-	colors = {
-		conveyor = "#3A3F44",
-		collector = "#2E6E9E",
-		dropper = "#9A9EA3",
-		upgrader = "#C8873A",
-		item = "#E8D9A8",
-		pad = "#4CAF50",
-		padLocked = "#6B6F73",
-		-- The arrow over the cheapest pad the player can pay for now.
-		arrow = "#39E75F",
-		-- A golden item on the belt (ADR 0025).
-		golden = "#FFC83D",
-	},
 }
 
 return Factory

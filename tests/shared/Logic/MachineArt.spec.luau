@@ -101,7 +101,7 @@ describe("MachineArt", function()
 			art.accents.RubyDropper
 		)
 		expect(named(MachineArt.pieces(def("Plain", "Dropper", params), bent, art), "Band").color).toBe(
-			bent.colors.dropper
+			art.fallbacks.dropper
 		)
 	end)
 

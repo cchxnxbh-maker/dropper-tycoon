@@ -70,7 +70,6 @@ local Engagement: Types.Engagement = {
 		-- Rows shown; the server holds at most `Plots.count` players.
 		rows = 6,
 		updateSeconds = 2,
-		color = "#2F3B45",
 	},
 	effects = {
 		-- A purchase: a burst of particles at the pad, a short camera shake, and a sound.

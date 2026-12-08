@@ -47,8 +47,10 @@ local views: { [BasePart]: PurchasePad.View } = {}
 local lastAsked: { [string]: number } = {}
 -- Pad colours are checked a few times a second; cash changes at most ten times a second.
 local COLOR_CHECKS_PER_SECOND = 4 -- const: how often pad colours are refreshed, not a tuning value
-local padColor = Color3.fromHex(Config.Factory.colors.pad)
-local lockedColor = Color3.fromHex(Config.Factory.colors.padLocked)
+local padColor = Color3.fromHex(Config.Art.signals.pad)
+local lockedColor = Color3.fromHex(Config.Art.signals.padLocked)
+local padMaterial = (Enum.Material :: any)[Config.Art.pads.material] :: Enum.Material
+local lockedMaterial = (Enum.Material :: any)[Config.Art.pads.lockedMaterial] :: Enum.Material
 local arrow: CheapestArrow.View? = nil
 
 -- The plot model a pad belongs to: pads sit in the plot's Pads folder.
@@ -110,7 +112,11 @@ local function recolor()
 		local color = if affordable then padColor else lockedColor
 		if pad.Color ~= color then
 			pad.Color = color
-			pad.Material = if affordable then Enum.Material.Neon else Enum.Material.SmoothPlastic
+			pad.Material = if affordable then padMaterial else lockedMaterial
+		end
+		local view = views[pad]
+		if view then
+			view.setAffordable(affordable)
 		end
 	end
 	if arrow then
@@ -214,7 +220,7 @@ function PadController.start()
 	Scheduler.every("PadRetry", 1 / Config.Factory.padRetrySeconds, retry)
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local shown = trove:Add(
-		CheapestArrow.mount(Color3.fromHex(Config.Factory.colors.arrow), Config.Strings.Purchase.arrow, playerGui),
+		CheapestArrow.mount(Color3.fromHex(Config.Art.signals.arrow), Config.Strings.Purchase.arrow, playerGui),
 		"destroy"
 	)
 	arrow = shown

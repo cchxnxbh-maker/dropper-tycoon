@@ -7,7 +7,7 @@
 --
 -- Usage:
 --     local plot = Builder.plot(slot, folder)
---     Builder.box(FactoryLayout.pad(def, Config.Factory), plot.pivot, plot.pads)
+--     Builder.box(PropArt.pad(def, Config.Factory, Config.Art), plot.pivot, plot.pads)
 --     Builder.scenery(sceneryFolder)
 
 local CollectionService = game:GetService("CollectionService")
@@ -16,8 +16,10 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local FactoryLayout = require(ReplicatedStorage.Shared.Logic.FactoryLayout)
+local Pieces = require(ReplicatedStorage.Shared.Util.Pieces)
 local PlotArt = require(ReplicatedStorage.Shared.Logic.PlotArt)
 local PlotLayout = require(ReplicatedStorage.Shared.Logic.PlotLayout)
+local PropArt = require(ReplicatedStorage.Shared.Logic.PropArt)
 local Scenery = require(ReplicatedStorage.Shared.Logic.Scenery)
 local WorldKeys = require(ReplicatedStorage.Shared.Util.WorldKeys)
 
@@ -53,7 +55,7 @@ end
 ]]
 function Builder.plot(slot: PlotLayout.Slot, folder: Folder): Plot
 	local shape = Config.Plots
-	local colors = shape.colors
+	local colors = Config.Art.plot
 	local top = shape.baseThickness
 	local pivot = CFrame.new(slot.x, top, slot.z) * CFrame.Angles(0, slot.yaw, 0)
 	-- The front edge faces the middle, which is the pivot's look direction: negative Z in its own space.
@@ -66,7 +68,7 @@ function Builder.plot(slot: PlotLayout.Slot, folder: Folder): Plot
 		Parts.Base,
 		Vector3.new(shape.baseSize, shape.baseThickness, shape.baseSize),
 		pivot * CFrame.new(0, -shape.baseThickness / 2, 0),
-		colors.base,
+		colors.slab,
 		model
 	)
 	base.Material = Enum.Material.Concrete
@@ -94,6 +96,10 @@ function Builder.plot(slot: PlotLayout.Slot, folder: Folder): Plot
 		model
 	)
 	sign.CanCollide = false
+	-- Posts, frame, cap and lamps round the sign (ADR 0034).
+	for _, piece in PropArt.signStand(Config.Art, shape) do
+		Builder.box(piece, pivot, model)
+	end
 
 	local machines = Instance.new("Folder")
 	machines.Name = Parts.Machines
@@ -168,17 +174,9 @@ function Builder.clearFactory(plot: Plot)
 	plot.pads:ClearAllChildren()
 end
 
-local ELLIPSOID = "Ellipsoid"
-local SHAPES: { [string]: Enum.PartType } = {
-	Block = Enum.PartType.Block,
-	Cylinder = Enum.PartType.Cylinder,
-	Ball = Enum.PartType.Ball,
-	Wedge = Enum.PartType.Wedge,
-}
-
 --[[
-	Makes one anchored part from a layout box, with its shape, material, turn, light and solidity when it has them
-	(ADR 0027).
+	Makes one anchored part from a layout box (ADR 0027). The work is in `Util/Pieces`, shared with the services that
+	draw the parkour tower, the leaderboard and the cash drops (ADR 0034).
 	@param box the box, in studs from `pivot`
 	@param pivot the plot's pivot, or any frame the box is placed in
 	@param parent where the part goes
@@ -186,39 +184,7 @@ local SHAPES: { [string]: Enum.PartType } = {
 	@error when the box names a shape or material Roblox does not have
 ]]
 function Builder.box(box: FactoryLayout.Box, pivot: CFrame, parent: Instance): Part
-	local cframe = pivot
-		* CFrame.new(box.x, box.y, box.z)
-		* CFrame.Angles(math.rad(box.rx or 0), math.rad(box.ry or 0), math.rad(box.rz or 0))
-	local made = part(box.name, Vector3.new(box.sx, box.sy, box.sz), cframe, box.color, parent)
-	if box.shape == ELLIPSOID then
-		-- Roblox balls are always round; a sphere mesh stretches to the part's size, so it can be squashed.
-		local mesh = Instance.new("SpecialMesh")
-		mesh.MeshType = Enum.MeshType.Sphere
-		mesh.Parent = made
-	elseif box.shape then
-		made.Shape = assert(SHAPES[box.shape], `Builder: unknown shape {box.shape}`)
-	end
-	if box.material then
-		made.Material = (Enum.Material :: any)[box.material]
-	end
-	if box.transparency then
-		made.Transparency = box.transparency
-	end
-	if box.solid == false then
-		made.CanCollide = false
-		made.CanQuery = false
-	end
-	if box.lightRange then
-		local light = Instance.new("PointLight")
-		light.Color = made.Color
-		light.Range = box.lightRange
-		light.Brightness = box.lightBrightness or 1
-		light.Shadows = false
-		light.Parent = made
-	end
-	made:SetAttribute(Attributes.ShownTransparency, made.Transparency)
-	made:SetAttribute(Attributes.ShownSolid, made.CanCollide)
-	return made
+	return Pieces.make(box, pivot, parent)
 end
 
 --[[
