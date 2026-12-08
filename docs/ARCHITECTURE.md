@@ -99,6 +99,7 @@ signals. Nobody reads another module's tables.
 | `prestige` save section: points, rebirths, perk levels | `PrestigeService` | `effects(player)`, `reborn`, `perksChanged` | `tryRebirth`, `tryBuyPerk`, `reset` (dev) | Built (ADR 0028). Perk-unlocked tiers join with tier 3 |
 | Client copy of player data | `ClientStore` | `get(key)`, `changed(key, fn)` | Only `Net/StateSync` | Built, ten entries (ADR 0021, ADR 0024, ADR 0025, ADR 0028, ADR 0030, ADR 0033) |
 | Client copy of the factory sim | `Net/FactoryMirror` | `sim()`, `tickAt(serverTime)` | Rebuilt from each `FactoryState` | Built (ADR 0022) |
+| Client copies of the visited factories | `Net/PlotMirrors` | `all()`, `tickAt(mirror, serverTime)` | Rebuilt from each `PlotFactoryState`; cleared by `PlotFactoryCleared` | Built (ADR 0035) |
 
 Only `DataService` requires ProfileStore (ADR 0003). Saves store IDs, never prices or rates, so rebalancing never
 needs a migration.
@@ -159,7 +160,8 @@ Each player's factory is a `Logic/FactorySim`: one line built from the machines 
 studs in tier 1). Items are not stored. A dropper drops on steps that are multiples of its interval and each item
 arrives a fixed number of steps later, so the step that pays is a formula. FactoryService steps every sim at 10 a
 second and adds what arrives through EconomyService. The client is sent the numbers to run the same sim
-(`FactoryState`, mirrored by `Net/FactoryMirror`) and draws the ore items itself; no item crosses the network. The HUD's
+(`FactoryState`, mirrored by `Net/FactoryMirror`) and draws the ore items itself; no item crosses the network. Every
+player is also sent each other factory's state (`PlotFactoryState`, ADR 0035), so items ride nearby plots too. The HUD's
 cash counter is predicted from the same mirror between server updates (`FactorySim.earnedBetween`,
 `Logic/CashDisplay`): small gaps ease, big ones snap. Machine models and purchase pads are
 built by PlotService from `Logic/MachineArt`, `Logic/FactoryLayout`, `Config/Factory.luau` and `Config/Art.luau`. Buying: the client asks when its character

@@ -2,9 +2,12 @@
 
 Files: `src/shared/Logic/FactorySim.luau`, `src/shared/Logic/KindTypes.luau`, `src/shared/Logic/Kinds/`,
 `src/shared/Logic/FactoryLayout.luau`, `src/shared/Logic/Levels.luau`, `src/shared/Config/Factory.luau`, `src/shared/Config/Buildables/`,
-`src/server/Services/FactoryService.luau`, `src/client/Controllers/FactoryViewController.luau`. Specs:
-`tests/shared/Logic/FactorySim.spec.luau`, `tests/shared/Logic/FactoryLayout.spec.luau`, `tests/shared/Logic/Levels.spec.luau`. Plan sections 4.1, 4.3 and
-4.4. Decisions: ADR 0002, ADR 0021, ADR 0023.
+`src/server/Services/FactoryService.luau`, `src/client/Controllers/FactoryViewController.luau`,
+`src/client/Net/FactoryMirror.luau`, `src/client/Net/PlotMirrors.luau`, `src/client/Net/OwnPlot.luau`,
+`src/client/Views/ItemBelt.luau`, `src/shared/Logic/Visiting.luau`. Specs:
+`tests/shared/Logic/FactorySim.spec.luau`, `tests/shared/Logic/FactoryLayout.spec.luau`, `tests/shared/Logic/Levels.spec.luau`,
+`tests/shared/Logic/Visiting.spec.luau`. Plan sections 4.1, 4.3, 4.4 and 4.12. Decisions: ADR 0002, ADR 0021, ADR 0023,
+ADR 0035.
 
 ```luau
 local defs = Levels.defs(Config.Buildables, ownedIds, levels)   -- owned machines with their levels
@@ -13,11 +16,12 @@ FactorySim.step(sim)                 -- one fixed step; returns the cash that ar
 FactorySim.skip(sim, seconds)        -- time past the catch-up cap, paid by the income rate
 FactorySim.incomeRate(sim)           -- cash per second
 FactorySim.starts(sim)               -- each dropper's start step, for a rebuild or the client
-FactorySim.itemsAt(sim, tick, out, maxPerDropper)  -- where each item is, for drawing
+FactorySim.itemsAt(sim, tick, out, maxPerDropper, golden, sources, every)  -- where each item is, for drawing
+FactorySim.countAt(sim, tick, maxPerDropper)       -- how many items itemsAt would report, without listing them
 FactorySim.earnedBetween(sim, fromTick, toTick)     -- cash arriving in between, without stepping
 
-FactoryService.rebuild(player, ownedIds, levels)   -- after a purchase or on join; tells the client
-FactoryService.remove(player)
+FactoryService.rebuild(player, ownedIds, levels)   -- after a purchase or on join; tells the client and everyone else
+FactoryService.remove(player)                      -- on leave; everyone else stops drawing the plot
 FactoryService.getIncomeRate(player)
 ```
 
@@ -52,10 +56,26 @@ balance tool. `itemsAt` can also report which items are golden; the client draws
 
 ## Drawing items
 
-After each rebuild the client gets `FactoryState`: owned IDs, levels, `starts`, the step at a server time, and the income
-rate. FactoryViewController builds the same sim and every frame asks `itemsAt` for the step that matches
-`workspace:GetServerTimeNow()`, then moves pooled box parts there with `BulkMoveTo`. Boxes are anchored and never
-collide, touch or block. Only the player's own plot is drawn (backlog B-2).
+The server sends no items. After each rebuild it sends the factory's state to the owner (`FactoryState`) and to every
+other player (`PlotFactoryState`, with the plot index). A player who joins is sent every running factory. When a player
+leaves, everyone gets `PlotFactoryCleared`. The client builds the same sim from each state (`Net/FactoryMirror` for the
+player's own plot, `Net/PlotMirrors` for the others), and every frame asks `itemsAt` for the step that matches
+`workspace:GetServerTimeNow()`. Each plot's items are one belt (`Views/ItemBelt`), which moves pooled box parts with
+`BulkMoveTo`. The plot's position comes from `PlotLayout.ring` and `Config/Plots.luau`, so it does not need the plot's
+parts to be streamed in. `Net/OwnPlot` gives the index and pivot of the player's own plot.
+
+FactoryViewController decides what each belt shows, once per frame:
+
+- **Own plot:** always drawn in full.
+- **Another plot:** drawn while the camera is within `Config.Factory.visit.range` (150) studs of its base, measured to
+  the nearest point of the base's square (`Logic/Visiting.distance`). From the middle of your own plot, or from the
+  leaderboard in the centre, none are drawn.
+- **Thinning:** the visited plots together get `visit.itemCap` (300) items. Past that, `Logic/Visiting.stride` picks
+  every second item, or every third once the count passes 600 (`visit.maxStride`, 3). `countAt` gives the count
+  without listing the items, and `itemsAt` with `every` keeps only items whose drop number is a multiple of it, so the
+  same items stay visible as they ride. Above 900 items the cap is exceeded rather than thinning further.
+
+Boxes are anchored and never collide, touch or block. A plot whose owner leaves loses its belt. Decision: ADR 0035.
 
 ## The machines (tier 1)
 

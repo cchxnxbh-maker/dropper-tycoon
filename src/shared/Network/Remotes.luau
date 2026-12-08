@@ -27,6 +27,28 @@ local idMap = function(valueRule: Validate.Rule): Validate.Rule
 	return Validate.map(buildableId, valueRule)
 end
 
+local plotIndex = Validate.number({ integer = true, min = 1, max = 100 })
+
+-- The fields of a factory's state (ADR 0021): what is owned and at which level, and the numbers the client needs to run
+-- the same simulation and draw its items. `extra` adds fields for one remote.
+local function factoryFields(extra: { [string]: Validate.Rule }): { [string]: Validate.Rule }
+	local fields: { [string]: Validate.Rule } = {
+		owned = idMap(Validate.boolean()),
+		levels = idMap(Validate.number({ integer = true, min = 1 })),
+		starts = idMap(Validate.number({ integer = true, min = 0 })),
+		tick = Validate.number({ integer = true, min = 0 }),
+		serverTime = Validate.number({ min = 0 }),
+		incomeRate = Validate.number({ min = 0 }),
+		-- The perk effects the server sim runs with (ADR 0028), so the client's copy runs the same.
+		income = Validate.number({ min = 0 }),
+		dropperSpeed = Validate.number({ min = 0 }),
+	}
+	for name, rule in extra do
+		fields[name] = rule
+	end
+	return fields
+end
+
 local Remotes = Net.define({
 	-- The test remote from task 8: the client says hello, the server answers with TestPong. It proves the pipeline
 	-- end to end until real requests arrive, and it changes no state.
@@ -200,17 +222,17 @@ local Remotes = Net.define({
 	-- run the same simulation to draw items (ADR 0021). `tick` was the simulation step at `serverTime`
 	-- (`workspace:GetServerTimeNow()`); `starts` is `FactorySim.starts`.
 	FactoryState = Net.toClient({
-		payload = Validate.record({
-			owned = idMap(Validate.boolean()),
-			levels = idMap(Validate.number({ integer = true, min = 1 })),
-			starts = idMap(Validate.number({ integer = true, min = 0 })),
-			tick = Validate.number({ integer = true, min = 0 }),
-			serverTime = Validate.number({ min = 0 }),
-			incomeRate = Validate.number({ min = 0 }),
-			-- The perk effects the server sim runs with (ADR 0028), so the client's copy runs the same.
-			income = Validate.number({ min = 0 }),
-			dropperSpeed = Validate.number({ min = 0 }),
-		}),
+		payload = Validate.record(factoryFields({})),
+	}),
+	-- Another player's factory, so items ride their belt too (ADR 0035). The same numbers as `FactoryState`, plus the
+	-- plot it stands on. Sent to everyone else after each rebuild of that factory, and to a player who joins for every
+	-- factory already running.
+	PlotFactoryState = Net.toClient({
+		payload = Validate.record(factoryFields({ plotIndex = plotIndex })),
+	}),
+	-- The player on a plot left, so their items stop being drawn (ADR 0035).
+	PlotFactoryCleared = Net.toClient({
+		payload = Validate.record({ plotIndex = plotIndex }),
 	}),
 	-- The player pressed Rebirth on the rebirth screen (ADR 0028). The server checks the cycle has earned enough.
 	RequestRebirth = Net.toServer({

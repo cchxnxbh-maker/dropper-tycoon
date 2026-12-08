@@ -112,6 +112,9 @@ export type Factory = {
 	padRetrySeconds: number,
 	-- Most box items one dropper may have on screen at once. Draw-side only; the server never counts parts.
 	maxItemsPerDropper: number,
+	-- Drawing items on other players' plots (ADR 0035): the camera distance a plot is drawn within, the item count
+	-- across visited plots past which only every n-th item is drawn, and the largest n. Draw-side only.
+	visit: { range: number, itemCap: number, maxStride: number },
 	colors: {
 		conveyor: string,
 		collector: string,

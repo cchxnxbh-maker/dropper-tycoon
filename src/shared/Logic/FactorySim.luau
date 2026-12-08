@@ -24,6 +24,7 @@
 --     local sim = FactorySim.new(defs, { length = 90, rate = 10, tick = 0, starts = nil })
 --     local earned = FactorySim.step(sim)          -- once per fixed step
 --     local paid = FactorySim.skip(sim, seconds)    -- time past the catch-up cap, paid by formula
+--     local n = FactorySim.countAt(sim, tick, 40)   -- items on the belt at a moment, without listing them
 
 local KindTypes = require("./KindTypes")
 local Kinds = require("./Kinds")
@@ -338,6 +339,8 @@ end
 	@param golden when given, filled the same way with whether each item is golden
 	@param sources when given, filled the same way with the index in `sim.droppers` of the dropper that made each item,
 	so its look can follow its ore (ADR 0027)
+	@param every when above 1, only items whose drop number is a multiple of it are reported (and `maxPerDropper`
+	counts only those), so a thinned belt keeps showing the same items as they ride (ADR 0035); default 1
 	@return how many entries of `out` are filled
 ]]
 function FactorySim.itemsAt(
@@ -346,11 +349,13 @@ function FactorySim.itemsAt(
 	out: { number },
 	maxPerDropper: number,
 	golden: { boolean }?,
-	sources: { number }?
+	sources: { number }?,
+	every: number?
 ): number
 	if not sim.running then
 		return 0
 	end
+	local stride = every or 1
 	local count = 0
 	local secondsPerTick = 1 / sim.rate
 	for index, dropper in sim.droppers do
@@ -362,16 +367,46 @@ function FactorySim.itemsAt(
 			if age >= dropper.travelTicks then
 				break
 			end
-			count += 1
-			shown += 1
-			out[count] = math.min(sim.length, dropper.at + age * secondsPerTick * sim.speed)
-			if golden then
-				golden[count] = isGolden(sim, dropper, dropped // interval)
-			end
-			if sources then
-				sources[count] = index
+			local number = dropped // interval
+			if number % stride == 0 then
+				count += 1
+				shown += 1
+				out[count] = math.min(sim.length, dropper.at + age * secondsPerTick * sim.speed)
+				if golden then
+					golden[count] = isGolden(sim, dropper, number)
+				end
+				if sources then
+					sources[count] = index
+				end
 			end
 			dropped -= interval
+		end
+	end
+	return count
+end
+
+--[[
+	How many items `itemsAt` would report at a moment with no thinning, worked out without listing them. The client
+	uses it to choose how far to thin visited plots before drawing (ADR 0035). Visual only.
+	@param sim the sim
+	@param tick the moment, in steps, which may have a fraction
+	@param maxPerDropper most items to count for one dropper
+	@return the count; 0 when the line is not running
+]]
+function FactorySim.countAt(sim: Sim, tick: number, maxPerDropper: number): number
+	if not sim.running then
+		return 0
+	end
+	local count = 0
+	for _, dropper in sim.droppers do
+		local interval = dropper.intervalTicks
+		-- Drop k (at step k * interval) is on the belt when it was made at or after the start, not after `tick`, and
+		-- is younger than the travel time.
+		local newest = math.floor(tick / interval)
+		local oldest =
+			math.max(math.ceil(dropper.startTick / interval), math.floor((tick - dropper.travelTicks) / interval) + 1)
+		if newest >= oldest then
+			count += math.min(maxPerDropper, newest - oldest + 1)
 		end
 	end
 	return count
